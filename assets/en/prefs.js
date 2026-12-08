@@ -1,0 +1,77 @@
+/* Reader preferences: dark mode and accessibility settings.
+   Loaded in <head> (not deferred) so the chosen theme and text size apply before the first paint.
+   Choices are kept in this browser only (localStorage); nothing is sent anywhere. */
+(function () {
+  "use strict";
+  var KEY = "mv-prefs", root = document.documentElement;
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) { /* private mode: keep for this visit */ } }
+  var prefs = load();
+  var sysReduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+
+  function apply() {
+    var dark = prefs.theme === "dark";
+    root.setAttribute("data-theme", dark ? "dark" : "light");
+    root.setAttribute("data-text", String(prefs.text || 1));
+    root.classList.toggle("a11y-contrast", !!prefs.contrast);
+    root.classList.toggle("a11y-motion", !!prefs.motion);
+    root.classList.toggle("a11y-links", !!prefs.links);
+    root.classList.toggle("a11y-spacing", !!prefs.spacing);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", dark ? "#0e1c29" : "#f3efea");
+  }
+  apply();
+
+  // shared with the animation scripts
+  window.mvPrefs = {
+    dark: function () { return prefs.theme === "dark"; },
+    reduce: function () { return !!prefs.motion || !!(sysReduce && sysReduce.matches); }
+  };
+  function changed() { save(); apply(); sync(); window.dispatchEvent(new CustomEvent("prefschange")); }
+
+  var themeBtn, a11yBtn, panel;
+  function sync() {
+    if (themeBtn) {
+      var dark = prefs.theme === "dark";
+      themeBtn.setAttribute("aria-pressed", String(dark));
+      themeBtn.setAttribute("title", dark ? "Modo claro" : "Modo escuro");
+    }
+    if (!panel) return;
+    Array.prototype.forEach.call(panel.querySelectorAll('input[name="a11y-text"]'), function (r) { r.checked = String(prefs.text || 1) === r.value; });
+    Array.prototype.forEach.call(panel.querySelectorAll("input[data-pref]"), function (c) { c.checked = !!prefs[c.getAttribute("data-pref")]; });
+  }
+
+  function init() {
+    themeBtn = document.querySelector("[data-theme-toggle]");
+    a11yBtn = document.querySelector("[data-a11y-toggle]");
+    panel = document.getElementById("a11y-panel");
+    sync();
+    if (themeBtn) themeBtn.addEventListener("click", function () { prefs.theme = prefs.theme === "dark" ? "light" : "dark"; changed(); });
+    if (!a11yBtn || !panel) return;
+
+    function open() {
+      panel.hidden = false; a11yBtn.setAttribute("aria-expanded", "true");
+      var first = panel.querySelector("input:checked") || panel.querySelector("input, button");
+      if (first) first.focus();
+    }
+    function close(back) {
+      if (panel.hidden) return;
+      panel.hidden = true; a11yBtn.setAttribute("aria-expanded", "false");
+      if (back) a11yBtn.focus();
+    }
+    a11yBtn.addEventListener("click", function () { if (panel.hidden) open(); else close(true); });
+    panel.addEventListener("change", function (e) {
+      var t = e.target;
+      if (t.name === "a11y-text") prefs.text = +t.value;
+      else if (t.hasAttribute("data-pref")) prefs[t.getAttribute("data-pref")] = t.checked;
+      changed();
+    });
+    var reset = panel.querySelector("[data-a11y-reset]");
+    if (reset) reset.addEventListener("click", function () { var th = prefs.theme; prefs = th ? { theme: th } : {}; changed(); });
+    var x = panel.querySelector("[data-a11y-close]");
+    if (x) x.addEventListener("click", function () { close(true); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(true); });
+    document.addEventListener("click", function (e) { if (!panel.hidden && !panel.contains(e.target) && !a11yBtn.contains(e.target)) close(false); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();

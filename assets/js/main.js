@@ -1,0 +1,459 @@
+/* Portfolio — small progressive enhancements. Everything works without JS. */
+(function () {
+  "use strict";
+
+  var root = document.documentElement;
+  root.classList.add("js");
+
+  var reduceMotion = window.mvPrefs ? window.mvPrefs.reduce() : !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  /* ---------- Mobile navigation ---------- */
+  var nav = document.querySelector(".nav");
+  var toggle = document.querySelector(".nav__toggle");
+  if (nav && toggle) {
+    var closeNav = function (returnFocus) {
+      nav.classList.remove("is-open");
+      toggle.setAttribute("aria-expanded", "false");
+      if (returnFocus) toggle.focus();
+    };
+    toggle.addEventListener("click", function () {
+      var open = toggle.getAttribute("aria-expanded") === "true";
+      toggle.setAttribute("aria-expanded", String(!open));
+      nav.classList.toggle("is-open", !open);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && nav.classList.contains("is-open")) closeNav(true);
+    });
+    document.addEventListener("click", function (e) {
+      if (nav.classList.contains("is-open") && !nav.contains(e.target)) closeNav(false);
+    });
+  }
+
+  /* ---------- Header border on scroll + reading progress ---------- */
+  var header = document.querySelector(".site-header");
+  var pillHeader = document.querySelector(".pill-header");
+  var progress = document.querySelector(".progress");
+  var article = document.querySelector(".case-body");
+  var ticking = false;
+  function onScroll() {
+    if (header) header.classList.toggle("is-scrolled", window.scrollY > 8);
+    if (pillHeader) pillHeader.classList.toggle("is-scrolled", window.scrollY > 24);
+    if (progress && article) {
+      var rect = article.getBoundingClientRect();
+      var total = rect.height - window.innerHeight * 0.6;
+      var done = Math.min(Math.max(-rect.top + window.innerHeight * 0.2, 0), total);
+      progress.style.transform = "scaleX(" + (total > 0 ? done / total : 0) + ")";
+    }
+    ticking = false;
+  }
+  window.addEventListener("scroll", function () {
+    if (!ticking) { window.requestAnimationFrame(onScroll); ticking = true; }
+  }, { passive: true });
+  onScroll();
+
+  /* ---------- Table of contents: highlight the section in view ---------- */
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc a[href^='#']"));
+  if (tocLinks.length && "IntersectionObserver" in window) {
+    var byId = {};
+    tocLinks.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
+    var visible = {};
+    var tocObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { visible[entry.target.id] = entry.isIntersecting; });
+      var current = null;
+      tocLinks.some(function (a) {
+        var id = a.getAttribute("href").slice(1);
+        if (visible[id]) { current = id; return true; }
+        return false;
+      });
+      if (current) {
+        tocLinks.forEach(function (a) {
+          var active = a.getAttribute("href").slice(1) === current;
+          a.classList.toggle("is-active", active);
+          if (active) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
+        });
+      }
+    }, { rootMargin: "-20% 0px -65% 0px", threshold: 0 });
+    Object.keys(byId).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) tocObserver.observe(el);
+    });
+  }
+
+  /* ---------- Gentle reveal on scroll ---------- */
+  var reveals = document.querySelectorAll(".reveal");
+  if (reveals.length) {
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+      Array.prototype.forEach.call(reveals, function (el) { el.classList.add("is-visible"); });
+    } else {
+      var revealObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+      Array.prototype.forEach.call(reveals, function (el) { revealObserver.observe(el); });
+    }
+  }
+
+  /* ---------- Chart state switchers (e.g. perceptual map by segment) ----------
+     Markup contract:
+       <div data-chart-switch="id"> <button data-state="all" aria-pressed="true">…</button> … </div>
+       Elements inside the chart with data-x-<state> / data-y-<state> attributes
+       (circle → cx/cy, text → x/y) and optional data-note-<state> on the note element. */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-chart-switch]"), function (group) {
+    var id = group.getAttribute("data-chart-switch");
+    var chart = document.getElementById(id);
+    if (!chart) return;
+    var note = document.querySelector("[data-chart-note='" + id + "']");
+    var buttons = group.querySelectorAll("button[data-state]");
+    group.hidden = false;
+    Array.prototype.forEach.call(buttons, function (btn) {
+      btn.addEventListener("click", function () {
+        var state = btn.getAttribute("data-state");
+        Array.prototype.forEach.call(buttons, function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+        Array.prototype.forEach.call(chart.querySelectorAll("[data-x-" + state + "]"), function (el) {
+          var x = el.getAttribute("data-x-" + state);
+          var y = el.getAttribute("data-y-" + state);
+          if (el.tagName.toLowerCase() === "circle") {
+            el.setAttribute("cx", x); el.setAttribute("cy", y);
+          } else if (el.tagName.toLowerCase() === "g") {
+            /* CSS transform (not the SVG attribute) so the move can transition */
+            el.style.transform = "translate(" + x + "px, " + y + "px)";
+          } else {
+            el.setAttribute("x", x); el.setAttribute("y", y);
+          }
+        });
+        Array.prototype.forEach.call(chart.querySelectorAll("[data-show]"), function (el) {
+          var states = el.getAttribute("data-show").split(" ");
+          el.style.display = states.indexOf(state) > -1 ? "" : "none";
+        });
+        var title = chart.querySelector("[data-title-" + state + "]");
+        if (note) note.textContent = note.getAttribute("data-note-" + state) || "";
+        if (title) title.textContent = title.getAttribute("data-title-" + state);
+      });
+    });
+  });
+
+  /* ---------- Case index filter ---------- */
+  var filterBar = document.querySelector("[data-filter-bar]");
+  if (filterBar) {
+    filterBar.hidden = false;
+    var items = document.querySelectorAll("[data-skills]");
+    var status = document.querySelector("[data-filter-status]");
+    filterBar.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-filter]");
+      if (!btn) return;
+      var value = btn.getAttribute("data-filter");
+      Array.prototype.forEach.call(filterBar.querySelectorAll("button[data-filter]"), function (b) {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+      var shown = 0;
+      Array.prototype.forEach.call(items, function (item) {
+        var match = value === "all" || item.getAttribute("data-skills").split(" ").indexOf(value) > -1;
+        item.classList.toggle("is-filtered-out", !match);
+        if (match) shown++;
+      });
+      if (status) {
+        var one = filterBar.getAttribute("data-shown-one") || "project shown";
+        var many = filterBar.getAttribute("data-shown-many") || "projects shown";
+        status.textContent = shown + " " + (shown === 1 ? one : many);
+      }
+    });
+  }
+
+  /* ---------- Footer year ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-year]"), function (el) {
+    el.textContent = String(new Date().getFullYear());
+  });
+})();
+
+/* Home case blocks: every block gets the same size; each part (title, lead, tags, label, highlights, button) is as tall as its tallest counterpart */
+(function () {
+  var cards = [].slice.call(document.querySelectorAll(".project-grid .pc"));
+  if (cards.length < 2) return;
+  var parts = [".pc__title", ".pc__lead", ".pc__tags", ".pc__label"];
+  function eq() {
+    // only when blocks sit side by side; in a single column (option 07 on desktop, current layout on phones) each block keeps its own height
+    var side = Math.abs(cards[0].getBoundingClientRect().top - cards[1].getBoundingClientRect().top) < 2;
+    parts.concat([".pc__points li:nth-child(1)", ".pc__points li:nth-child(2)", ".pc__points li:nth-child(3)"]).forEach(function (sel) {
+      var els = cards.map(function (c) { return c.querySelector(sel); }).filter(Boolean);
+      els.forEach(function (e) { e.style.minHeight = ""; });
+      if (!side) return;
+      var h = Math.max.apply(null, els.map(function (e) { return e.getBoundingClientRect().height; }));
+      els.forEach(function (e) { e.style.minHeight = h + "px"; });
+    });
+  }
+  var t; window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(eq, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(eq); else window.addEventListener("load", eq);
+  eq();
+})();
+
+/* Hero tagline: the highlighted word cycles caos → dados → síntese → fluxo, each with its own entrance
+   (caos scatters and settles, dados decodes from digits, síntese converges, fluxo flows in a wave); still on "dados" with reduced motion */
+(function () {
+  var box = document.querySelector(".hx__word");
+  if (!box) return;
+  var inner = box.querySelector(".hx__word-in"), words = (box.getAttribute("data-words") || "").split(","), i = words.indexOf(inner.textContent.trim());
+  if (words.length < 2) return;
+  function reduced() { return window.mvPrefs ? window.mvPrefs.reduce() : window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  function widthOf(w) {
+    var probe = inner.cloneNode(false); probe.textContent = w; probe.className = "hx__word-in";
+    probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap";
+    box.appendChild(probe); var px = probe.getBoundingClientRect().width; box.removeChild(probe);
+    var cs = getComputedStyle(box); return px + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  }
+  function fit(w) { box.style.width = widthOf(w || inner.textContent) + "px"; }
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); });
+  window.addEventListener("resize", function () { fit(); });
+  var slug = function (w) { return w.normalize("NFD").replace(/[̀-ͯ]/g, ""); };
+  var timer = null;
+  function play(w) {
+    if (timer) { clearInterval(timer); timer = null; }
+    var chars = w.split(""), mid = (chars.length - 1) / 2;
+    inner.className = "hx__word-in w-" + slug(w);
+    inner.innerHTML = chars.map(function (ch, k) {
+      var rx = ((k * 53) % 7 - 3) * 0.22, ry = ((k * 31) % 5 - 2) * 0.28, rr = ((k * 47) % 9 - 4) * 9;
+      return '<span class="l" style="--i:' + k + ';--rx:' + rx + 'em;--ry:' + ry + 'em;--rr:' + rr + 'deg;--dx:' + ((k - mid) * 0.55).toFixed(2) + 'em">' + ch + "</span>";
+    }).join("");
+    if (w === "dados") {
+      var ls = inner.querySelectorAll(".l"), t0 = performance.now();
+      timer = setInterval(function () {
+        var t = performance.now() - t0, done = 0;
+        for (var k = 0; k < ls.length; k++) {
+          if (t > 160 + k * 130) { ls[k].textContent = chars[k]; ls[k].classList.remove("is-scr"); done++; }
+          else { ls[k].textContent = String(Math.floor(Math.random() * 10)); ls[k].classList.add("is-scr"); }
+        }
+        if (done === ls.length) { clearInterval(timer); timer = null; }
+      }, 55);
+    }
+  }
+  setInterval(function () {
+    if (reduced() || document.hidden) { if (inner.textContent !== "dados") { inner.className = "hx__word-in"; inner.textContent = "dados"; fit(); } return; }
+    i = (i + 1) % words.length;
+    var next = words[i];
+    inner.classList.add("is-out");
+    setTimeout(function () {
+      fit(next);
+      inner.classList.remove("is-out");
+      play(next);
+    }, 260);
+  }, 2800);
+})();
+
+/* Menu: measure the capsule's natural width so the bar can animate between the flat top bar and the capsule */
+(function () {
+  var hdr = document.querySelector(".pill-header"), nav = hdr && hdr.querySelector(".pill-nav");
+  if (!nav) return;
+  function measure() {
+    if (window.innerWidth <= 760) { nav.style.removeProperty("--pill-w"); return; }
+    var was = hdr.classList.contains("is-scrolled");
+    hdr.classList.add("pill-measure", "is-scrolled");
+    nav.style.setProperty("--pill-w", "max-content");
+    var w = nav.getBoundingClientRect().width;
+    nav.style.setProperty("--pill-w", Math.ceil(w) + "px");
+    if (!was) hdr.classList.remove("is-scrolled");
+    void nav.offsetWidth;
+    hdr.classList.remove("pill-measure");
+  }
+  measure();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(measure, 120); });
+})();
+
+/* Phones: charts that are wider than the screen say so (edge fade, "Deslize" hint with a position track, a one-time nudge),
+   and tables with three or more columns become one card per row, each value labelled with its column header. */
+(function () {
+  function reduced() { return window.mvPrefs ? window.mvPrefs.reduce() : window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  // brand case maps: a minimap (thumbnail of the whole chart with the visible window outlined) instead of the text hint
+  Array.prototype.forEach.call(document.querySelectorAll(".chart-scroll[data-minimap]"), function (sc) {
+    var svg = sc.querySelector("svg"); if (!svg) return;
+    var mm = document.createElement("div");
+    mm.className = "minimap"; mm.setAttribute("aria-hidden", "true");
+    var art = document.createElement("div"); art.className = "minimap__art";
+    var win = document.createElement("i"); win.className = "minimap__win";
+    mm.appendChild(art); mm.appendChild(win);
+    sc.parentNode.insertBefore(mm, sc.nextSibling);
+    function paint() {
+      var c = svg.cloneNode(true);
+      c.removeAttribute("id"); c.style.minWidth = "0"; c.removeAttribute("role"); c.removeAttribute("aria-labelledby"); c.setAttribute("aria-hidden", "true"); c.setAttribute("focusable", "false");
+      Array.prototype.forEach.call(c.querySelectorAll("[id]"), function (n) { n.removeAttribute("id"); });
+      Array.prototype.forEach.call(c.querySelectorAll("title, desc"), function (n) { n.remove(); });
+      art.innerHTML = ""; art.appendChild(c);
+    }
+    paint();
+    var pt; new MutationObserver(function () { clearTimeout(pt); pt = setTimeout(paint, 120); }).observe(svg, { subtree: true, attributes: true, childList: true, characterData: true });
+    var nudged = false;
+    function upd() {
+      var over = sc.scrollWidth > sc.clientWidth + 2, max = sc.scrollWidth - sc.clientWidth;
+      sc.classList.toggle("is-scrollable", over); mm.classList.toggle("is-on", over);
+      sc.classList.toggle("at-start", sc.scrollLeft < 4);
+      sc.classList.toggle("at-end", sc.scrollLeft > max - 4);
+      if (!over) return;
+      var vis = sc.clientWidth / sc.scrollWidth, f = max ? sc.scrollLeft / max : 0;
+      win.style.width = (vis * 100) + "%"; win.style.left = (f * (1 - vis) * 100) + "%";
+    }
+    function go(e) {
+      var r = mm.getBoundingClientRect(), f = (e.clientX - r.left) / r.width;
+      sc.scrollLeft = f * sc.scrollWidth - sc.clientWidth / 2;
+    }
+    var drag = false;
+    mm.addEventListener("pointerdown", function (e) { drag = true; mm.setPointerCapture(e.pointerId); go(e); });
+    mm.addEventListener("pointermove", function (e) { if (drag) go(e); });
+    mm.addEventListener("pointerup", function () { drag = false; });
+    mm.addEventListener("pointercancel", function () { drag = false; });
+    sc.addEventListener("scroll", upd, { passive: true });
+    window.addEventListener("resize", upd);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(upd);
+    setTimeout(upd, 0);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es, ob) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting || nudged) return;
+          nudged = true; ob.disconnect();
+          if (reduced() || !sc.classList.contains("is-scrollable") || sc.scrollLeft > 4) return;
+          setTimeout(function () { sc.scrollTo({ left: 48, behavior: "smooth" }); setTimeout(function () { sc.scrollTo({ left: 0, behavior: "smooth" }); }, 520); }, 300);
+        });
+      }, { threshold: 0.6 }).observe(sc);
+    }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".chart-scroll:not([data-minimap])"), function (sc) {
+    var hint = document.createElement("div");
+    hint.className = "hscroll-hint"; hint.setAttribute("aria-hidden", "true");
+    hint.innerHTML = '<span class="hscroll-hint__t">Deslize para ver o gráfico inteiro <span class="hscroll-hint__arrow">→</span></span><span class="hscroll-hint__track"><i></i></span>';
+    sc.parentNode.insertBefore(hint, sc.nextSibling);
+    var thumb = hint.querySelector("i"), nudged = false;
+    sc.setAttribute("aria-label", "Gráfico; role para os lados para ver tudo");
+    function upd() {
+      var over = sc.scrollWidth > sc.clientWidth + 2, max = sc.scrollWidth - sc.clientWidth;
+      sc.classList.toggle("is-scrollable", over); hint.classList.toggle("is-on", over);
+      sc.classList.toggle("at-start", sc.scrollLeft < 4);
+      sc.classList.toggle("at-end", sc.scrollLeft > max - 4);
+      if (over) {
+        var w = sc.clientWidth / sc.scrollWidth;
+        thumb.style.width = (w * 100) + "%";
+        thumb.style.transform = "translateX(" + ((max ? sc.scrollLeft / max : 0) * (1 / w - 1) * 100) + "%)";
+      }
+      if (sc.scrollLeft > 24) hint.classList.add("was-swiped");
+    }
+    sc.addEventListener("scroll", upd, { passive: true });
+    window.addEventListener("resize", upd);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(upd);
+    setTimeout(upd, 0);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es, ob) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting || nudged) return;
+          nudged = true; ob.disconnect();
+          if (reduced() || !sc.classList.contains("is-scrollable") || sc.scrollLeft > 4) return;
+          setTimeout(function () { sc.scrollTo({ left: 48, behavior: "smooth" }); setTimeout(function () { sc.scrollTo({ left: 0, behavior: "smooth" }); }, 520); }, 300);
+        });
+      }, { threshold: 0.6 }).observe(sc);
+    }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".table-wrap table"), function (t) {
+    var heads = Array.prototype.map.call(t.querySelectorAll("thead th"), function (th) { return th.textContent.trim(); });
+    if (heads.length < 3) return;
+    t.classList.add("table--stack");
+    var tds = t.querySelectorAll("tbody td"), allNum = tds.length && Array.prototype.every.call(tds, function (c) { return c.classList.contains("num"); });
+    if (allNum) { t.classList.add("table--num"); t.style.setProperty("--cols", Math.min(heads.length - 1, 4)); }
+    Array.prototype.forEach.call(t.querySelectorAll("tbody tr"), function (tr) {
+      Array.prototype.forEach.call(tr.children, function (c, i) { if (c.tagName === "TD" && heads[i]) c.setAttribute("data-label", heads[i]); });
+    });
+  });
+})();
+
+/* Real screens (case "Onde está a minha proposta?"): dots follow the phone strip; any screen opens in a zoomable viewer
+   (fit to screen ⇄ actual size, drag or pinch to pan, Esc or ✕ to close, focus returns to the image that opened it). */
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll("[data-shots]"), function (box) {
+    var track = box.querySelector(".shots__track"), dots = box.querySelectorAll(".shots__dots i");
+    function upd() {
+      var kids = track.children, best = 0, bd = 1e9, mid = track.scrollLeft + track.clientWidth / 2;
+      for (var i = 0; i < kids.length; i++) { var c = kids[i].offsetLeft + kids[i].offsetWidth / 2, d = Math.abs(c - mid); if (d < bd) { bd = d; best = i; } }
+      for (var j = 0; j < dots.length; j++) dots[j].classList.toggle("on", j === best);
+    }
+    track.addEventListener("scroll", function () { requestAnimationFrame(upd); }, { passive: true });
+    window.addEventListener("resize", upd); upd();
+  });
+  var shots = document.querySelectorAll(".shot[data-full]");
+  if (!shots.length) return;
+  var dlg = document.createElement("dialog");
+  dlg.className = "viewer"; dlg.setAttribute("aria-label", "Tela ampliada");
+  dlg.innerHTML = '<div class="viewer__bar"><button type="button" class="viewer__btn viewer__zoom" aria-label="Ver em tamanho real" aria-pressed="false">' +
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M11 8.5v5M8.5 11h5"/></svg></button>' +
+    '<button type="button" class="viewer__btn viewer__close" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+    '<div class="viewer__pane"><img class="viewer__img" alt=""></div>';
+  document.body.appendChild(dlg);
+  var img = dlg.querySelector(".viewer__img"), pane = dlg.querySelector(".viewer__pane"), zb = dlg.querySelector(".viewer__zoom"), opener = null;
+  function setZoom(on, cx, cy) {
+    var r = img.getBoundingClientRect(), fx = cx != null ? (cx - r.left) / r.width : .5, fy = cy != null ? (cy - r.top) / r.height : .5;
+    dlg.classList.toggle("is-zoom", on); zb.setAttribute("aria-pressed", on ? "true" : "false");
+    zb.setAttribute("aria-label", on ? "Ajustar à tela" : "Ver em tamanho real");
+    if (on) { pane.scrollLeft = fx * img.offsetWidth - pane.clientWidth / 2; pane.scrollTop = fy * img.offsetHeight - pane.clientHeight / 2; }
+  }
+  function open(btn) {
+    opener = btn; img.src = btn.getAttribute("data-full");
+    var inner = btn.querySelector("img"); img.alt = inner ? inner.alt : "";
+    dlg.classList.remove("is-zoom"); zb.setAttribute("aria-pressed", "false");
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+    document.documentElement.classList.add("viewer-open");
+  }
+  function close() { if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); }
+  dlg.addEventListener("close", function () { document.documentElement.classList.remove("viewer-open"); if (opener) opener.focus(); });
+  Array.prototype.forEach.call(shots, function (b) { b.addEventListener("click", function () { open(b); }); });
+  dlg.querySelector(".viewer__close").addEventListener("click", close);
+  zb.addEventListener("click", function () { setZoom(!dlg.classList.contains("is-zoom")); });
+  img.addEventListener("dblclick", function (e) { setZoom(!dlg.classList.contains("is-zoom"), e.clientX, e.clientY); });
+  pane.addEventListener("click", function (e) { if (e.target === pane) close(); });
+  // drag to pan with a mouse when zoomed (touch uses native scrolling and pinch)
+  var drag = null;
+  pane.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse" || !dlg.classList.contains("is-zoom")) return; drag = { x: e.clientX, y: e.clientY, l: pane.scrollLeft, t: pane.scrollTop }; pane.classList.add("is-drag"); });
+  window.addEventListener("pointermove", function (e) { if (!drag) return; pane.scrollLeft = drag.l - (e.clientX - drag.x); pane.scrollTop = drag.t - (e.clientY - drag.y); });
+  window.addEventListener("pointerup", function () { drag = null; pane.classList.remove("is-drag"); });
+})();
+
+/* Phones: press and hold on a real screen to see a large magnifier above the finger; drag to move it, lift to hide.
+   A quick tap still opens the viewer. Page scrolling is untouched unless the magnifier is showing. */
+(function () {
+  var boxes = document.querySelectorAll("[data-loupe]");
+  if (!boxes.length) return;
+  var lens = document.createElement("div");
+  lens.className = "loupe"; lens.setAttribute("aria-hidden", "true");
+  document.body.appendChild(lens);
+  var SIZE = function () { return Math.min(260, Math.round(window.innerWidth * 0.66)); };
+  Array.prototype.forEach.call(boxes, function (box) {
+    var btn = box.querySelector(".shot"), img = btn.querySelector("img"), src = btn.getAttribute("data-full");
+    var timer = null, active = false, start = null, swallow = false;
+    function place(x, y) {
+      var r = img.getBoundingClientRect(), d = SIZE(), nat = img.naturalWidth || 1728;
+      var fx = Math.min(1, Math.max(0, (x - r.left) / r.width)), fy = Math.min(1, Math.max(0, (y - r.top) / r.height));
+      var mag = Math.max(2.5, (nat / r.width) * 0.8);           // about 80% of the screen's real size
+      var bw = r.width * mag, bh = r.height * mag;
+      lens.style.width = lens.style.height = d + "px";
+      lens.style.backgroundImage = 'url("' + src + '")';
+      lens.style.backgroundSize = bw + "px " + bh + "px";
+      lens.style.backgroundPosition = (d / 2 - fx * bw) + "px " + (d / 2 - fy * bh) + "px";
+      var lx = Math.min(window.innerWidth - d / 2 - 8, Math.max(d / 2 + 8, x)), ly = y - d / 2 - 40;
+      if (ly - d / 2 < 8) ly = y + d / 2 + 40;                   // flip below the finger near the top edge
+      lens.style.left = lx + "px"; lens.style.top = ly + "px";
+    }
+    function stop() { clearTimeout(timer); timer = null; if (active) { active = false; lens.classList.remove("on"); swallow = true; setTimeout(function () { swallow = false; }, 350); } }
+    btn.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1 || window.innerWidth > 760) return;
+      var t = e.touches[0]; start = { x: t.clientX, y: t.clientY };
+      timer = setTimeout(function () { active = true; lens.classList.add("on"); place(start.x, start.y); if (navigator.vibrate) navigator.vibrate(8); }, 220);
+    }, { passive: true });
+    btn.addEventListener("touchmove", function (e) {
+      var t = e.touches[0];
+      if (active) { e.preventDefault(); place(t.clientX, t.clientY); return; }
+      if (timer && (Math.abs(t.clientX - start.x) > 8 || Math.abs(t.clientY - start.y) > 8)) { clearTimeout(timer); timer = null; }
+    }, { passive: false });
+    btn.addEventListener("touchend", stop);
+    btn.addEventListener("touchcancel", stop);
+    btn.addEventListener("contextmenu", function (e) { if (active || timer) e.preventDefault(); });
+    btn.addEventListener("click", function (e) { if (swallow) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  });
+})();
