@@ -8,7 +8,7 @@
   if (!bands.length) return;
   var NS = "http://www.w3.org/2000/svg", BW = 72, BH = 64;
   var PAL = { a: "#8fb0c9", b: "#5a87ab", w: "#d9e2ea" };
-  var K = 0.34, SMIN = 0.3, SMAX = 1.05, GAP = 4;
+  var K = 0.42, SMIN = 0.3, SMAX = 1.05, GAP = 4;
   var HOLD_A = 12000, MORPH = 10000, HOLD_B = 12000, CYCLE = HOLD_A + MORPH + HOLD_B + MORPH;
   var seed = 7;
   function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
@@ -95,7 +95,7 @@
       do bk = Math.floor(rnd() * DES.length); while (bk === pb); pb = bk;
       var A = DATA[dk](), B = DES[bk](), n = Math.max(A.length, B.length);
       // the change starts on the right edge and spreads outward, over about a minute
-      var tq = { ha: 9000 + rnd() * 16000, m: 9000 + rnd() * 7000, hb: 9000 + rnd() * 16000 }; tq.cyc = tq.ha + tq.m * 2 + tq.hb;
+      var tq = { ha: 4000 + rnd() * 7000, m: 3500 + rnd() * 3000, hb: 4000 + rnd() * 7000 }; tq.cyc = tq.ha + tq.m * 2 + tq.hb;
       var d = rnd() * tq.cyc;   // every module starts its cycle at its own moment, with its own durations
       var sc = (function (s, ox, oy) { return function (q) { return S(q.x * s + ox, q.y * s + oy, q.w * s, q.h * s, q.r * s, q.c, q.o, q.rot); }; })(s, ox, oy);
       for (var i = 0; i < n; i++) {
@@ -131,7 +131,7 @@
   var drift = Array.prototype.map.call(band.querySelectorAll(".field--band circle, .field--band rect"), function (e, i) {
     var r = Math.sin(i * 12.9898) * 43758.5453; r -= Math.floor(r);
     var r2 = Math.sin(i * 78.233) * 12345.678; r2 -= Math.floor(r2);
-    return { e: e, base: e.getAttribute("transform") || "", ax: 4 + r * 6, ay: 3 + r2 * 5, px: 16000 + r * 14000, py: 19000 + r2 * 12000, ph: r * 6.283, ph2: r2 * 6.283 };
+    return { e: e, base: e.getAttribute("transform") || "", ax: 8 + r * 10, ay: 6 + r2 * 8, px: 7000 + r * 6000, py: 8000 + r2 * 6000, ph: r * 6.283, ph2: r2 * 6.283 };
   });
   function float(T) {
     drift.forEach(function (q) {

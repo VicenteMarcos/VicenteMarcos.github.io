@@ -4002,3 +4002,75 @@ h1:not(.hx__name), .about-hero__title { font-size: 80px; line-height: 72px; }
 :root[data-theme="dark"] .case3 .figure .stack100__seg--3 { color: #0e1c29; }
 :root[data-theme="dark"] .case3 .figure .stack100__seg--4 { background: #2e3d4c; color: var(--ink); }
 .case3 .figure .legend__swatch.stack100__seg--1, .case3 .figure .legend__swatch.stack100__seg--2, .case3 .figure .legend__swatch.stack100__seg--3, .case3 .figure .legend__swatch.stack100__seg--4 { display: inline-block; padding: 0; }
+
+/* 136. About hero: title and lead at the same sizes as the rest of the page, text centred against the photo */
+.about-hero__grid { align-items: center; }
+.v2 .about-hero__title, .about-hero__title { font-size: 48px !important; line-height: 52px !important; --lh: 1.08; max-width: 18ch; }
+.about-hero__lead { font-size: var(--step-0); line-height: 1.65 !important; --lh: 1.65; }
+@media (max-width: 760px) { .v2 .about-hero__title, .about-hero__title { font-size: 36px !important; line-height: 40px !important; } }
+
+/* 137. "Como abordo um problema": a numbered icon tile replaces "Etapa X de 5" */
+.stp__k--ic { margin: 0 0 var(--s-4); letter-spacing: 0; text-transform: none; }
+.stp__num { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: var(--r-sm, 8px); background: var(--ic-bg); color: var(--ic-fg); font-size: 20px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* 138. About bio heading ("Gosto de entender o porquê…") at the same size as the other section titles */
+.v2 .split > div > h2 { font-size: 48px !important; line-height: 52px !important; --lh: 1.08; }
+@media (max-width: 760px) { .v2 .split > div > h2 { font-size: 36px !important; line-height: 40px !important; } }
+
+/* 139. About hero and bio texts share every trait with the other sections: same title tracking and line box, same paragraph colour and line box */
+.v2 .about-hero__title, .about-hero__title, .v2 .split > div > h2 { line-height: 48px !important; letter-spacing: -0.02em !important; --lh: 1; }
+@media (max-width: 760px) { .v2 .about-hero__title, .about-hero__title, .v2 .split > div > h2 { line-height: 40px !important; } }
+.about-hero__lead, .v2 .prose > p { font-size: var(--step-0); line-height: 28px !important; --lh: 1.75; }
+:root:not(.a11y-contrast) .v2 .prose > p { color: var(--ink-2); }
+
+/* 140. "Como abordo um problema": one small card per step, in a sideways row (same component as the journey row in the cases) */
+.stp-rail { margin-top: var(--s-5); }
+.stp-rail .jrail__track { gap: 12px; }
+.stp-rail .jrail__card { flex: 0 0 248px; display: flex; flex-direction: column; padding: 24px; border-radius: var(--r-lg, 24px); background: var(--card); box-shadow: inset 0 0 0 1px rgba(var(--ink-rgb), .08); }
+.stp-card__n { display: block; margin: 0 0 12px; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 32px; line-height: 36px; letter-spacing: -.02em; color: var(--ultramarine); }
+.stp-rail .jrail__h { margin: 0 0 8px; font-size: 20px !important; line-height: 24px !important; font-weight: 700; letter-spacing: -.015em; }
+.stp-rail .jrail__p { margin: 0; font-size: 15px; line-height: 24px !important; color: var(--ink-2); }
+.stp-rail .jrail__ctl { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.stp-rail .jrail__ctl[hidden] { display: none; }
+@media (max-width: 760px) { .stp-rail .jrail__card { flex-basis: 232px; padding: 20px; } }
+/* keep wide rows from widening the page (body is a flex column, so main must be allowed to shrink) */
+.v2 main { min-width: 0; max-width: 100%; }
+.stp-rail, .stp-rail .jrail__track { min-width: 0; max-width: 100%; }
+.stp-rail .jrail__track, .stp-rail .jrail__card { position: relative; }
+
+/* 141. Tools: two cards side by side (icon, group title, tools in a two-column list), no tags */
+.tools--cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: var(--s-7); padding-top: 0; border-top: 0; }
+.tools__card { min-width: 0; padding: 24px; border-radius: var(--r-lg, 24px); background: var(--card); box-shadow: inset 0 0 0 1px rgba(var(--ink-rgb), .08); }
+.tools__ic { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: var(--ic-bg); color: var(--ic-fg); margin-bottom: 12px; }
+.tools__ic svg { width: 20px; height: 20px; }
+.tools--cards .tools__h { margin: 0 0 12px; font-size: 16px; line-height: 24px; font-weight: 700; letter-spacing: -.01em; text-transform: none; color: var(--ink); }
+.tools__cols { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 24px; }
+.tools__cols li { break-inside: avoid; margin: 0; padding: 8px 0; border-top: 1px solid rgba(var(--ink-rgb), .1); font-size: 15px; line-height: 24px; color: var(--ink); }
+@media (max-width: 760px) { .tools--cards { grid-template-columns: 1fr; } .tools__card { padding: 20px; } }
+
+/* 142. Tools: editorial list (group label on the left, tool names large, separated by dots) — replaces 141 */
+.tools-ed { margin: var(--s-7) 0 0; padding: 0; }
+.tools-ed__row { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 16px 0; border-top: 1px solid rgba(var(--ink-rgb), .12); }
+.tools-ed__row:last-child { border-bottom: 1px solid rgba(var(--ink-rgb), .12); }
+.tools-ed dt { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 24px; font-weight: 700; color: var(--ink); }
+.tools-ed .tools__ic { width: 32px; height: 32px; margin: 0; flex: none; }
+.tools-ed .tools__ic svg { width: 16px; height: 16px; }
+.tools-ed dd { margin: 0; }
+.tools-ed__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; row-gap: 4px; }
+.tools-ed__list li { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
+.tools-ed__list li:not(:last-child)::after { content: "·"; margin: 0 12px; color: var(--ink-3); font-weight: 400; }
+@media (max-width: 760px) {
+  .tools-ed__row { grid-template-columns: 1fr; gap: 8px; }
+  .tools-ed__list li { font-size: 18px; line-height: 26px; }
+}
+
+/* 143. "Posso te ajudar com": each topic in a white card, same style as the step and tool cards */
+.v2 .services { gap: 12px; align-items: stretch; }
+.v2 .service { padding: 24px !important; border-radius: var(--r-lg, 24px); background: var(--card); box-shadow: inset 0 0 0 1px rgba(var(--ink-rgb), .08); }
+.v2 .service .service__icon { width: 44px; height: 44px; border-radius: 10px; margin-bottom: 16px; }
+.v2 .service .service__icon svg { width: 20px !important; height: 20px !important; }
+.v2 .service h3 { margin: 0 0 4px; font-size: 24px !important; line-height: 28px !important; }
+.v2 .service .service__sub { margin: 0 0 16px; }
+.v2 .service ul { margin-top: 0; }
+.v2 .service li, .v2 .service li + li { padding: 8px 0; border-top: 1px solid rgba(var(--ink-rgb), .1); font-size: 15px; line-height: 22px; }
+@media (max-width: 860px) { .v2 .services { gap: 12px; } .v2 .service { padding: 20px !important; } }
