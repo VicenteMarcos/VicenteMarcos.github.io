@@ -85,14 +85,14 @@
     }],
     [".diverge__row", function (el) {
       var yes = txtOf(el, ".diverge__yes"), no = txtOf(el, ".diverge__no"), net = txtOf(el, ".diverge__net"), dk = txtOf(el, ".diverge__dk");
-      return [txtOf(el, ".diverge__label"), "Sim " + yes + " · Não " + no + (net ? " · Saldo " + net : "") + (dk ? " · Não sei " + dk : "")];
+      return [txtOf(el, ".diverge__label"), (lang === "en" ? "Yes " : "Sim ") + yes + (lang === "en" ? " · No " : " · Não ") + no + (net ? (lang === "en" ? " · Net " : " · Saldo ") + net : "") + (dk ? (lang === "en" ? " · Don’t know " : " · Não sei ") + dk : "")];
     }],
     [".funnel__row", function (el) {
       var rows = $$(".funnel__row", el.parentNode), i = rows.indexOf(el);
       var v = numOf(txtOf(el, ".funnel__bar")), prev = i > 0 ? numOf(txtOf(rows[i - 1], ".funnel__bar")) : NaN;
       var d = isFinite(v) && isFinite(prev) && prev ? (v / prev - 1) * 100 : NaN;
       return [txtOf(el, ".funnel__label") + " · " + txtOf(el, ".funnel__bar"),
-        isFinite(d) ? (d < 0 ? "−" : "+") + fmt(Math.abs(d), 1) + "% em relação à etapa anterior" : "Ponto de partida do funil"];
+        isFinite(d) ? (d < 0 ? "−" : "+") + fmt(Math.abs(d), 1) + (lang === "en" ? "% vs the previous step" : "% em relação à etapa anterior") : (lang === "en" ? "Start of the funnel" : "Ponto de partida do funil")];
     }],
     [".compare__row", function (el) { return [clean(el.textContent), ""]; }],
     [".stack100__seg", function (el) {
@@ -100,7 +100,7 @@
     }],
     [".screens .screens__cell", function (el) {
       var all = $$(".screens__cell", el.parentNode), i = all.indexOf(el);
-      return ["Tela " + (i + 1) + " de " + all.length, el.classList.contains("is-removed") ? "Removida ou unida na proposta" : "Mantida na proposta"];
+      return [(lang === "en" ? "Screen " : "Tela ") + (i + 1) + (lang === "en" ? " of " : " de ") + all.length, el.classList.contains("is-removed") ? (lang === "en" ? "Removed or merged in the proposal" : "Removida ou unida na proposta") : (lang === "en" ? "Kept in the proposal" : "Mantida na proposta")];
     }],
     ["svg .svg-node", function (el) { var t = el.querySelector("title"); var p = clean(t ? t.textContent : el.textContent).split(":"); return [p[0], p.slice(1).join(":")]; }],
     [".journey__step", function (el) { return [txtOf(el, "h4, h3"), txtOf(el, "p")]; }],
@@ -265,7 +265,7 @@
     if (barEl) {
       var hint = document.createElement("div");
       hint.className = "steps__hint"; hint.setAttribute("aria-hidden", "true");
-      hint.innerHTML = '<span class="steps__swipe">Deslize para ver as ' + tabs.length + ' etapas <span class="steps__swipe-arrow">→</span></span><span class="steps__dots"></span>';
+      hint.innerHTML = '<span class="steps__swipe">' + (lang === "en" ? "Swipe to see the " + tabs.length + " steps" : "Deslize para ver as " + tabs.length + " etapas") + ' <span class="steps__swipe-arrow">→</span></span><span class="steps__dots"></span>';
       var dotsHost = hint.querySelector(".steps__dots");
       tabs.forEach(function (_, k) { var d = document.createElement("i"); dotsHost.appendChild(d); dots.push(d); });
       barEl.parentNode.insertBefore(hint, barEl.nextSibling);

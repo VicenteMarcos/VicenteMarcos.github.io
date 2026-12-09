@@ -1,3 +1,6 @@
+/* UI strings in the page language (Portuguese default, English under /en/) */
+var MV_EN = (document.documentElement.lang || "").slice(0, 2) === "en";
+function mvL(pt, en) { return MV_EN ? en : pt; }
 /* Portfolio — small progressive enhancements. Everything works without JS. */
 (function () {
   "use strict";
@@ -218,7 +221,7 @@
       var rx = ((k * 53) % 7 - 3) * 0.22, ry = ((k * 31) % 5 - 2) * 0.28, rr = ((k * 47) % 9 - 4) * 9;
       return '<span class="l" style="--i:' + k + ';--rx:' + rx + 'em;--ry:' + ry + 'em;--rr:' + rr + 'deg;--dx:' + ((k - mid) * 0.55).toFixed(2) + 'em">' + ch + "</span>";
     }).join("");
-    if (w === "dados") {
+    if (w === "dados" || w === "data") {
       var ls = inner.querySelectorAll(".l"), t0 = performance.now();
       timer = setInterval(function () {
         var t = performance.now() - t0, done = 0;
@@ -231,7 +234,7 @@
     }
   }
   setInterval(function () {
-    if (reduced() || document.hidden) { if (inner.textContent !== "dados") { inner.className = "hx__word-in"; inner.textContent = "dados"; fit(); } return; }
+    if (reduced() || document.hidden) { var rest = words[1] || words[0]; if (inner.textContent !== rest) { inner.className = "hx__word-in"; inner.textContent = rest; fit(); } return; }
     i = (i + 1) % words.length;
     var next = words[i];
     inner.classList.add("is-out");
@@ -253,7 +256,7 @@
     hdr.classList.add("pill-measure", "is-scrolled");
     nav.style.setProperty("--pill-w", "max-content");
     var w = nav.getBoundingClientRect().width;
-    nav.style.setProperty("--pill-w", Math.ceil(w) + "px");
+    nav.style.setProperty("--pill-w", Math.ceil(w / 4) * 4 + "px");
     if (!was) hdr.classList.remove("is-scrolled");
     void nav.offsetWidth;
     hdr.classList.remove("pill-measure");
@@ -322,10 +325,10 @@
   Array.prototype.forEach.call(document.querySelectorAll(".chart-scroll:not([data-minimap])"), function (sc) {
     var hint = document.createElement("div");
     hint.className = "hscroll-hint"; hint.setAttribute("aria-hidden", "true");
-    hint.innerHTML = '<span class="hscroll-hint__t">Deslize para ver o gráfico inteiro <span class="hscroll-hint__arrow">→</span></span><span class="hscroll-hint__track"><i></i></span>';
+    hint.innerHTML = '<span class="hscroll-hint__t">' + mvL("Deslize para ver o gráfico inteiro", "Swipe to see the whole chart") + ' <span class="hscroll-hint__arrow">→</span></span><span class="hscroll-hint__track"><i></i></span>';
     sc.parentNode.insertBefore(hint, sc.nextSibling);
     var thumb = hint.querySelector("i"), nudged = false;
-    sc.setAttribute("aria-label", "Gráfico; role para os lados para ver tudo");
+    sc.setAttribute("aria-label", mvL("Gráfico; role para os lados para ver tudo", "Chart; scroll sideways to see it all"));
     function upd() {
       var over = sc.scrollWidth > sc.clientWidth + 2, max = sc.scrollWidth - sc.clientWidth;
       sc.classList.toggle("is-scrollable", over); hint.classList.toggle("is-on", over);
@@ -381,17 +384,17 @@
   var shots = document.querySelectorAll(".shot[data-full]");
   if (!shots.length) return;
   var dlg = document.createElement("dialog");
-  dlg.className = "viewer"; dlg.setAttribute("aria-label", "Tela ampliada");
-  dlg.innerHTML = '<div class="viewer__bar"><button type="button" class="viewer__btn viewer__zoom" aria-label="Ver em tamanho real" aria-pressed="false">' +
+  dlg.className = "viewer"; dlg.setAttribute("aria-label", mvL("Tela ampliada", "Enlarged screen"));
+  dlg.innerHTML = '<div class="viewer__bar"><button type="button" class="viewer__btn viewer__zoom" aria-label="' + mvL("Ver em tamanho real", "View at full size") + '" aria-pressed="false">' +
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M11 8.5v5M8.5 11h5"/></svg></button>' +
-    '<button type="button" class="viewer__btn viewer__close" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+    '<button type="button" class="viewer__btn viewer__close" aria-label="' + mvL("Fechar", "Close") + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
     '<div class="viewer__pane"><img class="viewer__img" alt=""></div>';
   document.body.appendChild(dlg);
   var img = dlg.querySelector(".viewer__img"), pane = dlg.querySelector(".viewer__pane"), zb = dlg.querySelector(".viewer__zoom"), opener = null;
   function setZoom(on, cx, cy) {
     var r = img.getBoundingClientRect(), fx = cx != null ? (cx - r.left) / r.width : .5, fy = cy != null ? (cy - r.top) / r.height : .5;
     dlg.classList.toggle("is-zoom", on); zb.setAttribute("aria-pressed", on ? "true" : "false");
-    zb.setAttribute("aria-label", on ? "Ajustar à tela" : "Ver em tamanho real");
+    zb.setAttribute("aria-label", on ? mvL("Ajustar à tela", "Fit to screen") : mvL("Ver em tamanho real", "View at full size"));
     if (on) { pane.scrollLeft = fx * img.offsetWidth - pane.clientWidth / 2; pane.scrollTop = fy * img.offsetHeight - pane.clientHeight / 2; }
   }
   function open(btn) {
@@ -455,5 +458,56 @@
     btn.addEventListener("touchcancel", stop);
     btn.addEventListener("contextmenu", function (e) { if (active || timer) e.preventDefault(); });
     btn.addEventListener("click", function (e) { if (swallow) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  });
+})();
+
+/* "Onde a operação desacelera": scrolling row of cards; arrows step one card, dots show the first visible card */
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll("[data-jrail]"), function (r) {
+    var tr = r.querySelector(".jrail__track"), cards = tr.children, ctl = r.querySelector(".jrail__ctl"),
+        dots = r.querySelectorAll(".stp__dot"), arr = r.querySelectorAll(".stp__arr");
+    function idx() {
+      var a = 0, max = tr.scrollWidth - tr.clientWidth;
+      if (tr.scrollLeft > max - 4) return cards.length - 1;
+      for (var i = 0; i < cards.length; i++) if (cards[i].offsetLeft - tr.offsetLeft <= tr.scrollLeft + 8) a = i;
+      return a;
+    }
+    function upd() {
+      var over = tr.scrollWidth > tr.clientWidth + 2, max = tr.scrollWidth - tr.clientWidth, a = idx();
+      ctl.hidden = !over;
+      r.classList.toggle("is-start", tr.scrollLeft < 4); r.classList.toggle("is-end", tr.scrollLeft > max - 4);
+      for (var i = 0; i < dots.length; i++) { dots[i].classList.toggle("is-on", i === a); dots[i].setAttribute("aria-current", i === a ? "true" : "false"); }
+      arr[0].disabled = tr.scrollLeft < 4; arr[1].disabled = tr.scrollLeft > max - 4;
+    }
+    function to(i) { i = Math.max(0, Math.min(cards.length - 1, i)); tr.scrollTo({ left: cards[i].offsetLeft - tr.offsetLeft, behavior: "smooth" }); }
+    arr[0].addEventListener("click", function () { to(idx() - 1); });
+    arr[1].addEventListener("click", function () { to(idx() + 1); });
+    Array.prototype.forEach.call(dots, function (d, i) { d.addEventListener("click", function () { to(i); }); });
+    tr.addEventListener("scroll", function () { requestAnimationFrame(upd); }, { passive: true });
+    window.addEventListener("resize", upd);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(upd);
+    upd();
+  });
+})();
+
+/* Contact band: copy e-mail / WhatsApp number to the clipboard, with visible and announced confirmation */
+(function () {
+  var status = document.querySelector("[data-copy-status]");
+  function fallback(text) {
+    var t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} t.remove(); return ok;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function (btn) {
+    var label = btn.querySelector(".cb-act__l"), original = label.textContent, timer;
+    btn.addEventListener("click", function () {
+      var text = btn.getAttribute("data-copy");
+      var done = function () {
+        btn.classList.add("is-copied"); label.textContent = btn.getAttribute("data-done");
+        if (status) status.textContent = btn.getAttribute("data-done") + ": " + btn.getAttribute("data-copy");
+        clearTimeout(timer); timer = setTimeout(function () { btn.classList.remove("is-copied"); label.textContent = original; }, 2400);
+      };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, function () { if (fallback(text)) done(); });
+      else if (fallback(text)) done();
+    });
   });
 })();

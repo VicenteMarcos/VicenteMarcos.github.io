@@ -47,7 +47,7 @@
       label: "Transformação ilustrativa: {s}. {d}"
     },
     en: {
-      steps: ["Chaos", "Data", "Synthesis", "Flow", "Screen"],
+      steps: ["Chaos", "Data", "Synthesis", "Flow", "Design"],
       desc: [
         "24 illustrative participants: position comes from the survey, shape from the interview theme.",
         "The same points become notes, grouped by interview theme. Colour shows the satisfaction range; each theme's mean comes from the survey.",
@@ -163,7 +163,7 @@
     synthG = gAll;
     var rank = 0;
     buckets.forEach(function (b, g) {
-      var per = b.length > 18 ? 4 : 3, sz = per === 4 ? 26 : 32, gap = per === 4 ? 31 : 40;
+      var per = b.length > 18 ? 4 : 3, sz = per === 4 ? 34 : 40, gap = per === 4 ? 38 : 48;
       b.forEach(function (i, k) {
         var n = NOTE[i];
         var lx = 96 + n.x * 448 + (reduce ? 0 : Math.sin(NOW / 1000 * n.f + n.p) * 8), ly = 84 + n.y * 360 + (reduce ? 0 : Math.cos(NOW / 1000 * n.f * 0.8 + n.p) * 8);
