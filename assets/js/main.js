@@ -655,3 +655,39 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
     new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   });
 })();
+
+/* Computador: barra de rolagem curta (160 px) para o trilho de telas, no lugar da barra nativa.
+   Mesma aparência da barra fina; só aparece quando as telas não cabem. */
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll(".phrail"), function (r) {
+    var tr = r.querySelector(".jrail__track"); if (!tr) return;
+    var bar = document.createElement("div"); bar.className = "phbar"; bar.setAttribute("aria-hidden", "true");
+    var th = document.createElement("span"); th.className = "phbar__t"; bar.appendChild(th);
+    tr.insertAdjacentElement("afterend", bar);
+    function upd() {
+      var max = tr.scrollWidth - tr.clientWidth, W = bar.clientWidth;
+      bar.classList.toggle("is-on", max > 2);
+      if (max <= 2 || !W) return;
+      var w = Math.max(24, W * tr.clientWidth / tr.scrollWidth);
+      th.style.width = w + "px";
+      th.style.transform = "translateX(" + (tr.scrollLeft / max) * (W - w) + "px)";
+    }
+    var x0 = null, s0 = 0;
+    th.addEventListener("pointerdown", function (e) { x0 = e.clientX; s0 = tr.scrollLeft; th.setPointerCapture(e.pointerId); e.preventDefault(); });
+    th.addEventListener("pointermove", function (e) {
+      if (x0 === null) return;
+      var W = bar.clientWidth, w = th.offsetWidth, max = tr.scrollWidth - tr.clientWidth;
+      tr.scrollLeft = s0 + (e.clientX - x0) * max / Math.max(1, W - w);
+    });
+    th.addEventListener("pointerup", function () { x0 = null; });
+    bar.addEventListener("pointerdown", function (e) {
+      if (e.target !== bar) return;
+      var k = (e.clientX - bar.getBoundingClientRect().left) / bar.clientWidth;
+      tr.scrollTo({ left: k * (tr.scrollWidth - tr.clientWidth), behavior: "smooth" });
+    });
+    tr.addEventListener("scroll", function () { requestAnimationFrame(upd); }, { passive: true });
+    window.addEventListener("resize", upd); window.addEventListener("load", upd);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(upd);
+    upd();
+  });
+})();

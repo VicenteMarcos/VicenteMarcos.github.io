@@ -4339,3 +4339,43 @@ h1:not(.hx__name), .about-hero__title { font-size: 80px; line-height: 72px; }
   .phrail .phones__item .phones__cap { max-width: 216px; }
 }
 @media (max-width: 760px) { .phones__item .phones__cap { max-width: 300px; } }
+
+/* 181 · computador: barra curta do trilho de telas (160 px), no lugar da nativa */
+.phbar { display: none; }
+@media (min-width: 761px) {
+  .phrail .jrail__track.phones { scrollbar-width: none; padding-bottom: 0; }
+  .phrail .jrail__track.phones::-webkit-scrollbar { display: none; }
+  .phbar.is-on { display: block; position: relative; width: 160px; height: 6px; margin-top: 20px; border-radius: 3px; background: rgba(var(--ink-rgb), .08); cursor: pointer; }
+  .phbar__t { position: absolute; left: 0; top: 0; height: 6px; border-radius: 3px; background: rgba(var(--ink-rgb), .28); cursor: grab; touch-action: none; }
+  .phbar__t:active { cursor: grabbing; background: rgba(var(--ink-rgb), .42); }
+  .phbar__t:hover { background: rgba(var(--ink-rgb), .42); }
+}
+
+/* 182 · Cases: interfaces com contorno de 1 px (além da sombra) */
+.case3 .shot:not(.phone__open), .phone { box-shadow: 0 0 0 1px rgba(var(--ink-rgb), .16), 0 2px 6px rgba(11, 44, 71, .10), 0 18px 36px -14px rgba(11, 44, 71, .32) !important; }
+:root[data-theme="dark"] .case3 .shot:not(.phone__open), :root[data-theme="dark"] .phone { box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 2px 6px rgba(0, 0, 0, .35), 0 18px 36px -14px rgba(0, 0, 0, .6) !important; }
+
+/* 183 · Contorno das interfaces com a mesma espessura e cor das molduras dos mockups da capa
+   (9 px na arte de 1280 px; na capa exibida ≈ 8 px no computador e ≈ 3 px no celular) */
+:root { --ui-stroke: 8px; }
+@media (max-width: 760px) { :root { --ui-stroke: 3px; } }
+.case3 .shot:not(.phone__open), .phone,
+:root[data-theme="dark"] .case3 .shot:not(.phone__open), :root[data-theme="dark"] .phone {
+  box-shadow: 0 0 0 var(--ui-stroke) #000, 0 2px 6px rgba(11, 44, 71, .10), 0 18px 36px -14px rgba(11, 44, 71, .32) !important;
+}
+/* o trilho corta o que passa da borda: folga para o contorno aparecer inteiro, sem mudar o alinhamento */
+.phrail .jrail__track.phones { padding: var(--ui-stroke); margin: calc(-1 * var(--ui-stroke)); }
+
+/* 184 · imagens largas (.shot): contorno desenhado por dentro, para não ser cortado pela coluna */
+.case3 .shot:not(.phone__open), :root[data-theme="dark"] .case3 .shot:not(.phone__open) { box-shadow: 0 2px 6px rgba(11, 44, 71, .10), 0 18px 36px -14px rgba(11, 44, 71, .32) !important; }
+.case3 .shot:not(.phone__open)::after { content: ""; position: absolute; inset: 0; border: var(--ui-stroke) solid #000; border-radius: inherit; pointer-events: none; z-index: 1; }
+.case3 .shot .shot__exp { z-index: 2; }
+
+/* 185 · contorno só nas telas mobile (.phone), 4 px; imagens largas (.shot) sem contorno, só sombra */
+:root, :root { --ui-stroke: 4px; }
+@media (max-width: 760px) { :root { --ui-stroke: 4px; } }
+.case3 .shot:not(.phone__open)::after { content: none; }
+
+/* 186 · notas das figuras (ex.: "Telas do handoff. Toque em uma tela para ampliar.") com menos destaque:
+   12/16, cor mais apagada, abaixo das descrições das telas (14/20) */
+.case3 figcaption, .case3 figcaption p { font-size: 12px !important; line-height: 16px !important; color: var(--ink-3) !important; }
