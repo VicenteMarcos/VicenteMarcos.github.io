@@ -4173,3 +4173,34 @@ h1:not(.hx__name), .about-hero__title { font-size: 80px; line-height: 72px; }
 
 /* 160 · Celular: o card de acessibilidade não herda o fade do menu ao descer/subir */
 .pill-header.is-dock .pill-nav > .a11y-panel, .pill-header.is-undock .pill-nav > .a11y-panel { animation: none; }
+
+/* 161 · Entrelinhas: texto (body) 150% · títulos 120%, arredondadas ao múltiplo de 4 px mais próximo.
+   Títulos = h1–h6 e qualquer texto acima de 20 px (frase da faixa, tagline, números de destaque).
+   Em camada: !important em camada vence os !important antigos (grade de 4 px e valores fixos). */
+@layer lh-rule {
+  *, *::before, *::after { line-height: calc(1.5em - clamp(0px, (1em - 20px) * 1000, .3em)) !important; }
+  :is(h1, h2, h3, h4, h5, h6), :is(h1, h2, h3, h4, h5, h6) * { line-height: 1.2 !important; }
+  .a11y-spacing *, .a11y-spacing *::before, .a11y-spacing *::after { line-height: calc(1.85em - clamp(0px, (1em - 20px) * 1000, .5em)) !important; }
+  .a11y-spacing :is(h1, h2, h3, h4, h5, h6), .a11y-spacing :is(h1, h2, h3, h4, h5, h6) * { line-height: 1.35 !important; }
+  @supports (line-height: round(nearest, 1px, 4px)) {
+    *, *::before, *::after { line-height: round(nearest, calc(1.5em - clamp(0px, (1em - 20px) * 1000, .3em)), 4px) !important; }
+    :is(h1, h2, h3, h4, h5, h6), :is(h1, h2, h3, h4, h5, h6) * { line-height: round(nearest, 1.2em, 4px) !important; }
+    .a11y-spacing *, .a11y-spacing *::before, .a11y-spacing *::after { line-height: round(nearest, calc(1.85em - clamp(0px, (1em - 20px) * 1000, .5em)), 4px) !important; }
+    .a11y-spacing :is(h1, h2, h3, h4, h5, h6), .a11y-spacing :is(h1, h2, h3, h4, h5, h6) * { line-height: round(nearest, 1.35em, 4px) !important; }
+  }
+}
+
+/* 162 · Capa do case (thumb) entre a ficha técnica e o corpo, na largura útil da página */
+.case3__cover { margin-top: 0; margin-bottom: var(--s-8); }
+.case3__cover img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius); border: 1px solid rgba(var(--ink-rgb), 0.14); background: var(--card); }
+
+/* 163 · Computador: ficha técnica dos cases ocupa toda a largura útil (texto sem limite de 760 px) */
+@media (min-width: 761px) {
+  .case3__panel--spec { grid-template-columns: minmax(0, 1fr); }
+  .case3__panel--spec .spec dd { max-width: none; }
+}
+
+/* 164 · Computador: título e linha fina dos cases com até 1000 px de largura */
+@media (min-width: 761px) {
+  .case3__head h1, .case3__head .case3__dek { max-width: 1000px !important; }
+}
