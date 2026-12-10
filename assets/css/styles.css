@@ -4379,3 +4379,22 @@ h1:not(.hx__name), .about-hero__title { font-size: 80px; line-height: 72px; }
 /* 186 · notas das figuras (ex.: "Telas do handoff. Toque em uma tela para ampliar.") com menos destaque:
    12/16, cor mais apagada, abaixo das descrições das telas (14/20) */
 .case3 figcaption, .case3 figcaption p { font-size: 12px !important; line-height: 16px !important; color: var(--ink-3) !important; }
+
+/* 187 · gráficos de barras com espaçamento igual (case de parcelamento): todas as linhas com a altura
+   da mais alta (rótulo em duas linhas), então as barras ficam à mesma distância umas das outras */
+.hbars--even { grid-auto-rows: 1fr; gap: 8px; }
+@media (max-width: 760px) { .hbars--even { gap: 12px; } .hbars--even .hbar { align-content: end; } }
+
+/* 188 · celular: texto dos gráficos menor (rótulos, valores e títulos de grupo 12/16) */
+@media (max-width: 760px) {
+  .hbar, .hbar__label, .hbar__value, .hbars__title,
+  .diverge__label, .diverge__net, .diverge__dk, .stack100__label {
+    font-size: 12px !important; line-height: 16px !important; --lh: 16px;
+  }
+  .hbars--even .hbar { row-gap: 4px; }
+}
+@layer lh-rule {
+  @media (max-width: 760px) {
+    .hbar, .hbar__label, .hbar__value, .hbars__title, .diverge__label, .diverge__net, .diverge__dk, .stack100__label { line-height: 16px !important; }
+  }
+}
