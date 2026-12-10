@@ -574,16 +574,23 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
 
 
 
-/* Home (computador): faixa de contato com a mesma altura da faixa da frase */
+/* Computador: faixa de contato com a mesma altura em todas as páginas (536 px, ou mais se o conteúdo pedir);
+   na home, a faixa da frase acompanha essa altura */
 (function () {
-  var st = document.querySelector('.statement--band'), cb = document.querySelector('.contact-band');
-  if (!st || !cb) return;
+  var cb = document.querySelector('#contato.contact-band'), st = document.querySelector('.statement--band');
+  if (!cb) return;
   var mq = window.matchMedia('(min-width: 761px)'), inner = cb.querySelector('.contact-band__grid');
+  var stInner = st && st.querySelector('.container');
+  var BAND = 536, MIN_PAD = 48;
   function sync() {
     cb.style.paddingBlock = '';
+    if (st) st.style.paddingBlock = '';
     if (!mq.matches || !inner) return;
-    var pad = (st.getBoundingClientRect().height - inner.getBoundingClientRect().height) / 2;
-    cb.style.paddingBlock = Math.max(48, pad) + 'px';
+    var ch = inner.getBoundingClientRect().height;
+    var sh = stInner ? stInner.getBoundingClientRect().height : 0;
+    var h = Math.max(BAND, ch + 2 * MIN_PAD, sh + 2 * MIN_PAD);
+    cb.style.paddingBlock = (h - ch) / 2 + 'px';
+    if (stInner) st.style.paddingBlock = (h - sh) / 2 + 'px';
   }
   sync();
   window.addEventListener('resize', sync);
