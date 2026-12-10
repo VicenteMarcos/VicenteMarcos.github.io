@@ -4258,3 +4258,84 @@ h1:not(.hx__name), .about-hero__title { font-size: 80px; line-height: 72px; }
 .phones__t { font-size: 16px; line-height: 24px; }
 .phones__t .phones__n { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 8px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 700; line-height: 1; vertical-align: 2px; }
 .phones__d { margin-top: 4px; }
+
+/* 172 · Cases problema → solução: blocos de decisão com o "por quê" (dado da pesquisa) */
+.dec { margin: 64px 0 0; padding-top: 40px; border-top: 1px solid var(--rule); }
+.dec:first-of-type { margin-top: 40px; }
+.dec__k { margin: 0 0 8px; font-size: 12px; line-height: 20px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--ultramarine); }
+.dec__h { margin: 0 0 24px; font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -.012em; }
+.why { margin: 0 0 24px; padding: 24px; border-radius: var(--radius); background: var(--card); box-shadow: 0 1px 0 rgba(var(--ink-rgb), .04); }
+.why__k { margin: 0 0 16px; font-size: 12px; line-height: 20px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--ink-3); }
+.why__stats { display: flex; flex-wrap: wrap; gap: 16px 32px; margin-bottom: 16px; }
+.why__stat { display: grid; gap: 4px; max-width: 240px; }
+.why__n { font-size: 40px; line-height: 48px; font-weight: 700; letter-spacing: -.02em; color: var(--blue); }
+:root[data-theme="dark"] .why__n { color: #8fb6d8; }
+.why__l { font-size: 14px; line-height: 20px; color: var(--ink-2); }
+.why__t { margin: 0; font-size: 16px; line-height: 24px; color: var(--ink); }
+.why__s { margin: 12px 0 0; font-size: 12px; line-height: 20px; color: var(--ink-3); }
+.dec__did p { margin-top: 0; }
+.dec .figure { margin-top: 24px; }
+.pgrid2 { display: grid; grid-template-columns: 1.75fr 1fr; gap: 16px; align-items: start; }
+@media (max-width: 760px) {
+  .dec { margin-top: 48px; padding-top: 32px; }
+  .dec__h { font-size: 24px; line-height: 28px; margin-bottom: 16px; }
+  .why { padding: 16px; }
+  .why__n { font-size: 32px; line-height: 40px; }
+  .pgrid2 { grid-template-columns: 1fr; }
+}
+
+/* 173 · Rolagem horizontal de telas: mesmos recursos de "Como abordo um problema" (setas, pontos, fade na borda) */
+.phrail .jrail__track.phones { gap: 24px; padding-bottom: 0; scrollbar-width: none; }
+.phrail .jrail__track.phones::-webkit-scrollbar { display: none; }
+@media (max-width: 760px) { .phrail .jrail__track.phones { gap: 16px; } }
+
+/* 174 · Telas mobile nos cases: mesma altura (360×800); telas altas rolam por dentro; modais sobre fundo escurecido */
+.phone { position: relative; aspect-ratio: 360 / 800; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 2px 6px rgba(11, 44, 71, .10), 0 18px 36px -14px rgba(11, 44, 71, .32); }
+:root[data-theme="dark"] .phone { box-shadow: 0 2px 6px rgba(0, 0, 0, .35), 0 18px 36px -14px rgba(0, 0, 0, .6); }
+.phone__scr { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(16, 39, 59, .3) transparent; }
+.phone__scr:focus-visible { outline: 2px solid var(--ultramarine); outline-offset: -2px; border-radius: 12px; }
+.phone__scr img { display: block; width: 100%; height: auto; }
+.phone--sheet { background: rgba(16, 39, 59, .55); }
+.phone--sheet .phone__scr { display: flex; flex-direction: column; justify-content: flex-end; }
+.phone__hint { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 12px 12px; font-size: 12px; line-height: 16px; font-weight: 600; color: #10273b; background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff 70%); pointer-events: none; opacity: 0; transition: opacity .2s; }
+.phone.is-scrollable:not(.is-end) .phone__hint { opacity: 1; }
+.phone__open.shot { position: absolute; right: 12px; top: 12px; width: 40px; height: 40px; padding: 0; border-radius: 50%; box-shadow: none !important; background: none; overflow: visible; }
+.phone__open .shot__exp { position: static; }
+.phone__open.shot { top: auto; bottom: 12px; }
+.phone__hint { padding-right: 64px; padding-bottom: 22px; }
+.phone__hint { padding-top: 56px; white-space: nowrap; background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, .96) 55%, #fff); }
+/* 175 · Rolagem automática das telas: o aviso "Role para ver mais" some enquanto a tela rola sozinha */
+.phone.is-auto .phone__hint { opacity: 0 !important; }
+
+/* 176 · rolagem automática: sem smooth herdado */
+.phone__scr { scroll-behavior: auto !important; }
+
+/* 177 · telas mobile: uma por vez, centralizada, 600 px de altura */
+.phrail .jrail__track.phones { scroll-snap-type: x mandatory; }
+.phrail .phones__item { flex: 0 0 100%; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; }
+.phones .phone { height: 600px; width: auto; aspect-ratio: 360 / 800; flex: none; }
+.phones__item .phones__cap { width: 100%; max-width: 360px; text-align: center; }
+.phones__item .phones__t .phones__n { margin-right: 8px; }
+
+/* 178 · computador: telas lado a lado, sem setas/pontos (uma por vez só no celular) */
+@media (min-width: 761px) {
+  .phrail .jrail__track.phones { gap: 32px; scroll-snap-type: none; scrollbar-width: thin; scrollbar-color: rgba(var(--ink-rgb), .28) transparent; padding-bottom: 12px; }
+  .phrail .jrail__track.phones::-webkit-scrollbar { display: block; height: 6px; }
+  .phrail .jrail__track.phones::-webkit-scrollbar-thumb { background: rgba(var(--ink-rgb), .28); border-radius: 3px; }
+  .phrail .phones__item { flex: 0 0 270px; align-items: flex-start; }
+  .phrail .phones__item .phones__cap { max-width: 270px; text-align: left; }
+  .phrail .jrail__ctl { display: none !important; }
+}
+
+/* 179 · rolagem vertical das telas: só animação em loop, sem interação */
+.phone__scr { overflow: hidden !important; pointer-events: none; touch-action: none; }
+.phone__hint { display: none !important; }
+
+/* 180 · telas menores: 480 px de altura (216 px de largura), 3 cabem na coluna do computador */
+.phones .phone { height: 480px; }
+@media (min-width: 761px) {
+  .phrail .jrail__track.phones { gap: 24px; }
+  .phrail .phones__item { flex: 0 0 216px; }
+  .phrail .phones__item .phones__cap { max-width: 216px; }
+}
+@media (max-width: 760px) { .phones__item .phones__cap { max-width: 300px; } }

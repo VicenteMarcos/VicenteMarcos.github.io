@@ -598,3 +598,60 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(sync);
   window.addEventListener('load', sync);
 })();
+
+/* Telas mobile nos cases: avisa quando a tela tem mais conteúdo para rolar (some ao chegar no fim) */
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll(".phone"), function (ph) {
+    var sc = ph.querySelector(".phone__scr"); if (!sc) return;
+    function upd() {
+      var can = sc.scrollHeight > sc.clientHeight + 4;
+      ph.classList.toggle("is-scrollable", can);
+      ph.classList.toggle("is-end", !can || sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4);
+    }
+    sc.addEventListener("scroll", function () { requestAnimationFrame(upd); }, { passive: true });
+    window.addEventListener("resize", upd);
+    Array.prototype.forEach.call(sc.querySelectorAll("img"), function (i) { if (!i.complete) i.addEventListener("load", upd); });
+    upd();
+  });
+})();
+
+/* Telas mobile altas: rolagem automática (desce devagar, pausa, volta), só quando visível.
+   Pausa enquanto a pessoa interage; desligada com "reduzir movimento". */
+(function () {
+  // Só o controle "reduzir movimento" do próprio site desliga a rolagem (pedido do autor).
+  function reduced() { return document.documentElement.classList.contains("a11y-motion"); }
+  Array.prototype.forEach.call(document.querySelectorAll(".phone"), function (ph) {
+    var sc = ph.querySelector(".phone__scr"); if (!sc) return;
+    var visible = false, holdUntil = 0, phase = "wait-top", t0 = 0, from = 0, raf = null;
+    var SPEED_DOWN = 45, SPEED_UP = 160, WAIT_TOP = 1400, WAIT_END = 1800;   // px/s, ms
+    function max() { return sc.scrollHeight - sc.clientHeight; }
+    function ease(x) { return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+    function tick(now) {
+      raf = null;
+      if (!visible || reduced() || max() <= 4) { ph.classList.remove("is-auto"); if (reduced()) sc.scrollTop = 0; return; }
+      ph.classList.add("is-auto");
+      if (now < holdUntil) { phase = "wait-top"; t0 = now; schedule(); return; }
+      var m = max();
+      if (phase === "wait-top") { if (now - t0 > WAIT_TOP) { phase = "down"; t0 = now; from = sc.scrollTop; } }
+      else if (phase === "down") {
+        var d = Math.max(400, (m - from) / SPEED_DOWN * 1000), k = Math.min(1, (now - t0) / d);
+        sc.scrollTo({ top: from + (m - from) * ease(k), behavior: "instant" });
+        if (k >= 1) { phase = "wait-end"; t0 = now; }
+      } else if (phase === "wait-end") { if (now - t0 > WAIT_END) { phase = "up"; t0 = now; from = sc.scrollTop; } }
+      else if (phase === "up") {
+        var d2 = Math.max(400, from / SPEED_UP * 1000), k2 = Math.min(1, (now - t0) / d2);
+        sc.scrollTo({ top: from * (1 - ease(k2)), behavior: "instant" });
+        if (k2 >= 1) { phase = "wait-top"; t0 = now; }
+      }
+      schedule();
+    }
+    function schedule() { if (!raf) raf = requestAnimationFrame(tick); }
+        if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) {
+        es.forEach(function (e) { visible = e.isIntersecting; if (visible) { t0 = performance.now(); schedule(); } });
+      }, { threshold: 0.3 }).observe(ph);
+    }
+    Array.prototype.forEach.call(sc.querySelectorAll("img"), function (i) { if (!i.complete) i.addEventListener("load", schedule); });
+    new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  });
+})();
