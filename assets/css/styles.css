@@ -1770,10 +1770,9 @@ mark {
 /* The figure has no frame: the canvas bleeds to the edges of the window */
 .hx__stage { margin: 0; }
 .hx__canvas { position: relative; }
-.hx.is-live .hx__canvas { height: clamp(420px, calc(100svh - 192px), 780px); margin-inline: calc(50% - 50vw); }
+.hx.is-live .hx__canvas, .hx[data-morph] .hx__canvas { height: clamp(420px, calc(100svh - 192px), 780px); margin-inline: calc(50% - 50vw); }
 .hx__svg { display: none; overflow: visible; user-select: none; -webkit-user-select: none; }
 .hx.is-live .hx__svg { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-.hx__fallback svg { width: 100%; height: auto; display: block; }
 .hx__start-wrap { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
 .hx__start-wrap[hidden] { display: none; }
 .hx__start {
@@ -1867,7 +1866,7 @@ mark {
 @media (max-width: 760px) {
   .hx { padding-top: var(--s-7); }
   .hx__name { white-space: normal; font-size: var(--t-120); }
-  .hx.is-live .hx__canvas { height: min(96vw, 560px); }
+  .hx.is-live .hx__canvas, .hx[data-morph] .hx__canvas { height: min(96vw, 560px); }
 }
 @media (max-width: 560px) {
   .hx__chip { font-size: var(--t-12); padding: 0 4px; min-width: 0; }
@@ -2265,10 +2264,10 @@ svg circle.ix { transition: opacity .2s var(--ease), r .2s var(--ease); }
 .hx__head { margin-bottom: var(--sp-56); }
 .hx__name { font-size: var(--t-96); margin-bottom: var(--sp-32); }
 .hx__tagline { font-size: var(--t-28); }
-.hx.is-live .hx__canvas { height: clamp(380px, calc(100svh - 300px), 600px); margin-inline: 0; }
+.hx.is-live .hx__canvas, .hx[data-morph] .hx__canvas { height: clamp(380px, calc(100svh - 300px), 600px); margin-inline: 0; }
 @media (max-width: 760px) {
   .hx__name { font-size: var(--t-96); }
-  .hx.is-live .hx__canvas { height: min(88vw, 480px); }
+  .hx.is-live .hx__canvas, .hx[data-morph] .hx__canvas { height: min(88vw, 480px); }
 }
 
 /* About: no name, a "how I work" headline, facts as tags, service icons, tool chips */
@@ -4050,18 +4049,18 @@ h1:not(.hx__name), .about-hero__title { font-size: 80px; line-height: 72px; }
 
 /* 142. Tools: editorial list (group label on the left, tool names large, separated by dots) — replaces 141 */
 .tools-ed { margin: var(--s-7) 0 0; padding: 0; }
-.tools-ed__row { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 16px 0; border-top: 1px solid rgba(var(--ink-rgb), .12); }
+.tools-ed__row { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: center; padding: 16px 0; border-top: 1px solid rgba(var(--ink-rgb), .12); }
 .tools-ed__row:last-child { border-bottom: 1px solid rgba(var(--ink-rgb), .12); }
-.tools-ed dt { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 24px; font-weight: 700; color: var(--ink); }
+.tools-ed dt { display: flex; align-items: center; gap: 12px; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
 .tools-ed .tools__ic { width: 32px; height: 32px; margin: 0; flex: none; }
 .tools-ed .tools__ic svg { width: 16px; height: 16px; }
 .tools-ed dd { margin: 0; }
 .tools-ed__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; row-gap: 4px; }
-.tools-ed__list li { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
-.tools-ed__list li:not(:last-child)::after { content: "·"; margin: 0 12px; color: var(--ink-3); font-weight: 400; }
+.tools-ed__list li { margin: 0; font-size: 15px; line-height: 24px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.tools-ed__list li:not(:last-child)::after { content: "·"; margin: 0 8px; color: var(--ink-3); font-weight: 400; }
 @media (max-width: 760px) {
   .tools-ed__row { grid-template-columns: 1fr; gap: 8px; }
-  .tools-ed__list li { font-size: 18px; line-height: 26px; }
+  .tools-ed dt { font-size: 18px; line-height: 26px; }
 }
 
 /* 143. "Posso te ajudar com": each topic in a white card, same style as the step and tool cards */
@@ -4074,3 +4073,40 @@ h1:not(.hx__name), .about-hero__title { font-size: 80px; line-height: 72px; }
 .v2 .service ul { margin-top: 0; }
 .v2 .service li, .v2 .service li + li { padding: 8px 0; border-top: 1px solid rgba(var(--ink-rgb), .1); font-size: 15px; line-height: 22px; }
 @media (max-width: 860px) { .v2 .services { gap: 12px; } .v2 .service { padding: 20px !important; } }
+
+/* 144. Home hero: no static illustration. The canvas keeps its final height and stays empty until the animation draws. */
+
+/* 145. Home statement band: wider line so the sentence takes fewer lines (3 instead of 5 on desktop) */
+.statement--band .statement__text { max-width: 31ch; }
+/* 146. No divider line right after the statement band */
+.statement--band + .section { border-top: 0; }
+/* 147. Home hero tagline ("Transformo X em design.") larger */
+.v2 .hx__tagline, .hx__tagline { font-size: 40px; line-height: 48px; margin-bottom: 16px; }
+@media (max-width: 760px) { .v2 .hx__tagline, .hx__tagline { font-size: min(26px, 6vw); line-height: 1.25; } }
+/* 148. Statement band sentence: same size as the contact band heading */
+.v2 .statement--band .statement__text, .statement--band .statement__text { font-size: var(--t-64); line-height: 1.02; --lh: 1.02; }
+@media (min-width: 961px) { .v2 .statement--band .statement__text, .statement--band .statement__text { font-size: 56px; line-height: 56px; --lh: 1.02; } }
+@media (max-width: 760px) { .v2 .statement--band .statement__text, .statement--band .statement__text { font-size: 32px; line-height: 36px; --lh: 1.125; } }
+/* 150. Phone: 24px side margins (were 20px) */
+@media (max-width: 760px) {
+  .container { width: min(100% - 48px, var(--container)); }
+  .container--narrow { width: min(100% - 48px, 820px); }
+  .shots__track { margin: 0 -24px; padding: 4px 24px 8px; scroll-padding-inline: 24px; }
+}
+/* 151. Consignado case: every padding inside the screen frames is the same size, on all sides and between image, caption and controls (32px desktop, 16px phone) */
+.case3 .shotcase__panel, .shotcase__panel { padding: 32px; }
+.case3 .srail .srail__cap { margin-top: 32px; }
+.srail .jrail__track { padding-bottom: 0; }
+.shotcase__panel .srail .jrail__ctl { margin-top: 32px; }
+@media (max-width: 760px) {
+  .case3 .shotcase__panel, .shotcase__panel { padding: 16px; }
+  .case3 .srail .srail__cap { margin-top: 16px; }
+  .shotcase__panel .srail .jrail__ctl { margin-top: 16px; }
+}
+@media (max-width: 760px) { .case3 .shotcase__panel, .shotcase__panel { margin: 0; } }
+/* the screen shadow inside the blue frame is centred, so the bottom padding reads the same as the others */
+.shotcase__panel .shot { box-shadow: 0 0 0 1px rgba(11, 44, 71, .06), 0 2px 6px rgba(11, 44, 71, .08); }
+/* 152. Consignado case · exception states: the original Figma component of each state (summary panel or proposals list), whole, on a white card */
+.srail .shot--comp { display: grid; place-items: center; aspect-ratio: 1397 / 568; background: #fff; }
+.srail .shot--comp img { width: 100%; height: 100%; object-fit: contain; }
+:root[data-theme="dark"] .srail .shot--comp { background: #fff; }

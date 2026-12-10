@@ -194,7 +194,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
 })();
 
 /* Hero tagline: the highlighted word cycles caos → dados → síntese → fluxo, each with its own entrance
-   (caos scatters and settles, dados decodes from digits, síntese converges, fluxo flows in a wave); still on "dados" with reduced motion */
+   (caos shuffles, dados decodes from digits, síntese locks in syllable by syllable, fluxo chains letter by letter); still on "dados" with reduced motion */
 (function () {
   var box = document.querySelector(".hx__word");
   if (!box) return;
@@ -213,14 +213,47 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
   window.addEventListener("resize", function () { fit(); });
   var slug = function (w) { return w.normalize("NFD").replace(/[̀-ͯ]/g, ""); };
   var timer = null;
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  /* caos: letters swap places out of order several times, then sort into the word
+     síntese: syllables (sín · te · se) arrive one after another from alternating heights and lock into the line, like pieces
+     fluxo: each letter slides out from behind the previous one, touches it and stays */
+  function animate(kind, nl) {
+    var ls = Array.prototype.slice.call(nl), n = ls.length, xs = ls.map(function (l) { return l.offsetLeft; });
+    if (kind === "caos") {
+      var f = ls.map(function () { return []; });
+      for (var st = 0; st < 5; st++) {
+        var perm = xs.map(function (x, k) { return k; }).sort(function () { return Math.random() - 0.5; });
+        ls.forEach(function (l, k) { f[k].push({ transform: "translate(" + (xs[perm[k]] - xs[k]) + "px," + rnd(-0.2, 0.2).toFixed(2) + "em) rotate(" + rnd(-14, 14).toFixed(1) + "deg)", offset: st * 0.17 }); });
+      }
+      ls.forEach(function (l, k) { f[k].push({ transform: "none", offset: 1 }); l.animate(f[k], { duration: 1500, easing: "cubic-bezier(.5,0,.3,1)", fill: "backwards" }); });
+    } else if (kind === "syn") {
+      var groups = { "síntese": [3, 2, 2], synthesis: [3, 3, 3] }[inner.textContent] || [n], gi = [];
+      groups.forEach(function (c, j) { for (var q = 0; q < c; q++) gi.push(j); });
+      ls.forEach(function (l, k) {
+        var j = gi[k], dy = j % 2 ? 0.32 : -0.32;
+        l.animate([{ opacity: 0, transform: "translateY(" + dy + "em)" }, { opacity: 1, transform: "translateY(" + (dy * 0.6).toFixed(3) + "em)", offset: 0.35 },
+          { opacity: 1, transform: "translateY(" + (-dy * 0.12).toFixed(3) + "em)", offset: 0.8 }, { opacity: 1, transform: "none" }],
+          { duration: 700, delay: 150 + j * 260, easing: "cubic-bezier(.4,0,.2,1)", fill: "backwards" });
+      });
+    } else if (kind === "flow") {
+      ls.forEach(function (l, k) {
+        var from = k ? xs[k - 1] - xs[k] : -30, d = k * 170;
+        l.animate([{ opacity: 0, transform: "translateX(" + from + "px)" }, { opacity: 1, transform: "translateX(" + (from * 0.3) + "px)", offset: 0.4 },
+          { opacity: 1, transform: "translateX(2px)", offset: 0.8 }, { opacity: 1, transform: "none" }], { duration: 260, delay: d, easing: "ease-out", fill: "backwards" });
+        if (k) ls[k - 1].animate([{ transform: "none" }, { transform: "translateX(-2px) scaleX(.92)" }, { transform: "none" }], { duration: 160, delay: d + 200 });
+      });
+    }
+  }
   function play(w) {
     if (timer) { clearInterval(timer); timer = null; }
     var chars = w.split(""), mid = (chars.length - 1) / 2;
-    inner.className = "hx__word-in w-" + slug(w);
+    var kind = { caos: "caos", chaos: "caos", "síntese": "syn", synthesis: "syn", fluxo: "flow", fluxos: "flow", flow: "flow" }[w] || "";
+    inner.className = "hx__word-in " + (kind ? "m-" + kind : "w-" + slug(w));
     inner.innerHTML = chars.map(function (ch, k) {
       var rx = ((k * 53) % 7 - 3) * 0.22, ry = ((k * 31) % 5 - 2) * 0.28, rr = ((k * 47) % 9 - 4) * 9;
       return '<span class="l" style="--i:' + k + ';--rx:' + rx + 'em;--ry:' + ry + 'em;--rr:' + rr + 'deg;--dx:' + ((k - mid) * 0.55).toFixed(2) + 'em">' + ch + "</span>";
     }).join("");
+    if (kind && inner.animate) animate(kind, inner.querySelectorAll(".l"));
     if (w === "dados" || w === "data") {
       var ls = inner.querySelectorAll(".l"), t0 = performance.now();
       timer = setInterval(function () {
@@ -511,3 +544,5 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
     });
   });
 })();
+
+
