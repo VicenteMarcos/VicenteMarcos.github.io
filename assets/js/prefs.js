@@ -7,6 +7,16 @@
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) { /* private mode: keep for this visit */ } }
   var prefs = load();
+  // Link compartilhado (?tema=claro): abre sempre no modo claro nesta visita, sem apagar a escolha salva
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.get("tema") === "claro" || q.get("theme") === "light") {
+      prefs.theme = "light";
+      q.delete("tema"); q.delete("theme");
+      var rest = q.toString();
+      history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+    }
+  } catch (e) { /* navegador antigo: segue com a preferência salva */ }
   var sysReduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
   function apply() {
