@@ -4235,3 +4235,26 @@ h1:not(.hx__name), .about-hero__title { font-size: 80px; line-height: 72px; }
 .case3 .shot, .case3 .shotcase .shot, .case3 .shotcase__panel .shot { box-shadow: 0 2px 6px rgba(11, 44, 71, .10), 0 18px 36px -14px rgba(11, 44, 71, .32) !important; border: 0; }
 .case3 .case3__cover { border: 0; box-shadow: 0 2px 6px rgba(11, 44, 71, .10), 0 18px 36px -14px rgba(11, 44, 71, .32); }
 :root[data-theme="dark"] .case3 .shot, :root[data-theme="dark"] .case3 .case3__cover { box-shadow: 0 2px 6px rgba(0, 0, 0, .35), 0 18px 36px -14px rgba(0, 0, 0, .6) !important; }
+
+/* 170 · Telas dos cases: uma linha com rolagem em todas as larguras; legenda com número grande ao lado */
+.phones { display: flex; align-items: flex-start; gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding-bottom: 16px; scrollbar-width: thin; scrollbar-color: rgba(var(--ink-rgb), .28) transparent; }
+.phones::-webkit-scrollbar { display: block; height: 6px; }
+.phones::-webkit-scrollbar-thumb { background: rgba(var(--ink-rgb), .28); border-radius: 3px; }
+.phones:focus-visible { outline: 2px solid var(--ultramarine); outline-offset: 4px; border-radius: 12px; }
+.phones__item { flex: 0 0 calc((100% - 72px) / 3.35); scroll-snap-align: start; }
+.phones__cap { margin: 16px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
+.phones__big { font-size: 32px; line-height: 32px; font-weight: 700; letter-spacing: -.02em; color: #5f8fb7; }
+:root[data-theme="dark"] .phones__big { color: #8fb6d8; }
+.phones__t { margin: 0; font-size: 15px; line-height: 20px; font-weight: 700; color: var(--ink); }
+.phones__d { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--ink-2); }
+@media (max-width: 760px) {
+  .phones { gap: 16px; padding-bottom: 4px; scrollbar-width: none; }
+  .phones::-webkit-scrollbar { display: none; }
+  .phones__item { flex: 0 0 72%; }
+}
+
+/* 171 · Legenda das telas (opção A): número e título na mesma linha, descrição abaixo */
+.phones__cap { display: block; }
+.phones__t { font-size: 16px; line-height: 24px; }
+.phones__t .phones__n { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 8px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 700; line-height: 1; vertical-align: 2px; }
+.phones__d { margin-top: 4px; }
