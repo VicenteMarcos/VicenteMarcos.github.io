@@ -192,7 +192,7 @@
         var prog = Math.min(1, Math.max(0, (vh * 0.4 - fTop) / Math.max(1, lBot - fTop)));
         trackEl.style.setProperty("--prog", prog.toFixed(3));
       } else {
-        root.classList.toggle("track-stuck", trackEl.getBoundingClientRect().top <= 0.5 && window.scrollY > 50);
+        root.classList.toggle("track-stuck", trackEl.offsetParent !== null && trackEl.getBoundingClientRect().top <= 0.5 && window.scrollY > 50); // a hidden track (desktop) never counts as stuck
         if (sideMode) { var t0 = steps[0].getBoundingClientRect().top, b0 = steps[steps.length - 1].getBoundingClientRect().bottom;
           trackEl.style.setProperty("--prog", Math.min(1, Math.max(0, (window.innerHeight * 0.4 - t0) / Math.max(1, b0 - t0))).toFixed(3)); }
       }
