@@ -31,6 +31,8 @@
     if (meta) meta.setAttribute("content", dark ? "#0e1c29" : "#f3efea");
   }
   apply();
+  // Home: esconde a frase de abertura até a animação começar (só se houver movimento)
+  if (!prefs.motion && !(sysReduce && sysReduce.matches)) root.classList.add("hx-pre");
 
   // shared with the animation scripts
   window.mvPrefs = {

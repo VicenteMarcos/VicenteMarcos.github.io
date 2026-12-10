@@ -691,3 +691,35 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
     upd();
   });
 })();
+
+/* Home · frase de abertura: um ponto azul cai para cada palavra e vira a palavra */
+(function () {
+  "use strict";
+  var h = document.querySelector(".hx__name"), root = document.documentElement;
+  if (!h) return;
+  function done() { root.classList.remove("hx-pre"); }
+  if (!root.classList.contains("hx-pre") || (window.mvPrefs && window.mvPrefs.reduce())) { done(); return; }
+  h.setAttribute("aria-label", h.textContent.replace(/\s+/g, " ").trim());
+  var i = 0;
+  function split(el) {
+    Array.prototype.slice.call(el.childNodes).forEach(function (n) {
+      if (n.nodeType === 1) { split(n); return; }
+      if (n.nodeType !== 3) return;
+      var frag = document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach(function (t) {
+        if (!t) return;
+        if (/^\s+$/.test(t)) { frag.appendChild(document.createTextNode(t)); return; }
+        var w = document.createElement("span");
+        w.className = "hx-w" + (/^[.,!?]$/.test(t) ? " hx-w--p" : "");
+        w.setAttribute("aria-hidden", "true");
+        w.style.setProperty("--i", i++);
+        w.textContent = t;
+        frag.appendChild(w);
+      });
+      el.replaceChild(frag, n);
+    });
+  }
+  split(h);
+  h.classList.add("hx-anim");
+  requestAnimationFrame(function () { done(); h.classList.add("is-go"); });
+})();

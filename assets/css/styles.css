@@ -4129,8 +4129,8 @@ h1:not(.hx__name), .about-hero__title { font-size: 80px; line-height: 72px; }
 @keyframes pill-undock { 0%, 28% { translate: 0 calc(100dvh - 100% - 32px); } 72%, 100% { translate: 0 0; } }
 /* as it turns into a dot, the bar gradually takes the colour of the selected button, and gives it back as it opens.
    Up and down use separately named keyframes so the animation restarts when the direction changes */
-@keyframes pill-dot { 0% { clip-path: inset(0 0 round 999px); background-color: var(--card); } 28%, 72% { clip-path: inset(0 calc(50% - var(--pill-h, 52px) / 2) round 999px); background-color: var(--ink); } 100% { clip-path: inset(0 0 round 999px); background-color: var(--card); } }
-@keyframes pill-dot-up { 0% { clip-path: inset(0 0 round 999px); background-color: var(--card); } 28%, 72% { clip-path: inset(0 calc(50% - var(--pill-h, 52px) / 2) round 999px); background-color: var(--ink); } 100% { clip-path: inset(0 0 round 999px); background-color: var(--card); } }
+@keyframes pill-dot { 0% { clip-path: inset(0 0 round 999px); background-color: var(--pill-bg, var(--card)); } 28%, 72% { clip-path: inset(0 calc(50% - var(--pill-h, 52px) / 2) round 999px); background-color: var(--ink); } 100% { clip-path: inset(0 0 round 999px); background-color: var(--pill-bg, var(--card)); } }
+@keyframes pill-dot-up { 0% { clip-path: inset(0 0 round 999px); background-color: var(--pill-bg, var(--card)); } 28%, 72% { clip-path: inset(0 calc(50% - var(--pill-h, 52px) / 2) round 999px); background-color: var(--ink); } 100% { clip-path: inset(0 0 round 999px); background-color: var(--pill-bg, var(--card)); } }
 @keyframes pill-dot-fade { 0% { opacity: 1; } 18%, 82% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes pill-dot-fade-up { 0% { opacity: 1; } 18%, 82% { opacity: 0; } 100% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .pill-header.is-dock, .pill-header.is-undock, .pill-header.is-dock .pill-nav, .pill-header.is-undock .pill-nav, .pill-header.is-dock .pill-nav > *, .pill-header.is-undock .pill-nav > * { animation: none; } }
@@ -4453,3 +4453,92 @@ html[lang^="en"] .why__s::before { content: "Source: "; }
 /* 195 · telas mobile dos cases com cantos menos arredondados (como os mockups das capas) */
 .phone { border-radius: 6px; }
 .phone__scr:focus-visible { border-radius: 6px; }
+
+/* 196 · menu (pílula) um pouco mais claro que o fundo, nos dois temas */
+.pill-header.is-scrolled .pill-nav { background: rgba(255, 255, 255, .72); box-shadow: 0 0 0 1px rgba(var(--ink-rgb), .06), 0 8px 24px -12px rgba(11, 44, 71, .25); }
+:root[data-theme="dark"] .pill-header.is-scrolled .pill-nav { background: rgba(44, 66, 90, .78); box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 8px 24px -12px rgba(0, 0, 0, .5); }
+.pill-header.is-dock .pill-nav, .pill-header.is-undock .pill-nav { background: #fdfcfa; }
+:root[data-theme="dark"] .pill-header.is-dock .pill-nav, :root[data-theme="dark"] .pill-header.is-undock .pill-nav { background: #2c425a; }
+
+/* 197 · menu ainda mais claro, com sombra, também no estado parado (topo da página) */
+.pill-header .pill-nav, .pill-header:not(.is-scrolled) .pill-nav, .pill-header.is-scrolled .pill-nav {
+  background: rgba(255, 255, 255, .9);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 0 0 1px rgba(var(--ink-rgb), .05), 0 2px 6px rgba(11, 44, 71, .06), 0 12px 32px -12px rgba(11, 44, 71, .28);
+}
+.pill-header.is-dock .pill-nav, .pill-header.is-undock .pill-nav { background: #ffffff; }
+:root[data-theme="dark"] .pill-header .pill-nav, :root[data-theme="dark"] .pill-header:not(.is-scrolled) .pill-nav, :root[data-theme="dark"] .pill-header.is-scrolled .pill-nav {
+  background: rgba(52, 76, 102, .86);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .07), 0 2px 6px rgba(0, 0, 0, .25), 0 12px 32px -12px rgba(0, 0, 0, .6);
+}
+:root[data-theme="dark"] .pill-header.is-dock .pill-nav, :root[data-theme="dark"] .pill-header.is-undock .pill-nav { background: #344c66; }
+
+/* 198 · menu um pouco mais transparente */
+.pill-header .pill-nav, .pill-header:not(.is-scrolled) .pill-nav, .pill-header.is-scrolled .pill-nav { background: rgba(255, 255, 255, .76); }
+.pill-header.is-dock .pill-nav, .pill-header.is-undock .pill-nav { background: rgba(255, 255, 255, .86); }
+:root[data-theme="dark"] .pill-header .pill-nav, :root[data-theme="dark"] .pill-header:not(.is-scrolled) .pill-nav, :root[data-theme="dark"] .pill-header.is-scrolled .pill-nav { background: rgba(52, 76, 102, .72); }
+:root[data-theme="dark"] .pill-header.is-dock .pill-nav, :root[data-theme="dark"] .pill-header.is-undock .pill-nav { background: rgba(52, 76, 102, .86); }
+
+/* 199 · menu ainda mais transparente */
+.pill-header .pill-nav, .pill-header:not(.is-scrolled) .pill-nav, .pill-header.is-scrolled .pill-nav { background: rgba(255, 255, 255, .58); }
+.pill-header.is-dock .pill-nav, .pill-header.is-undock .pill-nav { background: rgba(255, 255, 255, .72); }
+:root[data-theme="dark"] .pill-header .pill-nav, :root[data-theme="dark"] .pill-header:not(.is-scrolled) .pill-nav, :root[data-theme="dark"] .pill-header.is-scrolled .pill-nav { background: rgba(52, 76, 102, .56); }
+:root[data-theme="dark"] .pill-header.is-dock .pill-nav, :root[data-theme="dark"] .pill-header.is-undock .pill-nav { background: rgba(52, 76, 102, .72); }
+
+/* 200 · menu com 50% de opacidade, em todos os estados */
+.pill-header .pill-nav, .pill-header:not(.is-scrolled) .pill-nav, .pill-header.is-scrolled .pill-nav,
+.pill-header.is-dock .pill-nav, .pill-header.is-undock .pill-nav { background: rgba(255, 255, 255, .5); }
+:root[data-theme="dark"] .pill-header .pill-nav, :root[data-theme="dark"] .pill-header:not(.is-scrolled) .pill-nav, :root[data-theme="dark"] .pill-header.is-scrolled .pill-nav,
+:root[data-theme="dark"] .pill-header.is-dock .pill-nav, :root[data-theme="dark"] .pill-header.is-undock .pill-nav { background: rgba(52, 76, 102, .5); }
+
+/* 201 · menu: cor clara um tom mais perto do fundo, 65% de opacidade, igual em todos os estados.
+   Ao descer para a parte de baixo (celular), o cabeçalho não usa mais "filter" (ele anulava o desfoque e deixava
+   a pílula mais opaca) e a animação termina na mesma cor translúcida. */
+:root { --pill-bg: rgba(250, 248, 245, .65); }
+:root[data-theme="dark"] { --pill-bg: rgba(52, 76, 102, .65); }
+.pill-header .pill-nav, .pill-header:not(.is-scrolled) .pill-nav, .pill-header.is-scrolled .pill-nav,
+.pill-header.is-dock .pill-nav, .pill-header.is-undock .pill-nav,
+:root[data-theme="dark"] .pill-header .pill-nav, :root[data-theme="dark"] .pill-header:not(.is-scrolled) .pill-nav, :root[data-theme="dark"] .pill-header.is-scrolled .pill-nav,
+:root[data-theme="dark"] .pill-header.is-dock .pill-nav, :root[data-theme="dark"] .pill-header.is-undock .pill-nav { background: var(--pill-bg); }
+.pill-header.is-dock, .pill-header.is-undock { filter: none; }
+
+/* 202 · menu claro um pouco mais distante do fundo (tom mais claro) */
+:root { --pill-bg: rgba(253, 252, 250, .65); }
+/* 203 · tema escuro: menu também um tom mais claro, um pouco mais distante do fundo */
+:root[data-theme="dark"] { --pill-bg: rgba(62, 88, 116, .65); }
+
+/* 203 · tema escuro com a mesma regra do claro: menu um tom mais claro que o fundo (#0e1c29), 65% */
+:root[data-theme="dark"] { --pill-bg: rgba(36, 54, 73, .65); }
+
+/* 204 · contorno do menu mais marcado, destacado do fundo e da sombra (fio escuro por fora + brilho claro por dentro) */
+:root { --pill-ring: 0 0 0 1px rgba(16, 39, 59, .18), inset 0 0 0 1px rgba(255, 255, 255, .85); --pill-shadow: 0 2px 6px rgba(11, 44, 71, .06), 0 12px 32px -12px rgba(11, 44, 71, .28); }
+:root[data-theme="dark"] { --pill-ring: 0 0 0 1px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .18); --pill-shadow: 0 2px 6px rgba(0, 0, 0, .25), 0 12px 32px -12px rgba(0, 0, 0, .6); }
+.pill-header .pill-nav, .pill-header:not(.is-scrolled) .pill-nav, .pill-header.is-scrolled .pill-nav,
+.pill-header.is-dock .pill-nav, .pill-header.is-undock .pill-nav,
+:root[data-theme="dark"] .pill-header .pill-nav, :root[data-theme="dark"] .pill-header:not(.is-scrolled) .pill-nav, :root[data-theme="dark"] .pill-header.is-scrolled .pill-nav,
+:root[data-theme="dark"] .pill-header.is-dock .pill-nav, :root[data-theme="dark"] .pill-header.is-undock .pill-nav { box-shadow: var(--pill-ring), var(--pill-shadow); }
+
+/* 205 · contorno do menu um pouco mais suave */
+:root { --pill-ring: 0 0 0 1px rgba(16, 39, 59, .12), inset 0 0 0 1px rgba(255, 255, 255, .6); }
+:root[data-theme="dark"] { --pill-ring: 0 0 0 1px rgba(0, 0, 0, .4), inset 0 0 0 1px rgba(255, 255, 255, .12); }
+
+/* 206 · contorno do menu: um único fio de 1 px, bem sutil */
+:root { --pill-ring: 0 0 0 1px rgba(16, 39, 59, .08); }
+:root[data-theme="dark"] { --pill-ring: 0 0 0 1px rgba(255, 255, 255, .08); }
+
+/* 207 · contorno do menu ainda mais sutil */
+:root { --pill-ring: 0 0 0 1px rgba(16, 39, 59, .05); }
+:root[data-theme="dark"] { --pill-ring: 0 0 0 1px rgba(255, 255, 255, .05); }
+
+/* ===== 208. Home · frase de abertura: um ponto azul cai para cada palavra e vira a palavra (P35 · opção 7) ===== */
+.hx-pre .hx__name { opacity: 0; animation: hx-fail 0s 1.5s forwards; }
+@keyframes hx-fail { to { opacity: 1; } }
+.hx-anim .hx-w { position: relative; display: inline-block; -webkit-text-fill-color: transparent; }
+.hx-anim .hx-w::after { content: ""; position: absolute; left: 50%; top: 55%; width: .3em; height: .3em; margin: -.15em 0 0 -.15em; border-radius: 50%; background: var(--blue); opacity: 0; transform: translateY(-1.5em) scale(.4); }
+.hx-anim .hx-w--p::after { display: none; }
+.hx-anim.is-go .hx-w::after { animation: hx-dot 1s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: calc(var(--i) * 120ms + 150ms); }
+.hx-anim.is-go .hx-w { animation: hx-ink .5s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: calc(var(--i) * 120ms + 750ms); }
+@keyframes hx-dot { 0% { opacity: 0; transform: translateY(-1.5em) scale(.4); } 45% { opacity: 1; transform: none; } 75% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(3); } }
+@keyframes hx-ink { from { -webkit-text-fill-color: transparent; } to { -webkit-text-fill-color: currentColor; } }
+.a11y-motion .hx-anim .hx-w { -webkit-text-fill-color: currentColor; animation: none; }
+.a11y-motion .hx-anim .hx-w::after { display: none; }
