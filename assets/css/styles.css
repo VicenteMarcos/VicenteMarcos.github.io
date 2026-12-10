@@ -4204,3 +4204,14 @@ h1:not(.hx__name), .about-hero__title { font-size: 80px; line-height: 72px; }
 @media (min-width: 761px) {
   .case3__head h1, .case3__head .case3__dek { max-width: 1000px !important; }
 }
+
+/* 165 · Celular: capa dos cases com zoom suave (1,3×) na mesma proporção 16:10 */
+@media (max-width: 760px) {
+  .case3__cover { overflow: hidden; border-radius: var(--radius); border: 1px solid rgba(var(--ink-rgb), 0.14); background: var(--card); }
+  .case3__cover img { border: 0; border-radius: 0; transform: scale(1.3); transform-origin: 50% 50%; }
+}
+
+/* 167 · Capa dos cases: zoom nos mockups em todas as larguras (padrão para todo case novo).
+   Ajuste por case com --cover-zoom e o ponto focal --cover-fx / --cover-fy no <figure>. */
+.case3__cover { overflow: hidden; border-radius: var(--radius); border: 1px solid rgba(var(--ink-rgb), 0.14); background: var(--card); }
+.case3__cover img { border: 0; border-radius: 0; transform: scale(var(--cover-zoom, 1.3)); transform-origin: var(--cover-fx, 50%) var(--cover-fy, 50%); }
