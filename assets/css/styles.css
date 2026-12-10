@@ -4449,3 +4449,7 @@ html[lang^="en"] .why__s::before { content: "Source: "; }
 @layer lh-rule { .spec dt { line-height: 20px !important; } }
 @media (min-width: 761px) { .spec__row { align-items: center !important; } }
 @media (max-width: 760px) { .spec dt { margin-bottom: 4px; } }
+
+/* 195 · telas mobile dos cases com cantos menos arredondados (como os mockups das capas) */
+.phone { border-radius: 6px; }
+.phone__scr:focus-visible { border-radius: 6px; }
