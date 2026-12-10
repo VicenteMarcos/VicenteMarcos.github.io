@@ -4398,3 +4398,54 @@ h1:not(.hx__name), .about-hero__title { font-size: 80px; line-height: 72px; }
     .hbar, .hbar__label, .hbar__value, .hbars__title, .diverge__label, .diverge__net, .diverge__dk, .stack100__label { line-height: 16px !important; }
   }
 }
+
+/* 189 · barra de contato (computador): título e lista de contatos centralizados entre si, no meio da altura */
+@media (min-width: 861px) {
+  .contact-band__grid { align-items: center !important; }
+  .contact-band__side { padding-top: 0 !important; align-items: center; }
+}
+
+/* 190 · números da pesquisa em linha única com divisórias (proposta 28, opção 2) */
+.case3 .method-grid--row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.case3 .method-grid--row .method { padding: 0 0 0 16px !important; border: 0 !important; border-left: 2px solid var(--rule) !important; }
+.case3 .method-grid--row .method strong.big { font-size: 40px !important; line-height: 48px !important; letter-spacing: -.02em; margin: 0; }
+.case3 .method-grid--row .method p { margin-top: 4px; font-size: 14px !important; line-height: 20px !important; color: var(--ink-2); }
+@media (max-width: 760px) {
+  .case3 .method-grid--row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+  .case3 .method-grid--row .method strong.big { font-size: 32px !important; line-height: 40px !important; }
+}
+@layer lh-rule {
+  .case3 .method-grid--row .method strong.big { line-height: 48px !important; }
+  .case3 .method-grid--row .method p { line-height: 20px !important; }
+  @media (max-width: 760px) { .case3 .method-grid--row .method strong.big { line-height: 40px !important; } }
+}
+
+/* 191 · números dos cards "Por quê": mesmo estilo da linha de números da pesquisa (divisória à esquerda) */
+.why__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-bottom: 20px; }
+.why__stat { max-width: none; gap: 4px; align-content: start; padding-left: 16px; border-left: 2px solid var(--rule); }
+.why__n, :root[data-theme="dark"] .why__n { color: var(--ink); }
+@media (max-width: 760px) {
+  .why__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+}
+
+/* 192 · cards "Por quê": hierarquia em três níveis — dado (números), leitura (frase) e fonte */
+.why__k { margin: 0 0 20px; font-size: 12px; line-height: 16px; color: var(--ultramarine); }
+.why__stats { margin-bottom: 24px; }
+.why__l { color: var(--ink-2); }
+.why__t { padding-top: 20px; border-top: 1px solid rgba(var(--ink-rgb), .12); font-size: 16px; line-height: 24px; font-weight: 500; color: var(--ink); max-width: 60ch; }
+.why__s { margin: 8px 0 0; font-size: 12px; line-height: 16px; color: var(--ink-3); }
+.why__s::before { content: "Fonte: "; font-weight: 600; }
+html[lang^="en"] .why__s::before { content: "Source: "; }
+@layer lh-rule { .why__k, .why__s { line-height: 16px !important; } }
+@media (max-width: 760px) { .why__stats { margin-bottom: 20px; } .why__t { padding-top: 16px; } }
+
+/* 193 · card "Por quê" com um número só: número e descrição na mesma linha */
+.why__stats:has(> .why__stat:only-child) { grid-template-columns: 1fr; }
+.why__stat:only-child { grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: center; }
+.why__stat:only-child .why__l { max-width: none; }
+
+/* 194 · ficha técnica: categorias em etiqueta (proposta 30, opção 3) */
+.spec dt { align-self: start; justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--paper-2); font-size: 13px !important; line-height: 20px !important; font-weight: 600; color: var(--ink) !important; text-transform: none !important; letter-spacing: 0 !important; }
+@layer lh-rule { .spec dt { line-height: 20px !important; } }
+@media (min-width: 761px) { .spec__row { align-items: center !important; } }
+@media (max-width: 760px) { .spec dt { margin-bottom: 4px; } }
