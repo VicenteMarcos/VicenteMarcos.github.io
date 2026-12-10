@@ -4542,3 +4542,15 @@ html[lang^="en"] .why__s::before { content: "Source: "; }
 @keyframes hx-ink { from { -webkit-text-fill-color: transparent; } to { -webkit-text-fill-color: currentColor; } }
 .a11y-motion .hx-anim .hx-w { -webkit-text-fill-color: currentColor; animation: none; }
 .a11y-motion .hx-anim .hx-w::after { display: none; }
+
+/* ===== 209. Home · frase de abertura: grade de pixels (substitui os pontos da 208) =====
+   Cada palavra recebe uma grade de quadradinhos azuis que se acendem em ordem aleatória, como um mapa de calor,
+   e somem enquanto a palavra aparece. Duração total de cerca de 1,8 s. */
+.hx-anim .hx-w::after { display: none !important; }
+.hx-anim.is-go .hx-w { animation: hx-ink .35s ease forwards; animation-delay: calc(var(--i) * 120ms + 800ms); }
+.hx-px { position: absolute; inset: .14em 0 .12em; display: grid; grid-template-columns: repeat(var(--c), 1fr); grid-template-rows: repeat(4, 1fr); gap: .03em; pointer-events: none; }
+.hx-px i { display: block; border-radius: .02em; background: var(--blue); opacity: 0; }
+.hx-anim.is-go .hx-px i { animation: hx-px 1s ease forwards; animation-delay: var(--d); }
+@keyframes hx-px { 0% { opacity: 0; } 30% { opacity: .9; } 60% { opacity: .9; } 100% { opacity: 0; } }
+.a11y-motion .hx-px { display: none; }
+@media (prefers-reduced-motion: reduce) { .hx-px { display: none; } }

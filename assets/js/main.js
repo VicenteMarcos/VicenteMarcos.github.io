@@ -692,7 +692,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
   });
 })();
 
-/* Home · frase de abertura: um ponto azul cai para cada palavra e vira a palavra */
+/* Home · frase de abertura: uma grade de pixels se acende sobre cada palavra e vira a palavra */
 (function () {
   "use strict";
   var h = document.querySelector(".hx__name"), root = document.documentElement;
@@ -714,6 +714,13 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
         w.setAttribute("aria-hidden", "true");
         w.style.setProperty("--i", i++);
         w.textContent = t;
+        /* grade de pixels: quadradinhos que se acendem em ordem aleatória sobre a palavra e dão lugar a ela */
+        if (!/^[.,!?]$/.test(t)) {
+          var g = document.createElement("span"), cols = Math.max(2, t.length), wi = i - 1;
+          g.className = "hx-px"; g.setAttribute("aria-hidden", "true"); g.style.setProperty("--c", cols);
+          for (var q = 0; q < cols * 4; q++) { var px = document.createElement("i"); px.style.setProperty("--d", Math.round(wi * 120 + Math.random() * 500) + "ms"); g.appendChild(px); }
+          w.appendChild(g);
+        }
         frag.appendChild(w);
       });
       el.replaceChild(frag, n);
