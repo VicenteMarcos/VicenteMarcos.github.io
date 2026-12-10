@@ -37,15 +37,41 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
   var pillHeader = document.querySelector(".pill-header");
   var progress = document.querySelector(".progress");
   var article = document.querySelector(".case-body");
+  var caseTrack = document.querySelector(".case3__track--mobile") || document.querySelector(".case3__track");
+  var phoneMq = window.matchMedia("(max-width: 760px)"), undockT = null;
+  var pillNavEl = pillHeader && pillHeader.querySelector(".pill-nav");
+  function setPillH() { if (pillNavEl) pillHeader.style.setProperty("--pill-h", pillNavEl.offsetHeight + "px"); }
+  setPillH(); window.addEventListener("resize", setPillH);
   var ticking = false;
   function onScroll() {
     if (header) header.classList.toggle("is-scrolled", window.scrollY > 8);
     if (pillHeader) pillHeader.classList.toggle("is-scrolled", window.scrollY > 24);
+    /* Case pages on phones: when the reading-progress bar sticks to the top, the menu travels down and docks
+       at the bottom of the screen; when the bar lets go, it travels back up. Desktop keeps the usual menu. */
+    if (pillHeader && caseTrack) {
+      var dock = phoneMq.matches && caseTrack.getBoundingClientRect().top <= 0.5 && window.scrollY > 50;
+      var was = pillHeader.classList.contains("is-dock");
+      if (dock !== was) {
+        pillHeader.classList.toggle("is-dock", dock);
+        pillHeader.classList.toggle("is-undock", !dock);
+        clearTimeout(undockT);
+        if (!dock) undockT = setTimeout(function () { pillHeader.classList.remove("is-undock"); }, 950);
+      }
+    }
     if (progress && article) {
       var rect = article.getBoundingClientRect();
       var total = rect.height - window.innerHeight * 0.6;
       var done = Math.min(Math.max(-rect.top + window.innerHeight * 0.2, 0), total);
       progress.style.transform = "scaleX(" + (total > 0 ? done / total : 0) + ")";
+      /* Case pages on desktop: once the reading-progress bar appears, the menu stays visible 32px below it */
+      if (pillHeader) {
+        var below = !phoneMq.matches && done > 0 && getComputedStyle(progress).display !== "none";
+        /* scrolling back up past the start of the reading: the menu only moves back up to its usual place,
+           it does not leave the screen; it stays like that until the top of the page */
+        if (!below && pillHeader.classList.contains("is-below-progress")) pillHeader.classList.add("is-return");
+        if (below || window.scrollY <= 50) pillHeader.classList.remove("is-return");
+        pillHeader.classList.toggle("is-below-progress", below);
+      }
     }
     ticking = false;
   }
@@ -546,3 +572,22 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
 })();
 
 
+
+
+/* Home (computador): faixa de contato com a mesma altura da faixa da frase */
+(function () {
+  var st = document.querySelector('.statement--band'), cb = document.querySelector('.contact-band');
+  if (!st || !cb) return;
+  var mq = window.matchMedia('(min-width: 761px)'), inner = cb.querySelector('.contact-band__grid');
+  function sync() {
+    cb.style.paddingBlock = '';
+    if (!mq.matches || !inner) return;
+    var pad = (st.getBoundingClientRect().height - inner.getBoundingClientRect().height) / 2;
+    cb.style.paddingBlock = Math.max(48, pad) + 'px';
+  }
+  sync();
+  window.addEventListener('resize', sync);
+  if (mq.addEventListener) mq.addEventListener('change', sync);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(sync);
+  window.addEventListener('load', sync);
+})();

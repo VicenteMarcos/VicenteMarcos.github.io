@@ -4110,3 +4110,63 @@ h1:not(.hx__name), .about-hero__title { font-size: 80px; line-height: 72px; }
 .srail .shot--comp { display: grid; place-items: center; aspect-ratio: 1397 / 568; background: #fff; }
 .srail .shot--comp img { width: 100%; height: 100%; object-fit: contain; }
 :root[data-theme="dark"] .srail .shot--comp { background: #fff; }
+/* 153. Case pages on phones: when the reading-progress bar sticks to the top, the menu travels down the screen and docks at the bottom; it travels back up when the bar lets go */
+@media (max-width: 760px) {
+  .pill-header.is-dock { top: auto !important; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); padding-top: 0 !important; transform: none !important; visibility: visible !important; animation: pill-dock .9s ease-in-out; }
+  .pill-header.is-undock { transform: none !important; visibility: visible !important; animation: pill-undock .9s ease-in-out; }
+  .pill-header.is-dock .pill-nav { animation: pill-dot .9s ease-in-out; }
+  .pill-header.is-undock .pill-nav { animation: pill-dot-up .9s ease-in-out; }
+  .pill-header.is-dock, .pill-header.is-undock { filter: drop-shadow(0 6px 14px rgba(16, 39, 59, .28)); }
+  .pill-header.is-dock .pill-nav, .pill-header.is-undock .pill-nav { background: var(--card); }
+  .pill-header.is-dock .pill-nav > * { animation: pill-dot-fade .9s ease-in-out; }
+  .pill-header.is-undock .pill-nav > * { animation: pill-dot-fade-up .9s ease-in-out; }
+  .pill-header.is-dock .pill-nav { box-shadow: 0 0 0 1px rgba(var(--ink-rgb), .06), 0 12px 32px -12px rgba(16, 39, 59, .35); }
+  .pill-header.is-dock .a11y-panel { top: auto; bottom: calc(100% + 10px); }
+  body:has(.case3__track) .footer-slim { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+}
+/* "vira ponto e viaja": the bar shrinks into a dot, the dot travels down (or up) the screen, and it opens back to full width */
+@keyframes pill-dock { 0%, 28% { translate: 0 calc(-100dvh + 100% + 32px); } 72%, 100% { translate: 0 0; } }
+@keyframes pill-undock { 0%, 28% { translate: 0 calc(100dvh - 100% - 32px); } 72%, 100% { translate: 0 0; } }
+/* as it turns into a dot, the bar gradually takes the colour of the selected button, and gives it back as it opens.
+   Up and down use separately named keyframes so the animation restarts when the direction changes */
+@keyframes pill-dot { 0% { clip-path: inset(0 0 round 999px); background-color: var(--card); } 28%, 72% { clip-path: inset(0 calc(50% - var(--pill-h, 52px) / 2) round 999px); background-color: var(--ink); } 100% { clip-path: inset(0 0 round 999px); background-color: var(--card); } }
+@keyframes pill-dot-up { 0% { clip-path: inset(0 0 round 999px); background-color: var(--card); } 28%, 72% { clip-path: inset(0 calc(50% - var(--pill-h, 52px) / 2) round 999px); background-color: var(--ink); } 100% { clip-path: inset(0 0 round 999px); background-color: var(--card); } }
+@keyframes pill-dot-fade { 0% { opacity: 1; } 18%, 82% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes pill-dot-fade-up { 0% { opacity: 1; } 18%, 82% { opacity: 0; } 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pill-header.is-dock, .pill-header.is-undock, .pill-header.is-dock .pill-nav, .pill-header.is-undock .pill-nav, .pill-header.is-dock .pill-nav > *, .pill-header.is-undock .pill-nav > * { animation: none; } }
+.a11y-motion .pill-header.is-dock, .a11y-motion .pill-header.is-undock, .a11y-motion .pill-header.is-dock .pill-nav, .a11y-motion .pill-header.is-undock .pill-nav, .a11y-motion .pill-header.is-dock .pill-nav > *, .a11y-motion .pill-header.is-undock .pill-nav > * { animation: none; }
+/* 154. Phone: the menu spans the page's usable width (24px side margins, like the content) */
+@media (max-width: 760px) {
+  .pill-header { padding-inline: 24px; }
+  .pill-header .pill-nav { width: 100%; box-sizing: border-box; justify-content: space-between; }
+  .pill-header .pill-nav__list { flex: 1; justify-content: stretch; }
+  /* page links share the left part of the bar equally; a divider separates them from the site settings, as on desktop */
+  .pill-header .pill-nav__list li { flex: 1 1 0; min-width: 0; }
+  .pill-header .pill-nav__list .pill-nav__item { width: 100%; justify-content: center; }
+  .pill-nav .lang-switch { position: relative; margin-left: 17px; }
+  .pill-nav .lang-switch::before { content: ""; position: absolute; left: -9px; top: 50%; width: 1px; height: 20px; transform: translateY(-50%); background: var(--rule); }
+}
+/* 155. Case pages on desktop: when the reading-progress bar appears, the menu moves to 32px below it and stays visible */
+@media (min-width: 761px) {
+  .pill-header { transition: padding-top .35s var(--ease), transform .35s var(--ease); }
+  .pill-header.is-below-progress, .track-stuck .pill-header.is-below-progress { padding-top: 34px; transform: none !important; visibility: visible !important; }
+}
+@media (min-width: 761px) { .pill-header.is-return, .track-stuck .pill-header.is-return { padding-top: 16px; transform: none !important; visibility: visible !important; } }
+/* 157. About page on desktop: the intro text (kicker, title, lead) is as wide as the "Gosto de entender o porquê…" heading
+   below it, i.e. the first column of .split (0.9fr of 2fr, after the gap) */
+@media (min-width: 901px) {
+  .about-hero__grid { container-type: inline-size; }
+  .about-hero__grid > div:first-child { max-width: calc((100cqw - var(--s-7)) * .45); }
+  .about-hero__grid > div:first-child .about-hero__title, .about-hero__grid > div:first-child .about-hero__lead { max-width: none; }
+}
+
+/* 158 · Sobre (desktop): foto centralizada na coluna do texto da bio */
+@media (min-width: 901px) {
+  .about-hero__grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+  .about-hero__grid .portrait--cst { --pw: min(460px, 100%); width: var(--pw); margin-inline: auto; }
+}
+
+/* 159 · Home (computador): faixa da frase com padding menor; a de contato acompanha via JS */
+@media (min-width: 761px) {
+  .statement--band { padding-block: 96px; }
+}
