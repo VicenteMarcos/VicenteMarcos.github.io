@@ -4170,3 +4170,6 @@ h1:not(.hx__name), .about-hero__title { font-size: 80px; line-height: 72px; }
 @media (min-width: 761px) {
   .statement--band { padding-block: 96px; }
 }
+
+/* 160 · Celular: o card de acessibilidade não herda o fade do menu ao descer/subir */
+.pill-header.is-dock .pill-nav > .a11y-panel, .pill-header.is-undock .pill-nav > .a11y-panel { animation: none; }
