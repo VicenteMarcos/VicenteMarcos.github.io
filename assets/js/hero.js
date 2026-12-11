@@ -19,15 +19,16 @@
 
   var S = {
     pt: {
-      steps: ["Caos", "Dados", "Síntese", "Fluxo", "Design"],
+      steps: ["Caos", "Dados", "Síntese", "Fluxo", "Design", "Métricas"],
       desc: [
         "24 participantes ilustrativos: a posição vem do questionário, a forma vem do tema da entrevista.",
         "Os mesmos pontos viram notas, agrupadas pelo tema da entrevista. A cor mostra a faixa de satisfação; a média de cada tema vem do questionário.",
         "As notas viram etapas e conexões de um fluxo, com uma decisão e um caminho de volta.",
-        "E o fluxo vira design. O gráfico dentro da tela é feito dos mesmos números."
+        "E o fluxo vira design. O gráfico dentro da tela é feito dos mesmos números.",
+        ""
       ],
       between: "Entre {a} e {b}",
-      stepOf: "Etapa {n} de 5: {s}",
+      stepOf: "Etapa {n} de 6: {s}",
       groups: ["alto", "médio", "baixo"],
       themes: ["clareza", "confiança", "tempo"],
       legend: "tema da entrevista:",
@@ -47,15 +48,16 @@
       label: "Transformação ilustrativa: {s}. {d}"
     },
     en: {
-      steps: ["Chaos", "Data", "Synthesis", "Flow", "Design"],
+      steps: ["Chaos", "Data", "Synthesis", "Flow", "Design", "Metrics"],
       desc: [
         "24 illustrative participants: position comes from the survey, shape from the interview theme.",
         "The same points become notes, grouped by interview theme. Colour shows the satisfaction range; each theme's mean comes from the survey.",
         "The notes become the steps and connections of a flow, with a decision and a way back.",
-        "And the flow becomes a screen. The chart inside it is made of the same numbers."
+        "And the flow becomes a screen. The chart inside it is made of the same numbers.",
+        ""
       ],
       between: "Between {a} and {b}",
-      stepOf: "Step {n} of 5: {s}",
+      stepOf: "Step {n} of 6: {s}",
       groups: ["high", "mid", "low"],
       themes: ["clarity", "trust", "time"],
       legend: "interview theme:",
@@ -75,6 +77,43 @@
       label: "Illustrative transformation: {s}. {d}"
     }
   }[lang === "pt" ? "pt" : "en"];
+
+  /* (f) Métricas: after launch, the business result is measured. Default: D, a revenue waterfall that counts up to the total (?measure / ?wf pick the other studied takes). */
+  var MEASURE = (function () { try { var m = new URLSearchParams(location.search).get("measure"); return m && /^[A-O]$/.test(m) ? m : "D"; } catch (e) { return "D"; } })();
+  var WFA = (function () { try { var w = +new URLSearchParams(location.search).get("wf"); return w >= 0 && w <= 5 && new URLSearchParams(location.search).has("wf") ? w : 5; } catch (e) { return 5; } })(); // 5 · each part counts up and the total grows with it
+  var MTXT = {
+    pt: { A: ["Depois do lançamento, a receita semanal é comparada antes e depois da mudança, junto com conversão e ticket médio.", "receita · antes × depois"],
+          B: ["Depois do lançamento, um painel acompanha os indicadores de negócio: receita e conversão sobem, chamados e cancelamentos caem.", "indicadores de negócio"],
+          C: ["Depois do lançamento, cada indicador de negócio é comparado com a meta do trimestre.", "meta × realizado"],
+          D: ["Depois do lançamento, a receita nova é decomposta pelas melhorias que a geraram.", "impacto na receita"],
+          E: ["Depois do lançamento, o funil é medido até o fim: quantas visitas viram contratação e receita.", "da visita à receita"],
+          F: ["Depois do lançamento, três medidores mostram quanto de cada meta de negócio já foi atingido.", "metas de negócio"],
+          G: ["Depois do lançamento, o retorno é comparado com o investimento no projeto.", "retorno sobre o investimento"],
+          H: ["Depois do lançamento, a retenção por coorte mostra que quem entrou depois da mudança fica mais tempo.", "retenção por coorte"],
+          I: ["Depois do lançamento, a receita acumulada passa a meta do período.", "receita acumulada × meta"],
+          J: ["Depois do lançamento, cada indicador de negócio é ligado do antes ao depois.", "indicadores · antes e depois"],
+          K: ["Depois do lançamento, os chamados ao suporte caem, e a diferença vira economia.", "economia em atendimento"],
+          L: ["Depois do lançamento, a receita por segmento mostra onde o negócio cresceu.", "receita por segmento"],
+          M: ["Depois do lançamento, o progresso de cada objetivo do trimestre é acompanhado.", "objetivos do trimestre"],
+          N: ["Depois do lançamento, os indicadores são comparados com o mercado, antes e depois.", "comparação com o mercado"],
+          O: ["Depois do lançamento, o caixa acumulado mostra quando o projeto se pagou.", "retorno do investimento no tempo"] },
+    en: { A: ["After launch, weekly revenue is compared before and after the change, along with conversion and average order value.", "revenue · before × after"],
+          B: ["After launch, a dashboard tracks the business indicators: revenue and conversion go up, support tickets and cancellations go down.", "business indicators"],
+          C: ["After launch, each business indicator is compared with the quarter's target.", "target × actual"],
+          D: ["After launch, the new revenue is broken down by the improvements that drove it.", "revenue impact"],
+          E: ["After launch, the funnel is measured to the end: how many visits turn into sign-ups and revenue.", "from visit to revenue"],
+          F: ["After launch, three gauges show how much of each business target has been reached.", "business targets"],
+          G: ["After launch, the return is compared with the investment in the project.", "return on investment"],
+          H: ["After launch, cohort retention shows that people who joined after the change stay longer.", "cohort retention"],
+          I: ["After launch, cumulative revenue passes the period's target.", "cumulative revenue × target"],
+          J: ["After launch, each business indicator is linked from before to after.", "indicators · before and after"],
+          K: ["After launch, support tickets drop, and the gap becomes savings.", "support savings"],
+          L: ["After launch, revenue by segment shows where the business grew.", "revenue by segment"],
+          M: ["After launch, progress on each of the quarter's objectives is tracked.", "quarter objectives"],
+          N: ["After launch, the indicators are compared with the market, before and after.", "market benchmark"],
+          O: ["After launch, cumulative cash shows when the project paid for itself.", "payback over time"] }
+  }[lang === "pt" ? "pt" : "en"][MEASURE];
+  S.desc[4] = MTXT[0];
 
   var nf = new Intl.NumberFormat(lang === "pt" ? "pt-BR" : "en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   var nf1 = new Intl.NumberFormat(lang === "pt" ? "pt-BR" : "en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -276,9 +315,43 @@
   })();
   var introP = reduce ? 1 : 0, introT0 = 0;
   // "chaos": raw data scattered over the whole canvas, drifting on its own
+  /* Chaos spread ("A", the default): the field bleeds past the page's useful width and has no clean top or bottom edge;
+     a share of points leaks up and down with a thinning tail. K[j] fades the ones that drift far from the core. */
+  var CHAOS = (function () { try { var m = new URLSearchParams(location.search).get("chaos"); return m && /^[A-E]$/.test(m) ? m : "A"; } catch (e) { return "A"; } })();
+  var K = [], CH = (function () {
+    var r = rng(97), out = [];
+    function g() { var u = 1 - r(), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+    var CL = []; for (var c = 0; c < 7; c++) CL.push({ x: r(), y: 0.15 + r() * 0.7, s: 0.05 + r() * 0.09, sy: 0.12 + r() * 0.18 });
+    for (var j = 0; j < N + AMB; j++) out.push({ g1: g(), g2: g(), u: r(), v: r(), t: r(), cl: CL[Math.floor(r() * CL.length)], e: r() });
+    return out;
+  })();
+  function noise(x, y) { return (Math.sin(x * 7.1 + 1.3) + Math.sin(y * 5.3 + x * 2.2) + Math.sin((x + y) * 3.7 + 0.4) + Math.sin(x * 13.3 - y * 9.1)) / 4; }
   function chaosBase(j) {
-    var p = POP[j], m = 14, x = vb.x + m + p.su * (vb.w - 2 * m), y = vb.y + m + p.sv * (vb.h - 2 * m);
-    return [x, y];
+    var p = POP[j], m = 14;
+    if (!CHAOS || vb.pl == null) { K[j] = 1; return [vb.x + m + p.su * (vb.w - 2 * m), vb.y + m + p.sv * (vb.h - 2 * m)]; }
+    var c = CH[j], L = vb.pl - 24, R = vb.pr + 24, Wd = R - L, T = vb.y, Hh = vb.h, cx = (L + R) / 2, cy = T + Hh / 2, x, y, k = 1;
+    if (CHAOS === "A") { // full bleed, ragged top and bottom: a share of points leaks out with an exponential tail
+      x = L + c.u * Wd; y = T + c.v * Hh;
+      if (c.t < 0.22) y = T - Math.min(-Math.log(1 - c.e), 1.2) * 24; else if (c.t > 0.86) y = T + Hh + Math.min(-Math.log(1 - c.e), 1.6) * 36; // capped tails: never reach the buttons above or the step bar below
+      var out1 = y < T ? (T - y) / 140 : y > T + Hh ? (y - T - Hh) / 120 : 0; k = clamp(1 - out1, 0.15, 1);
+    } else if (CHAOS === "B") { // one wide gaussian cloud, wider than the page
+      x = cx + c.g1 * Wd * 0.34; y = cy + c.g2 * Hh * 0.36;
+      var d = Math.sqrt(Math.pow((x - cx) / (Wd * 0.62), 2) + Math.pow((y - cy) / (Hh * 0.75), 2)); k = clamp(1.25 - d, 0.12, 1);
+    } else if (CHAOS === "C") { // even field, dissolving into a soft fog at every edge
+      x = L - 40 + c.u * (Wd + 80); y = T - 50 + c.v * (Hh + 110);
+      var ex = Math.min(x - L + 40, R + 40 - x) / 160, ey = Math.min(y - T + 50, T + Hh + 60 - y) / 150;
+      k = clamp(Math.min(ex, ey) + (c.e - 0.5) * 0.5, 0.08, 1);
+    } else if (CHAOS === "D") { // clusters of different density, plus loose points between them
+      if (c.t < 0.78) { x = L + c.cl.x * Wd + c.g1 * c.cl.s * Wd; y = T + c.cl.y * Hh + c.g2 * c.cl.sy * Hh; }
+      else { x = L + c.u * Wd; y = T - 24 + c.v * (Hh + 64); }
+      var o4 = y < T ? (T - y) / 120 : y > T + Hh ? (y - T - Hh) / 120 : 0; k = clamp(1 - o4, 0.15, 1);
+    } else { // E · organic noise: density follows a smooth noise map, so the field is patchy with frayed edges
+      var tries = 0, u = c.u, v = c.v, rr = rng(1000 + j);
+      while (tries++ < 24) { var dn = 0.5 + 0.5 * noise(u * 1.6, v * 1.3), edge = Math.min(u, 1 - u, v, 1 - v) * 6; if (rr() < dn * clamp(edge, 0.35, 1)) break; u = rr(); v = rr(); }
+      x = L - 30 + u * (Wd + 60); y = T - 40 + v * (Hh + 90);
+      var oy = y < T ? (T - y) / 110 : y > T + Hh ? (y - T - Hh) / 100 : 0; k = clamp(1 - oy, 0.12, 1);
+    }
+    K[j] = k; return [x, y];
   }
   function ringPos(j, now) {
     var p = POP[j], b = chaosBase(j), cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2;
@@ -286,7 +359,7 @@
     var y = b[1] + (reduce ? 0 : Math.cos(now / (1700 * p.fy) + p.ph) * 14 + Math.cos(now / (4300 * p.fx) + p.ph * 3) * 11);
     return [x, y]; // already scattered from the first frame; the dots only grow in
   }
-  var NOW = 0;
+  var NOW = 0, measT0 = 0; // measT0: when the (f) count starts, so it always begins from zero on arrival
   // circle · square · diamond, sized so the three read as the same "weight"
   function shape(cx, cy, z, sh, c, o) {
     if (sh === 0) return sp(cx, cy, z * 2, z * 2, z, 0, c, o);
@@ -297,11 +370,145 @@
     var out = [];
     for (var j = 0; j < N; j++) {
       var q = ringPos(j, NOW), z = POP[j].size * (0.2 + 0.8 * ease(introP)) * (reduce ? 1 : 1 + 0.22 * Math.sin(NOW / 800 + POP[j].ph * 3)), sh = data[j].th; // same shape the point keeps in (b) Dados
-      out.push(shape(q[0], q[1], z, sh, POP[j].c, 0.78));
+      out.push(shape(q[0], q[1], z, sh, POP[j].c, 0.78 * (K[j] == null ? 1 : K[j])));
     }
     return out;
   }
-  var LAYOUTS = [layoutRing, layoutData, layoutSynth, layoutFlow, layoutScreen];
+  /* ---------------- (f) measurement layouts ---------------- */
+  var MA_V = [0.30, 0.27, 0.32, 0.29, 0.28, 0.31, 0.38, 0.46, 0.53, 0.60, 0.66, 0.72];
+  function mAx(i) { return 120 + i * 36; }
+  var KPI_UP = [1, 1, 0, 0];          // B: revenue ↑, conversion ↑, support tickets ↓, cancellations ↓
+  var BUL = [[0.92, 0.80], [0.78, 0.70], [0.64, 0.72], [0.86, 0.75]]; // C: actual, target (0–1)
+  var WF = [0.46, 0.12, 0.08, 0.06, 0.05];                         // D: baseline + four improvements
+  var FUN_W = [1, 0.72, 0.52, 0.38, 0.28];
+  var GAUGE = [0.85, 0.7, 0.58];
+  var COH_B = [1, 0.6, 0.42, 0.32, 0.26, 0.22], COH_A = [1, 0.78, 0.66, 0.58, 0.53, 0.5];
+  var CUM = [0.04, 0.09, 0.15, 0.22, 0.29, 0.37, 0.46, 0.55, 0.65, 0.75, 0.86, 0.97];
+  var SLOPE = [[0.2, 0.5], [0.42, 0.72], [0.64, 0.36], [0.86, 0.94]];
+  var TK = [0.7, 0.72, 0.68, 0.71, 0.69, 0.7, 0.62, 0.54, 0.47, 0.42, 0.38, 0.35];
+  var TREE = [[100, 110, 200, 180, 1], [300, 110, 140, 180, 1], [440, 110, 100, 100, 0], [440, 210, 100, 80, 1], [100, 290, 120, 120, 0], [220, 290, 160, 120, 1], [380, 290, 90, 120, 0], [470, 290, 70, 120, 1]];
+  var OKR = [5, 4, 6, 3];
+  var BENCH = [[0.42, 0.55, 0.7], [0.5, 0.6, 0.66], [0.3, 0.48, 0.58]];
+  var PAY = [-0.3, -0.45, -0.52, -0.5, -0.42, -0.3, -0.15, 0.04, 0.18, 0.34, 0.5, 0.66];
+  function kTile(k3, x, up) { var p = k3 % 3; return p === 0 ? sp(x, 76, 132, 64, 12, 0, LAV2, 0.45) : p === 1 ? sp(x - 12, 68, 76, 14, 7, 0, INK, 1) : sp(x - 30, 92, 40, 10, 5, 0, up ? VIOLET : LAV, 1); }
+  function layoutMeasure() {
+    var out = new Array(N), o = order(), pul = reduce ? 0 : Math.sin(NOW / 520);
+    o.forEach(function (i, k) {
+      var s2;
+      if (MEASURE === "A") { // weekly revenue columns, launch in the middle, three business KPIs on top
+        if (k < 12) { var hA = MA_V[k] * 300 * (k === 11 && !reduce ? 1 + 0.04 * Math.max(0, pul) : 1); s2 = sp(mAx(k), 410 - hA / 2, 22, hA, 3, 0, k < 6 ? LAV2 : VIOLET, 1); }
+        else if (k < 21) {
+          var tl = Math.floor((k - 12) / 3), part = (k - 12) % 3, tx = 170 + tl * 150;
+          s2 = part === 0 ? sp(tx, 76, 132, 64, 12, 0, LAV2, 0.45) : part === 1 ? sp(tx - 12, 68, 76, 14, 7, 0, INK, 1) : sp(tx - 30, 92, 40, 10, 5, 0, VIOLET, 1);
+        } else { var ca = ((k - 21) / 3 + (reduce ? 0 : NOW / 2600)) % 1; s2 = sp(mAx(9 + (k - 21)) , lerp(410 - MA_V[9 + (k - 21)] * 300 - 8, 120, ca), 8, 8, 4, 0, VIOLET, clamp(1 - ca, 0, 1) * 0.8); }
+      } else if (MEASURE === "B") { // 2×2 KPI dashboard
+        var cd = Math.floor(k / 6), pt = k % 6;
+        if (cd < 4) {
+          var cx = cd % 2 ? 440 : 200, cy = cd < 2 ? 150 : 330, up = KPI_UP[cd];
+          s2 = pt === 0 ? sp(cx, cy, 220, 150, 16, 0, LAV2, 0.4) : pt === 1 ? sp(cx - 46, cy - 46, 96, 8, 4, 0, INK, 0.35) : pt === 2 ? sp(cx - 34, cy - 20, 120, 18, 9, 0, INK, 1)
+            : pt === 3 ? sp(cx + 64, cy - 20, 40, 16, 8, 0, up ? VIOLET : LAV, 1)
+            : sp(cx - 70 + (pt - 4) * 140, cy + (up ? (pt === 4 ? 46 : 18) : (pt === 4 ? 18 : 46)), pt === 5 ? 10 * (1 + (reduce ? 0 : 0.25 * Math.max(0, pul))) : 8, pt === 5 ? 10 * (1 + (reduce ? 0 : 0.25 * Math.max(0, pul))) : 8, 5, 0, VIOLET, 1);
+        }
+      } else if (MEASURE === "C") { // target × actual (bullet bars)
+        var rw = Math.floor(k / 6), pc = k % 6, y = 120 + rw * 84, x0 = 200, L = 340, b = BUL[rw];
+        if (rw < 4) {
+          var grow = reduce ? 1 : 0.97 + 0.03 * Math.sin(NOW / 700 + rw);
+          s2 = pc === 0 ? sp(x0 - 56, y, 80, 10, 5, 0, INK, 0.35) : pc === 1 ? sp(x0 + L / 2, y, L, 24, 12, 0, INK, 0.07)
+            : pc === 2 ? sp(x0 + b[0] * L * grow / 2, y, b[0] * L * grow, 24, 12, 0, b[0] >= b[1] ? VIOLET : LAV, 1)
+            : pc === 3 ? sp(x0 + b[1] * L, y, 4, 36, 2, 0, INK, 0.9)
+            : pc === 4 ? sp(x0 + L + 40, y, 44, 14, 7, 0, INK, 1)
+            : sp(x0 + L + 84, y, 16, 16, 8, 0, b[0] >= b[1] ? VIOLET : LAV2, b[0] >= b[1] ? 1 : 0.6);
+        }
+      } else if (MEASURE === "D") { // revenue waterfall: baseline + improvements = total, animated per WFA
+        var col = Math.floor(k / 4), pd = k % 4, cxD = 130 + col * 76, base = 0, hD;
+        if (col === 0) hD = WF[0]; else if (col < 5) { for (var w2 = 0; w2 < col; w2++) base += WF[w2]; hD = WF[col]; } else hD = WF.reduce(function (p, q) { return p + q; }, 0);
+        var el5 = NOW - measT0, cyc = reduce ? 0.8 : el5 < 0 ? 0 : (el5 % 6400) / 6400, colC = col === 0 ? LAV2 : col === 5 ? INK : VIOLET;
+        var bx = cxD, by = 400 - base * 360 - hD * 180, bw = 44, bh = hD * 360, bo = 1, py = 400 - (base + hD) * 360 - 16, pw = 34, po = col === 5 ? 1 : 0.6, ext = null;
+        if (WFA === 1 || WFA === 5) { // 1: built one by one, increments drop in · 5: each part counts up and the total grows with it
+          var st = col * 0.11, pr = reduce ? 1 : ease(clamp((cyc - st) / 0.1, 0, 1)) * (cyc > 0.93 ? 1 - ease(clamp((cyc - 0.93) / 0.06, 0, 1)) : 1);
+          if (col === 5 && WFA === 5 && !reduce) { var acc = 0; for (var c5 = 0; c5 < 5; c5++) acc += WF[c5] * ease(clamp((cyc - c5 * 0.11) / 0.1, 0, 1)); pr = acc / hD * (cyc > 0.93 ? 1 - ease(clamp((cyc - 0.93) / 0.06, 0, 1)) : 1); }
+          if (WFA === 1 && col > 0 && col < 5) { by -= (1 - pr) * 90; bo = pr; }
+          else { bh = hD * 360 * pr; by = 400 - base * 360 - bh / 2; }
+          po *= pr; py = (WFA === 1 && col > 0 && col < 5 ? by - bh / 2 : 400 - base * 360 - bh) - 16; pw = 34 * (WFA === 5 ? Math.max(0.3, pr) : 1);
+          if (pr < 0.02) { bo = 0; po = 0; }
+        } else if (WFA === 2) { // particles: each improvement sends revenue into the total, which swells as they land
+          if (pd === 2 && col > 0 && col < 5) {
+            var fp = reduce ? 1 : ((NOW / 1800) + col * 0.23) % 1, x0 = cxD, y0 = 400 - (base + hD) * 360, x1 = 130 + 5 * 76, y1 = 400 - WF.reduce(function (p, q) { return p + q; }, 0) * 360 + 10;
+            ext = sp(lerp(x0, x1, fp), lerp(y0, y1, fp) - Math.sin(Math.PI * fp) * 70, 9, 9, 4.5, 0, VIOLET, clamp(Math.sin(Math.PI * fp) * 1.4, 0, 0.9));
+          }
+          if (col === 5 && !reduce) { var hit = 0; for (var c2 = 1; c2 < 5; c2++) { var f2 = ((NOW / 1800) + c2 * 0.23) % 1; hit += Math.exp(-Math.pow((f2 - 0.98) / 0.04, 2)); } bw = 44 * (1 + 0.08 * hit); }
+        } else if (WFA === 3) { // a highlight walks left to right; the current column lifts and the rest dims
+          var cur = reduce ? 5 : Math.floor(cyc * 7.2), on = cur === col || (cur >= 6 && col === 5);
+          bw = on ? 52 : 44; bo = on ? 1 : 0.5; po = on ? 1 : 0.35; pw = on ? 44 : 34;
+        } else if (WFA === 4) { // the increments slide over and stack into the total, then go back
+          var sl = reduce ? 0 : ease(clamp((cyc - 0.35) / 0.25, 0, 1)) * (1 - ease(clamp((cyc - 0.8) / 0.18, 0, 1)));
+          if (col < 5) { bx = lerp(cxD, 130 + 5 * 76, sl); po *= 1 - sl; } else { bo = 1 - sl; po = 1; }
+        }
+        s2 = ext ? ext : pd === 0 ? sp(bx, by, bw, Math.max(0.5, bh), 4, 0, colC, bo)
+          : pd === 1 ? sp(bx, py, pw, 10, 5, 0, col === 0 ? LAV : VIOLET, po)
+          : pd === 2 ? sp(cxD, 426, 40, 8, 4, 0, INK, 0.3)
+          : sp(cxD, 444, 10, 10, col === 3 ? 2 : 5, col === 3 ? 45 : 0, col === 0 ? LAV : col === 5 ? INK : VIOLET, 0.8);
+      } else if (MEASURE === "F") { // three gauges: share of each business target reached
+        var gi = Math.floor(k / 8), ti = k % 8, gx = 145 + gi * 175, ang = Math.PI - (ti / 7) * Math.PI, on = ti < Math.round(GAUGE[gi] * 8), lastOn = ti === Math.round(GAUGE[gi] * 8) - 1;
+        var zz = lastOn && !reduce ? 1 + 0.15 * Math.max(0, pul) : 1;
+        s2 = sp(gx + 70 * Math.cos(ang), 290 - 70 * Math.sin(ang), 12 * zz, 28 * zz, 6, 90 - ang * 180 / Math.PI, on ? VIOLET : INK, on ? 1 : 0.1);
+      } else if (MEASURE === "G") { // investment vs. return, built from coins
+        if (k < 4) s2 = sp(210, 392 - k * 15, 60, 14, 7, 0, LAV2, 1);
+        else if (k < 22) { var ci = k - 4, drop = reduce ? 0 : Math.max(0, Math.sin(NOW / 900 - ci * 0.5)) * (ci === 17 ? 10 : 0); s2 = sp(430, 392 - ci * 15 - drop, 60, 14, 7, 0, ci % 2 ? VIOLET : [47, 106, 153], 1); }
+        else s2 = k === 22 ? sp(210, 432, 70, 10, 5, 0, INK, 0.4) : sp(430, 432, 70, 10, 5, 0, INK, 0.4);
+      } else if (MEASURE === "H") { // cohort retention grid: rows after launch hold on longer
+        var row = Math.floor(k / 6), cl = k % 6, aft2 = row >= 2, v = (aft2 ? COH_A : COH_B)[cl] * (reduce ? 1 : 1 - 0.04 * Math.max(0, Math.sin(NOW / 800 - cl * 0.6)));
+        s2 = sp(196 + cl * 64, 142 + row * 64 + (aft2 ? 16 : 0), 56, 52, 8, 0, aft2 ? VIOLET : LAV, clamp(v, 0.08, 1));
+      } else if (MEASURE === "I") { // cumulative revenue against the target
+        if (k < 12) s2 = sp(mAx(k), 410 - CUM[k] * 280, k >= 9 ? 11 : 9, k >= 9 ? 11 : 9, 6, 0, CUM[k] >= 0.72 ? VIOLET : LAV, 1);
+        else if (k < 21) s2 = kTile(k - 12, 170 + Math.floor((k - 12) / 3) * 150, true);
+        else if (k === 21) { var rz = 26 * (1 + (reduce ? 0 : 0.15 * Math.max(0, pul))); s2 = sp(mAx(9) - 18, 410 - 0.72 * 280, rz, rz, rz / 2, 0, VIOLET, 0.25); }
+        else { var fI = ((k - 22) / 2 + (reduce ? 0 : NOW / 5000)) % 1, sgI = fI * 11, aI = Math.floor(sgI), qI = sgI - aI; s2 = sp(lerp(mAx(aI), mAx(aI + 1), qI), 410 - lerp(CUM[aI], CUM[aI + 1], qI) * 280, 6, 6, 3, 0, VIOLET, 0.8); }
+      } else if (MEASURE === "J") { // slope chart: each indicator from before to after
+        var mi = k % 4, kind = Math.floor(k / 4), yb = 400 - SLOPE[mi][0] * 300, ya = 400 - SLOPE[mi][1] * 300, good = mi !== 2 ? SLOPE[mi][1] > SLOPE[mi][0] : SLOPE[mi][1] < SLOPE[mi][0];
+        if (kind === 0) s2 = sp(230, yb, 12, 12, 6, 0, LAV2, 1);
+        else if (kind === 1) s2 = sp(410, ya, 14, 14, 7, 0, good ? VIOLET : LAV, 1);
+        else if (kind === 2) s2 = sp(160, yb, 80, 10, 5, 0, INK, 0.35);
+        else if (kind === 3) s2 = sp(466, ya, 56, 12, 6, 0, INK, 1);
+        else if (kind === 4) s2 = sp(530, ya, 30, 14, 7, 0, good ? VIOLET : LAV, 0.8);
+        else { var fJ = ((mi * 0.25) + (reduce ? 0.5 : NOW / 2400)) % 1; s2 = sp(lerp(230, 410, fJ), lerp(yb, ya, fJ), 6, 6, 3, 0, VIOLET, 0.7); }
+      } else if (MEASURE === "K") { // fewer support tickets after launch; the gap is savings
+        if (k < 12) { var hK = TK[k] * 300; s2 = sp(mAx(k), 410 - hK / 2, 22, hK, 3, 0, k < 6 ? LAV2 : VIOLET, 1); }
+        else if (k < 18) { var wk = k - 6, gap = (0.7 - TK[wk]) * 300, gp = reduce ? 1 : 0.8 + 0.2 * Math.sin(NOW / 700 - wk); s2 = sp(mAx(wk), 410 - TK[wk] * 300 - gap / 2, 22, gap, 3, 0, VIOLET, 0.16 * gp + 0.06); }
+        else s2 = kTile(k - 18, 245 + Math.floor((k - 18) / 3) * 150, true);
+      } else if (MEASURE === "L") { // revenue by segment (treemap); segments that grew are highlighted
+        var tI = Math.floor(k / 3), pL = k % 3, tr = TREE[tI], tcx = tr[0] + tr[2] / 2, tcy = tr[1] + tr[3] / 2, gz = tr[4] && !reduce ? 1 + 0.015 * Math.sin(NOW / 700 + tI) : 1;
+        s2 = pL === 0 ? sp(tcx, tcy, (tr[2] - 6) * gz, (tr[3] - 6) * gz, 10, 0, tr[4] ? VIOLET : LAV2, tr[4] ? 0.85 : 0.6)
+          : pL === 1 ? sp(tr[0] + 14 + Math.min(52, tr[2] - 30) / 2, tr[1] + 20, Math.min(52, tr[2] - 30), 10, 5, 0, PAPER, tr[4] ? 0.9 : 0.7)
+          : sp(tr[0] + 26, tr[1] + 38, 28, 10, 5, 0, tr[4] ? PAPER : INK, tr[4] ? 0.55 : 0.2);
+      } else if (MEASURE === "M") { // quarter objectives as progress rings
+        var oi = Math.floor(k / 6), di = k % 6, ox = oi % 2 ? 420 : 190, oy = oi < 2 ? 170 : 340, aM = -Math.PI / 2 + di * Math.PI / 3, onM = di < OKR[oi], cur = !reduce && onM && di === Math.floor(NOW / 600) % OKR[oi];
+        s2 = sp(ox + 56 * Math.cos(aM), oy + 56 * Math.sin(aM), cur ? 24 : 18, cur ? 24 : 18, 12, 0, onM ? VIOLET : INK, onM ? 1 : 0.12);
+      } else if (MEASURE === "N") { // benchmark: us before, market, us after
+        if (k < 9) { var mN = Math.floor(k / 3), bN = k % 3, wN = BENCH[mN][bN] * 300; s2 = sp(200 + wN / 2, 134 + mN * 120 + (bN - 1) * 24, wN, 16, 8, 0, bN === 0 ? LAV2 : bN === 1 ? INK : VIOLET, bN === 1 ? 0.35 : 1); }
+        else if (k < 18) { var mN2 = Math.floor((k - 9) / 3), bN2 = (k - 9) % 3, wN2 = BENCH[mN2][bN2] * 300; s2 = sp(200 + wN2 + 12, 134 + mN2 * 120 + (bN2 - 1) * 24, 8, 8, 4, 0, bN2 === 2 ? VIOLET : INK, bN2 === 2 ? 1 : 0.3); }
+        else if (k < 21) s2 = sp(150, 134 + (k - 18) * 120, 70, 10, 5, 0, INK, 0.35);
+        else { var mN3 = k - 21; s2 = sp(200 + BENCH[mN3][2] * 300 + 56, 134 + mN3 * 120 + 24, 30, 14, 7, 0, VIOLET, 0.8 + (reduce ? 0 : 0.2 * Math.max(0, pul))); }
+      } else if (MEASURE === "O") { // payback: cumulative cash crosses zero
+        if (k < 12) { var vO = PAY[k], hO = Math.abs(vO) * 220; s2 = sp(mAx(k), vO < 0 ? 270 + hO / 2 : 270 - hO / 2, 22, Math.max(2, hO), 3, 0, vO < 0 ? LAV2 : VIOLET, 1); }
+        else if (k === 12) { var rO = 28 * (1 + (reduce ? 0 : 0.15 * Math.max(0, pul))); s2 = sp(mAx(7), 270, rO, rO, rO / 2, 0, VIOLET, 0.25); }
+        else if (k < 22) s2 = kTile(k - 13, 170 + Math.floor((k - 13) / 3) * 150, true);
+        else { var fO = ((k - 22) / 2 + (reduce ? 0 : NOW / 5000)) % 1, sO = fO * 11, aO = Math.floor(sO), qO = sO - aO, yO = function (v) { return v < 0 ? 270 + Math.abs(v) * 220 : 270 - v * 220; }; s2 = sp(lerp(mAx(aO), mAx(aO + 1), qO), lerp(yO(PAY[aO]), yO(PAY[aO + 1]), qO) + (PAY[aO] < 0 ? 0 : -8), 6, 6, 3, 0, VIOLET, 0.8); }
+      } else { // funnel down to revenue: survivors stack up as revenue at the bottom
+        if (k < 5) { var wE = 420 * FUN_W[k]; s2 = sp(320, 96 + k * 54, wE, 30, 15, 0, [lerp(11, 175, k / 5), lerp(72, 198, k / 5), lerp(117, 216, k / 5)], 1); }
+        else if (k < 10) s2 = sp(320, 96 + (k - 5) * 54, 420, 30, 15, 0, INK, 0.07);
+        else if (k === 10) s2 = sp(320, 408, 180 * (1 + (reduce ? 0 : 0.03 * Math.max(0, pul))), 40, 20, 0, INK, 1);
+        else {
+          var je = k - 11, pe = ((je * 0.41) + (reduce ? 0.5 : NOW / 4600)) % 1, ye = 70 + pe * 330, sve = je % 5, yse = 96 + sve * 54, xe = 320 + ((je * 29) % 9 - 4) * 7, oe = 0.85, keep = je % 5 === 4;
+          if (!keep && ye > yse) { var de = je % 2 ? 1 : -1; xe += de * (ye - yse) * 2.2; oe = clamp(0.85 - (ye - yse) / 80, 0, 0.85); }
+          s2 = sp(xe, Math.min(ye, keep ? 398 : 999), 7, 7, 3.5, 0, keep ? SUN : VIOLET, oe);
+        }
+      }
+      out[i] = s2;
+    });
+    return out;
+  }
+  var LAYOUTS = [layoutRing, layoutData, layoutSynth, layoutFlow, layoutScreen, layoutMeasure];
 
   /* ---------------- DOM ---------------- */
   var svg = host.querySelector(".hx__svg");
@@ -331,9 +538,9 @@
 
   for (var aj = 0; aj < AMB; aj++) amb.push(el("rect", {}, ambG));
   var under = [], over = [];
-  for (var k = 0; k < 5; k++) { under.push(el("g", { "class": "hx-l hx-u" + k }, svg)); }
+  for (var k = 0; k < 6; k++) { under.push(el("g", { "class": "hx-l hx-u" + k }, svg)); }
   var elems = el("g", { "class": "hx-elems" }, svg);
-  for (k = 0; k < 5; k++) { over.push(el("g", { "class": "hx-l hx-o" + k }, svg)); }
+  for (k = 0; k < 6; k++) { over.push(el("g", { "class": "hx-l hx-o" + k }, svg)); }
 
   // state 0 · scatter
   var u0 = under[1];
@@ -411,6 +618,68 @@
     el("path", { d: "M" + (c[0] + 22) + " " + (c[1] - 3) + " h86 M" + (c[0] + 22) + " " + (c[1] + 5) + " h54", "class": "hx-ink-l" }, over[4]);
   });
 
+  // state 5 · measurement (decor for the chosen take)
+  var u5 = under[5], o5 = over[5];
+  if (MEASURE === "A") {
+    el("path", { d: "M96 410 H560 M96 410 V140", "class": "hx-axis" }, u5);
+    [320, 230].forEach(function (y) { el("path", { d: "M96 " + y + " H560", "class": "hx-grid" }, u5); });
+    el("path", { d: "M318 130 V410", "class": "hx-launch" }, u5);
+    el("rect", { x: 288, y: 118, width: 60, height: 10, rx: 5, "class": "hx-ui-soft" }, u5);
+    [170, 320, 470].forEach(function (x) { el("path", { d: "M" + (x + 40) + " 98 l6 -8 l6 8", "class": "hx-up" }, o5); });
+  } else if (MEASURE === "B") {
+    [[200, 150, 1], [440, 150, 1], [200, 330, 0], [440, 330, 0]].forEach(function (c) {
+      el("path", { d: "M" + (c[0] + 90) + " " + (c[1] - 16) + (c[2] ? " l6 -8 l6 8" : " l6 8 l6 -8"), "class": c[2] ? "hx-up" : "hx-down" }, o5);
+      var y1 = c[1] + (c[2] ? 46 : 18), y2 = c[1] + (c[2] ? 18 : 46);
+      el("path", { d: "M" + (c[0] - 70) + " " + y1 + " C" + (c[0] - 20) + " " + (y1 + (c[2] ? -4 : 4)) + " " + (c[0] + 20) + " " + (y2 + (c[2] ? 10 : -10)) + " " + (c[0] + 70) + " " + y2, "class": "hx-fit hx-fit--soft" }, u5);
+    });
+  } else if (MEASURE === "C") {
+    el("path", { d: "M200 84 V420", "class": "hx-grid" }, u5);
+  } else if (MEASURE === "D") {
+    el("path", { d: "M96 400 H560", "class": "hx-axis" }, u5);
+    if (!WFA || WFA === 2 || WFA === 3) for (var wc = 0; wc < 5; wc++) { var bs = 0; for (var w3 = 0; w3 <= wc; w3++) bs += WF[w3]; var yy = 400 - bs * 360; el("path", { d: "M" + (152 + wc * 76) + " " + yy.toFixed(1) + " H" + (184 + wc * 76), "class": "hx-conn" }, u5); }
+  } else if (MEASURE === "E") {
+    el("path", { d: "M320 380 V388", "class": "hx-conn" }, u5);
+  } else if (MEASURE === "F") {
+    GAUGE.forEach(function (g, gi) { var gx = 145 + gi * 175, a = Math.PI - g * Math.PI;
+      el("path", { d: "M" + gx + " 290 L" + (gx + 46 * Math.cos(a)).toFixed(1) + " " + (290 - 46 * Math.sin(a)).toFixed(1), "class": "hx-needle" }, o5);
+      el("circle", { cx: gx, cy: 290, r: 7, "class": "hx-hub" }, o5);
+      el("rect", { x: gx - 34, y: 322, width: 68, height: 10, rx: 5, "class": "hx-ui-soft" }, u5);
+      el("path", { d: "M" + (gx - 6) + " 360 l6 -8 l6 8", "class": "hx-up" }, u5); });
+  } else if (MEASURE === "G") {
+    el("path", { d: "M150 400 H490", "class": "hx-axis" }, u5);
+    el("path", { d: "M248 330 C300 250 350 210 392 200", "class": "hx-conn" }, u5);
+    el("path", { d: "M-7 -5 L0 0 L-7 5", transform: "translate(392 200) rotate(-14)", "class": "hx-arrow" }, u5);
+  } else if (MEASURE === "H") {
+    el("path", { d: "M156 254 H580", "class": "hx-launch" }, u5);
+    for (var hr = 0; hr < 4; hr++) el("rect", { x: 104, y: 137 + hr * 64 + (hr >= 2 ? 16 : 0), width: 52, height: 10, rx: 5, "class": "hx-ui-soft" }, u5);
+    for (var hc = 0; hc < 6; hc++) el("rect", { x: 182 + hc * 64, y: 104, width: 28, height: 8, rx: 4, "class": "hx-ui-soft" }, u5);
+  } else if (MEASURE === "I") {
+    el("path", { d: "M96 410 H560 M96 410 V140", "class": "hx-axis" }, u5);
+    el("path", { d: "M96 " + (410 - 0.72 * 280).toFixed(1) + " H560", "class": "hx-launch" }, u5);
+    el("rect", { x: 500, y: 410 - 0.72 * 280 - 18, width: 52, height: 10, rx: 5, "class": "hx-ui-soft" }, u5);
+    el("path", { d: CUM.map(function (v, i) { return (i ? "L" : "M") + mAx(i) + " " + (410 - v * 280).toFixed(1); }).join(" "), "class": "hx-fit hx-fit--soft" }, u5);
+    [170, 320, 470].forEach(function (x) { el("path", { d: "M" + (x + 40) + " 98 l6 -8 l6 8", "class": "hx-up" }, o5); });
+  } else if (MEASURE === "J") {
+    SLOPE.forEach(function (sv) { el("path", { d: "M230 " + (400 - sv[0] * 300) + " L410 " + (400 - sv[1] * 300), "class": "hx-conn" }, u5); });
+    el("path", { d: "M230 90 V420 M410 90 V420", "class": "hx-grid" }, u5);
+    el("rect", { x: 206, y: 70, width: 48, height: 10, rx: 5, "class": "hx-ui-soft" }, u5); el("rect", { x: 386, y: 70, width: 48, height: 10, rx: 5, "class": "hx-ui-soft" }, u5);
+  } else if (MEASURE === "K") {
+    el("path", { d: "M96 410 H560 M96 410 V140", "class": "hx-axis" }, u5);
+    el("path", { d: "M318 130 V410", "class": "hx-launch" }, u5);
+    [245, 395].forEach(function (x) { el("path", { d: "M" + (x + 40) + " 90 l6 8 l6 -8", "class": "hx-down" }, o5); });
+  } else if (MEASURE === "L") {
+    TREE.forEach(function (tr) { if (tr[4]) el("path", { d: "M" + (tr[0] + tr[2] - 24) + " " + (tr[1] + 22) + " l6 -8 l6 8", "class": "hx-up hx-up--on" }, o5); });
+  } else if (MEASURE === "M") {
+    [[190, 170], [420, 170], [190, 340], [420, 340]].forEach(function (c) { el("circle", { cx: c[0], cy: c[1], r: 56, "class": "hx-grid" }, u5); el("rect", { x: c[0] + 74, y: c[1] - 10, width: 72, height: 10, rx: 5, "class": "hx-ui-soft" }, u5); el("rect", { x: c[0] + 74, y: c[1] + 6, width: 44, height: 8, rx: 4, "class": "hx-ui-soft" }, u5); });
+  } else if (MEASURE === "N") {
+    el("path", { d: "M200 90 V430", "class": "hx-axis" }, u5);
+    [["hx-sw-b", 210], ["hx-sw-m", 300], ["hx-sw-a", 390]].forEach(function (lg) { el("rect", { x: lg[1], y: 66, width: 10, height: 10, rx: 2, "class": lg[0] }, u5); el("rect", { x: lg[1] + 16, y: 68, width: 48, height: 6, rx: 3, "class": "hx-ui-soft" }, u5); });
+  } else if (MEASURE === "O") {
+    el("path", { d: "M96 270 H560", "class": "hx-axis" }, u5);
+    el("path", { d: "M" + mAx(7) + " 130 V420", "class": "hx-launch" }, u5);
+    [170, 320, 470].forEach(function (x) { el("path", { d: "M" + (x + 40) + " 98 l6 -8 l6 8", "class": "hx-up" }, o5); });
+  }
+
   // elements
   var nodes = [];
   for (var i = 0; i < N; i++) {
@@ -428,6 +697,8 @@
     var core = { x: -10, y: -5, w: 660, h: 515 }, sc = Math.min(bx.width / core.w, bx.height / core.h);
     vb.w = bx.width / sc; vb.h = bx.height / sc;
     vb.x = core.x + core.w / 2 - vb.w / 2; vb.y = core.y + core.h / 2 - vb.h / 2;
+    var pw = document.documentElement.clientWidth || window.innerWidth; // page edges in viewBox units, so chaos can bleed past the column
+    vb.pl = vb.x - bx.left / sc; vb.pr = vb.x + vb.w + (pw - bx.right) / sc;
     svg.setAttribute("viewBox", [vb.x, vb.y, vb.w, vb.h].map(function (v) { return v.toFixed(1); }).join(" "));
     // fewer background dots on small screens, so the field stays airy
     var lim = bx.width < 600 ? 100 : bx.width < 1000 ? 160 : AMB; ambLim = lim;
@@ -446,14 +717,15 @@
   for (i = 0; i < N + AMB; i++) off.push([0, 0]);
 
   function isData() { return Math.abs(t - 1) < 0.02; }
-  var lastSpecs = null, lastOps = [1, 0, 0, 0, 0], lastAmb = 0;
+  var lastSpecs = null, lastOps = [1, 0, 0, 0, 0, 0], lastAmb = 0, LAST = 5;
   function goTo(target, user) {
     if (user && !reduce && !playing) { playing = true; syncPlay(); }
-    target = clamp(target, 0, 4);
+    target = clamp(target, 0, LAST);
     if (target >= 1 && !started) { started = true; syncPlay(); }
     var dist = Math.abs(target - t);
     if (reduce || dist < 0.001) { t = target; tw = null; settle(); return; }
     synthT0 = Infinity; // the affinity board regroups from scratch on every visit
+    if (target === LAST) measT0 = performance.now() + 900;
     // go straight from what is on screen now to the target state, never through the states in between
     tw = { from: t, to: target, t0: performance.now(), dur: 1500 + (t < 0.5 ? 400 : 0), delay: null,
       snap: lastSpecs ? lastSpecs.slice() : null, op0: lastOps.slice(), amb0: lastAmb };
@@ -470,7 +742,7 @@
   }
   function settle() {
     var k = Math.round(t);
-    holdStart = performance.now(); holdUntil = holdStart + (k === 0 ? 3200 : k === 1 ? 4200 : k === 2 ? 3600 : 3000);
+    holdStart = performance.now(); holdUntil = holdStart + (k === 0 ? 3200 : k === 1 ? 4200 : k === 2 ? 3600 : k === 5 ? 5600 : 3000);
     if (k === 2 && Math.abs(t - 2) < 0.01 && synthT0 === Infinity) synthT0 = holdStart;
     if (Math.abs(t - k) < 0.01 && k !== settled) {
       settled = k;
@@ -531,10 +803,10 @@
       t = lerp(tw.from, tw.to, ease(f));
       if (f >= 1) { t = tw.to; tw = null; settle(); }
     } else if (playing && started && visible && !document.hidden && drag < 0 && !focusPause && now > holdUntil) {
-      goTo(Math.round(t) >= 4 ? 0 : Math.round(t) + 1, false);
+      goTo(Math.round(t) >= LAST ? 0 : Math.round(t) + 1, false);
     }
 
-    var k0 = Math.min(Math.floor(t), 3), fr = t - k0, A, B, ops = [], ambF;
+    var k0 = Math.min(Math.floor(t), LAST - 1), fr = t - k0, A, B, ops = [], ambF;
     var frs = null, arcs = null;
     if (tw && tw.snap) {
       var raw = clamp((now - tw.t0) / tw.dur, 0, 1);
@@ -545,7 +817,7 @@
       }
       frs = tw.delay.map(function (d) { return ease(clamp((raw - d) / 0.66, 0, 1)); });
       arcs = A.map(function (a, j) { return (((j * 53) % 9) - 4) * 6; });
-      for (var s0 = 0; s0 < 5; s0++) {
+      for (var s0 = 0; s0 <= LAST; s0++) {
         var tgt = s0 === tw.to ? 1 : 0, o0 = tw.op0[s0];
         var pp = tgt > o0 ? clamp((raw - 0.35) / 0.65, 0, 1) : clamp(raw / 0.55, 0, 1); // old fades out first, new fades in late
         ops.push(lerp(o0, tgt, sine(pp)));
@@ -553,7 +825,7 @@
       ambF = lerp(tw.amb0, ease(clamp(tw.to, 0, 1)), sine(raw));
     } else {
       A = LAYOUTS[k0](); B = LAYOUTS[k0 + 1]();
-      for (var s1 = 0; s1 < 5; s1++) ops.push(clamp(1 - Math.abs(t - s1) * 1.7, 0, 1));
+      for (var s1 = 0; s1 <= LAST; s1++) ops.push(clamp(1 - Math.abs(t - s1) * 1.7, 0, 1));
       ambF = ease(clamp(t, 0, 1));
     }
     var cur = [];
@@ -593,7 +865,7 @@
     lastSpecs = cur; lastOps = ops; lastAmb = ambF;
 
     // layer opacities
-    for (var s = 0; s < 5; s++) {
+    for (var s = 0; s <= LAST; s++) {
       var op = ops[s].toFixed(2);
       under[s].setAttribute("opacity", op); over[s].setAttribute("opacity", op);
       under[s].style.visibility = over[s].style.visibility = op > 0 ? "visible" : "hidden";
@@ -614,7 +886,7 @@
       c2.setAttribute("width", sq.w.toFixed(1)); c2.setAttribute("height", sq.h.toFixed(1)); c2.setAttribute("rx", sq.r.toFixed(1));
       c2.setAttribute("transform", sq.rot ? "rotate(45 " + sq.cx.toFixed(1) + " " + sq.cy.toFixed(1) + ")" : "");
       c2.setAttribute("fill", tone(P.c));
-      c2.setAttribute("fill-opacity", lerp(0.72, 0.14, fe).toFixed(2));
+      c2.setAttribute("fill-opacity", (lerp(0.72, 0.14, fe) * (K[N + q] == null ? 1 : K[N + q])).toFixed(2));
     }
     synthSep.setAttribute("opacity", synthG.toFixed(2));
     if (ops[1] > 0.01 && !reduce) { var scx = scanX().toFixed(1); scan.setAttribute("d", "M" + scx + " " + (PY0 - 6) + " V" + PY1); } else scan.setAttribute("d", "");
@@ -642,10 +914,10 @@
     if (under[1].style.visibility !== "hidden") drawQuotes(fit_);
 
     var kN = Math.round(t), exact = Math.abs(t - kN) < 0.01;
-    var read = [S.introRead, S.steps[1], S.themes.map(function (g, i2) { return g + " " + counts[i2]; }).join(" · "), S.flowRead, S.kpi + " " + f1(fit_.mean)][kN];
+    var read = [S.introRead, S.steps[1], S.themes.map(function (g, i2) { return g + " " + counts[i2]; }).join(" · "), S.flowRead, S.kpi + " " + f1(fit_.mean), MTXT[1]][kN];
     if (readout && readout.textContent !== read) readout.textContent = read;
     if (stepNo) {
-      var sn = S.fig + " 0" + "abcde"[kN] + " · " + S.steps[kN];
+      var sn = S.fig + " 0" + "abcdef"[kN] + " · " + S.steps[kN];
       if (stepNo.textContent !== sn) stepNo.textContent = sn;
     }
     // phase rail: past phases full, the current one fills while it is on screen, the next ones empty
@@ -730,7 +1002,7 @@
   svg.addEventListener("click", function (e) {
     var d = down; down = null;
     if (d && (d.onPoint || Math.abs(e.clientX - d.x) > 10 || Math.abs(e.clientY - d.y) > 10)) return; // a drag, not a tap
-    var cur = tw ? tw.to : Math.round(t), nx = (cur + sideOf(e.clientX) + 5) % 5;
+    var cur = tw ? tw.to : Math.round(t), nx = (cur + sideOf(e.clientX) + LAST + 1) % (LAST + 1);
     goTo(nx, true);
   });
   svg.addEventListener("pointermove", function (e) {

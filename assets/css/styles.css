@@ -4622,3 +4622,17 @@ html[lang^="en"] .why__s::before { content: "Source: "; }
   .case3 .dec + .dec, .dec + .dec { margin-top: 72px; }
   .case3 .dec__h { margin-bottom: 24px; }
 }
+
+/* ===== 218. Hero · etapa (f) Métricas ===== */
+.hx-launch { stroke: var(--ultramarine); stroke-width: 1.4; stroke-dasharray: 4 4; fill: none; }
+.hx-fit--soft { stroke-opacity: .35; stroke-width: 1.6; }
+.hx-sw-a { fill: #0b4875; }
+.hx-sw-b { fill: #afc6d8; }
+:root[data-theme="dark"] .hx-sw-a { fill: #9cc2e2; }
+.hx-up, .hx-down { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.hx-up { stroke: var(--ultramarine); }
+.hx-down { stroke: var(--ultramarine); }
+.hx-needle { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.hx-hub { fill: var(--ink); }
+.hx-up--on { stroke: var(--paper); }
+.hx-sw-m { fill: var(--ink); fill-opacity: .35; }
