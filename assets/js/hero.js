@@ -315,7 +315,7 @@
   })();
   var introP = reduce ? 1 : 0, introT0 = 0;
   // "chaos": raw data scattered over the whole canvas, drifting on its own
-  /* Chaos spread ("A", the default): the field bleeds past the page's useful width and has no clean top or bottom edge;
+  /* Chaos spread ("A", the default): the field bleeds past the page's useful width (fading smoothly outside the column) and has no clean top or bottom edge;
      a share of points leaks up and down with a thinning tail. K[j] fades the ones that drift far from the core. */
   var CHAOS = (function () { try { var m = new URLSearchParams(location.search).get("chaos"); return m && /^[A-E]$/.test(m) ? m : "A"; } catch (e) { return "A"; } })();
   var K = [], CH = (function () {
@@ -330,10 +330,13 @@
     var p = POP[j], m = 14;
     if (!CHAOS || vb.pl == null) { K[j] = 1; return [vb.x + m + p.su * (vb.w - 2 * m), vb.y + m + p.sv * (vb.h - 2 * m)]; }
     var c = CH[j], L = vb.pl - 24, R = vb.pr + 24, Wd = R - L, T = vb.y, Hh = vb.h, cx = (L + R) / 2, cy = T + Hh / 2, x, y, k = 1;
-    if (CHAOS === "A") { // full bleed, ragged top and bottom: a share of points leaks out with an exponential tail
+    if (CHAOS === "A") { // full bleed, ragged top and bottom; outside the content column the points fade out gradually
       x = L + c.u * Wd; y = T + c.v * Hh;
       if (c.t < 0.22) y = T - Math.min(-Math.log(1 - c.e), 1.2) * 24; else if (c.t > 0.86) y = T + Hh + Math.min(-Math.log(1 - c.e), 1.6) * 36; // capped tails: never reach the buttons above or the step bar below
-      var out1 = y < T ? (T - y) / 140 : y > T + Hh ? (y - T - Hh) / 120 : 0; k = clamp(1 - out1, 0.15, 1);
+      var out1 = y < T ? (T - y) / 140 : y > T + Hh ? (y - T - Hh) / 120 : 0, kv = clamp(1 - out1, 0.15, 1);
+      // horizontal: full strength inside the column, then a smooth ease down to the faint level of the (b) Dados field
+      var cl = vb.x + 24, cr = vb.x + vb.w - 24, dx = x < cl ? cl - x : x > cr ? x - cr : 0, sm = clamp(dx / 90, 0, 1); sm = sm * sm * (3 - 2 * sm); // a short ramp: faint soon after the column edge
+      k = kv * (1 - sm * 0.8);
     } else if (CHAOS === "B") { // one wide gaussian cloud, wider than the page
       x = cx + c.g1 * Wd * 0.34; y = cy + c.g2 * Hh * 0.36;
       var d = Math.sqrt(Math.pow((x - cx) / (Wd * 0.62), 2) + Math.pow((y - cy) / (Hh * 0.75), 2)); k = clamp(1.25 - d, 0.12, 1);
