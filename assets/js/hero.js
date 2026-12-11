@@ -12,7 +12,7 @@
   var dark = !!(window.mvPrefs && window.mvPrefs.dark());
   // dark mode: navy/ink marks would vanish on the dark page, so lift dark colours toward a pale blue
   function tone(c) {
-    if (!dark) return "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")";
+    if (!dark || c.raw) return "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")"; // raw: already picked for the dark page
     var l = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255, k = l < 0.4 ? 0.78 : 0.1;
     return "rgb(" + Math.round(c[0] + (214 - c[0]) * k) + "," + Math.round(c[1] + (228 - c[1]) * k) + "," + Math.round(c[2] + (240 - c[2]) * k) + ")";
   }
@@ -382,7 +382,10 @@
   function mAx(i) { return 120 + i * 36; }
   var KPI_UP = [1, 1, 0, 0];          // B: revenue ↑, conversion ↑, support tickets ↓, cancellations ↓
   var BUL = [[0.92, 0.80], [0.78, 0.70], [0.64, 0.72], [0.86, 0.75]]; // C: actual, target (0–1)
-  var WF = [0.46, 0.12, 0.08, 0.06, 0.05];                         // D: baseline + four improvements
+  var WF = [0.46, 0.12, 0.08, 0.06, 0.05];
+  // dark mode: a ladder of distinct blues (light enough that tone() barely shifts them): base · four improvements, each a step lighter · total
+  var WF_BASE_DK = [52, 88, 122]; WF_BASE_DK.raw = true; // first bar: deepest blue of the ladder (kept as is, not lifted by tone())
+  var WF_DK = [WF_BASE_DK, [95, 143, 183], [118, 160, 198], [140, 179, 213], [163, 199, 229], [223, 232, 239]];                         // D: baseline + four improvements
   var FUN_W = [1, 0.72, 0.52, 0.38, 0.28];
   var GAUGE = [0.85, 0.7, 0.58];
   var COH_B = [1, 0.6, 0.42, 0.32, 0.26, 0.22], COH_A = [1, 0.78, 0.66, 0.58, 0.53, 0.5];
@@ -425,7 +428,7 @@
       } else if (MEASURE === "D") { // revenue waterfall: baseline + improvements = total, animated per WFA
         var col = Math.floor(k / 4), pd = k % 4, cxD = 130 + col * 76, base = 0, hD;
         if (col === 0) hD = WF[0]; else if (col < 5) { for (var w2 = 0; w2 < col; w2++) base += WF[w2]; hD = WF[col]; } else hD = WF.reduce(function (p, q) { return p + q; }, 0);
-        var el5 = NOW - measT0, cyc = reduce ? 0.8 : el5 < 0 ? 0 : (el5 % 6400) / 6400, colC = col === 0 ? LAV2 : col === 5 ? INK : VIOLET;
+        var el5 = NOW - measT0, cyc = reduce ? 0.8 : el5 < 0 ? 0 : (el5 % 6400) / 6400, colC = dark ? WF_DK[col] : col === 0 ? LAV : col === 5 ? INK : VIOLET;
         var bx = cxD, by = 400 - base * 360 - hD * 180, bw = 44, bh = hD * 360, bo = 1, py = 400 - (base + hD) * 360 - 16, pw = 34, po = col === 5 ? 1 : 0.6, ext = null;
         if (WFA === 1 || WFA === 5) { // 1: built one by one, increments drop in · 5: each part counts up and the total grows with it
           var st = col * 0.11, pr = reduce ? 1 : ease(clamp((cyc - st) / 0.1, 0, 1)) * (cyc > 0.93 ? 1 - ease(clamp((cyc - 0.93) / 0.06, 0, 1)) : 1);
@@ -448,9 +451,9 @@
           if (col < 5) { bx = lerp(cxD, 130 + 5 * 76, sl); po *= 1 - sl; } else { bo = 1 - sl; po = 1; }
         }
         s2 = ext ? ext : pd === 0 ? sp(bx, by, bw, Math.max(0.5, bh), 4, 0, colC, bo)
-          : pd === 1 ? sp(bx, py, pw, 10, 5, 0, col === 0 ? LAV : VIOLET, po)
+          : pd === 1 ? sp(bx, py, pw, 10, 5, 0, dark ? WF_DK[col] : col === 0 ? LAV : VIOLET, po)
           : pd === 2 ? sp(cxD, 426, 40, 8, 4, 0, INK, 0.3)
-          : sp(cxD, 444, 10, 10, col === 3 ? 2 : 5, col === 3 ? 45 : 0, col === 0 ? LAV : col === 5 ? INK : VIOLET, 0.8);
+          : sp(cxD, 444, 10, 10, col === 3 ? 2 : 5, col === 3 ? 45 : 0, dark ? WF_DK[col] : col === 0 ? LAV : col === 5 ? INK : VIOLET, 0.8);
       } else if (MEASURE === "F") { // three gauges: share of each business target reached
         var gi = Math.floor(k / 8), ti = k % 8, gx = 145 + gi * 175, ang = Math.PI - (ti / 7) * Math.PI, on = ti < Math.round(GAUGE[gi] * 8), lastOn = ti === Math.round(GAUGE[gi] * 8) - 1;
         var zz = lastOn && !reduce ? 1 + 0.15 * Math.max(0, pul) : 1;
@@ -852,6 +855,7 @@
       off[j][0] += (tx - off[j][0]) * 0.16; off[j][1] += (ty - off[j][1]) * 0.16;
       var w = lerp(a.w, b.w, fr), h = lerp(a.h, b.h, fr), r = lerp(a.r, b.r, fr), rot = lerp(a.rot, b.rot, fr);
       var cc = [lerp(a.c[0], b.c[0], fr), lerp(a.c[1], b.c[1], fr), lerp(a.c[2], b.c[2], fr)], oo = lerp(a.o, b.o, fr);
+      cc.raw = fr < 0.5 ? a.c.raw : b.c.raw;
       cur.push(sp(cx, cy, w, h, r, rot, cc, oo));
       cx += off[j][0]; cy += off[j][1];
       var n = nodes[j];
