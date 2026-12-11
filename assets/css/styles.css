@@ -4554,3 +4554,71 @@ html[lang^="en"] .why__s::before { content: "Source: "; }
 @keyframes hx-px { 0% { opacity: 0; } 30% { opacity: .9; } 60% { opacity: .9; } 100% { opacity: 0; } }
 .a11y-motion .hx-px { display: none; }
 @media (prefers-reduced-motion: reduce) { .hx-px { display: none; } }
+
+/* ===== 210. Sobre · ferramentas: título da categoria em linha própria, lista logo abaixo ===== */
+.tools-ed__row { grid-template-columns: 1fr; gap: 8px; align-items: start; }
+.tools-ed dd { padding-left: 44px; }
+@media (max-width: 760px) { .tools-ed dd { padding-left: 0; } }
+
+/* ===== 211. Thumbnails dos cases: paralaxe em camadas (mockups independentes) ===== */
+.project-card__media { position: relative; }
+.lx { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.is-lx .lx { opacity: 1; }
+.lx__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.06) translate(var(--bx, 0), var(--by, 0)) !important; transition: transform .5s var(--ease); }
+.lx__ly { position: absolute; filter: drop-shadow(0 12px 16px rgba(16, 39, 59, .24)) drop-shadow(0 4px 4px rgba(16, 39, 59, .12)); transform: translate(var(--tx, 0), var(--ty, 0)); transition: transform .5s var(--ease); will-change: transform; }
+:root[data-theme="dark"] .lx__ly { filter: drop-shadow(0 12px 16px rgba(0, 0, 0, .4)) drop-shadow(0 4px 4px rgba(0, 0, 0, .24)); }
+.lx__ly img { display: block; width: 100%; height: 100%; transform: none !important; }
+.is-mv .lx__bg, .is-mv .lx__ly { transition-duration: .25s; transition-timing-function: ease-out; }
+.pc:hover .is-lx > img { transform: none; }
+.a11y-motion .lx { display: none; }
+@media (prefers-reduced-motion: reduce) { .lx { display: none; } }
+
+/* ===== 212. Thumbnails mobile: celulares em perspectiva com sombra própria na camada ===== */
+.lx__ly--baked, :root[data-theme="dark"] .lx__ly--baked { filter: none; }
+
+/* ===== 213. Ficha técnica: etiquetas com mais respiro lateral ===== */
+.spec dt { padding-left: 16px; padding-right: 16px; }
+
+/* ===== 214. Tabelas de dados: ícone de acessibilidade no link ===== */
+.data-table__ic { width: 16px; height: 16px; flex: none; }
+
+/* ===== 215. Gráfico de barras pareadas com destaque por produto (Fig. 2 do Parcelamento) ===== */
+.chart-controls--seg.pairc .segc { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.chart-controls--seg.pairc .toggle { min-height: 40px; }
+.pair__legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 16px; font-size: var(--t-14); line-height: 20px; color: var(--ink-2); }
+.pair__legend span { display: inline-flex; align-items: center; gap: 8px; transition: opacity .25s var(--ease); }
+.pair__sw { display: inline-block; width: 12px; height: 12px; border-radius: 4px; }
+.pair { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.pair li { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 12px; align-items: center; margin: 0; font-size: var(--t-14); line-height: 20px; color: var(--ink); }
+.pair__bars { display: grid; gap: 4px; }
+.pair__bar { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 8px; align-items: center; transition: opacity .25s var(--ease); }
+.pair__t { position: relative; height: 8px; border-radius: 4px; background: var(--ch-track, rgba(var(--ink-rgb), .07)); }
+.pair__t i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; }
+.pair__v { font-size: var(--t-12); line-height: 16px; font-weight: 600; text-align: right; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pair__bar--a i, .pair__sw--a { background: var(--ch-main, #0b4875); }
+.pair__bar--b i, .pair__sw--b { background: var(--ch-comp, #6f9bc2); }
+[data-pair][data-focus="1"] .pair__bar--b, [data-pair][data-focus="1"] .pair__legend span:last-child,
+[data-pair][data-focus="2"] .pair__bar--a, [data-pair][data-focus="2"] .pair__legend span:first-child { opacity: .2; }
+@media (max-width: 760px) { .pair li { grid-template-columns: 1fr; gap: 4px; } }
+@media (prefers-reduced-motion: reduce) { .pair__bar, .pair__legend span { transition: none; } }
+
+
+/* ===== 216. Controles segmentados (filtros dos gráficos) com radius máximo, como as etiquetas ===== */
+.chart-controls--seg .segc, .chart-controls--seg .toggle { border-radius: 999px; }
+
+/* ===== 217. Mais respiro entre subtópicos e entre cada título e seu conteúdo (site todo) ===== */
+.case3 .step__main h3.case3__sub { margin-top: 128px; margin-bottom: 32px; }
+.case3 .step__main h3.case3__sub + * { margin-top: 32px; }
+.case3 .step__main > h3:not(.case3__sub) { margin-top: 64px; margin-bottom: 24px; }
+.case3 .dec + .dec, .dec + .dec { margin-top: 96px; }
+.case3 .dec__k { margin-bottom: 12px; }
+.case3 .dec__h { margin-bottom: 32px; }
+.jrail__h { margin-bottom: 12px; }
+.tl__title + .tl__org { margin-top: 12px; }
+.section-head { margin-bottom: 40px; }
+@media (max-width: 760px) {
+  .case3 .step__main h3.case3__sub { margin-top: 96px; margin-bottom: 24px; }
+  .case3 .step__main h3.case3__sub + * { margin-top: 24px; }
+  .case3 .dec + .dec, .dec + .dec { margin-top: 72px; }
+  .case3 .dec__h { margin-bottom: 24px; }
+}

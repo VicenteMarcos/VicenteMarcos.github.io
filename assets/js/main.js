@@ -730,3 +730,66 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
   h.classList.add("hx-anim");
   requestAnimationFrame(function () { done(); h.classList.add("is-go"); });
 })();
+
+/* ===== Thumbnails dos cases: paralaxe em camadas no hover =====
+   Cada mockup é uma camada recortada sobre um fundo limpo (as de celular já vêm com sombra própria). Com o mouse em cima,
+   a tela da frente acompanha mais o cursor, as de trás menos, e o fundo vai no sentido contrário.
+   Só em dispositivos com mouse; desligado com movimento reduzido. */
+(function () {
+  var L = {
+    parc: [[17.383, 15.688, 29.727, 82.188, "v2-l", "l"], [52.578, 15.688, 29.727, 82.188, "v2-r", "r"], [34.648, 6.438, 30.781, 88.625, "v2-c", "c"]],
+    par: [[77.344, 30.5, 14.492, 47.562, "d2", "r"], [8.164, 30.5, 14.492, 47.562, "d1", "l"], [21.875, 21.5, 56.25, 57, "d0", "c"]],
+    cdb: [[17.383, 15.688, 29.727, 82.188, "v2-l", "l"], [52.578, 15.688, 29.727, 82.188, "v2-r", "r"], [34.648, 6.438, 30.781, 88.625, "v2-c", "c"]],
+    brand: [[10, 15.25, 80, 72, "d0", "c"]]
+  };
+  var depth = { c: 1, l: .55, r: .7 };
+  if (!window.matchMedia || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  function off() { return document.documentElement.classList.contains("a11y-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  document.querySelectorAll(".pc .project-card__media > img").forEach(function (img) {
+    var m = /thumb-([a-z]+)\.webp/.exec(img.getAttribute("src") || ""); if (!m || !L[m[1]]) return;
+    var key = m[1], base = img.getAttribute("src").replace(/thumb-[a-z]+\.webp.*$/, "layers/thumb-" + key);
+    var media = img.parentNode, card = media.closest(".pc"), built = false, lys = [], bg;
+    function build() {
+      if (built) return; built = true;
+      var box = document.createElement("span"); box.className = "lx"; box.setAttribute("aria-hidden", "true");
+      bg = document.createElement("img"); bg.className = "lx__bg"; bg.alt = ""; bg.src = base + "-plate.webp"; box.appendChild(bg);
+      L[key].forEach(function (d) {
+        var ly = document.createElement("span"), im = document.createElement("img");
+        ly.className = "lx__ly" + (/^v2-/.test(d[4]) ? " lx__ly--baked" : ""); ly.dataset.r = d[5];
+        ly.style.cssText = "left:" + d[0] + "%;top:" + d[1] + "%;width:" + d[2] + "%;height:" + d[3] + "%";
+        im.alt = ""; im.src = base + "-" + d[4] + ".webp"; ly.appendChild(im); box.appendChild(ly); lys.push(ly);
+      });
+      var imgs = box.querySelectorAll("img"), left = imgs.length;
+      [].forEach.call(imgs, function (i) { function ok() { if (--left === 0) media.classList.add("is-lx"); } if (i.complete) ok(); else { i.onload = ok; i.onerror = function () {}; } });
+      media.appendChild(box);
+    }
+    function set(x, y) {
+      if (!bg) return;
+      bg.style.setProperty("--bx", (-x * 1.6).toFixed(2) + "%"); bg.style.setProperty("--by", (-y * 1.6).toFixed(2) + "%");
+      lys.forEach(function (ly) { var k = depth[ly.dataset.r];
+        ly.style.setProperty("--tx", (x * 20 * k).toFixed(1) + "px"); ly.style.setProperty("--ty", (y * 12 * k).toFixed(1) + "px"); });
+    }
+    card.addEventListener("mouseenter", function () { if (!off()) build(); });
+    card.addEventListener("mousemove", function (e) {
+      if (off() || !built) return;
+      var r = media.getBoundingClientRect();
+      var x = Math.max(-.5, Math.min(.5, (e.clientX - r.left) / r.width - .5)), y = Math.max(-.5, Math.min(.5, (e.clientY - r.top) / r.height - .5));
+      media.classList.add("is-mv"); set(x, y);
+    });
+    card.addEventListener("mouseleave", function () { media.classList.remove("is-mv"); set(0, 0); });
+  });
+})();
+
+/* ===== Barras pareadas: controle segmentado destaca um produto ou compara os dois ===== */
+(function () {
+  document.querySelectorAll("[data-pair]").forEach(function (box) {
+    var g = box.querySelector("[data-pair-seg]"); if (!g) return;
+    g.hidden = false;
+    g.querySelectorAll("button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        g.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        box.setAttribute("data-focus", b.dataset.v);
+      });
+    });
+  });
+})();
