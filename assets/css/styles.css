@@ -2229,3 +2229,15 @@ html[lang^=en] .why__s::before{content:"Source: "}
 :root[data-theme="dark"]{--pill-match:color-mix(in srgb,color-mix(in srgb,var(--paper) 90%,#000) 96%,transparent)}
 /* 242 · menu: fonte de 16px em todos os estados e itens */
 .pill-header .pill-nav__item, .pill-header.is-scrolled .pill-nav__item, .pill-header.is-dock .pill-nav__item, .pill-header .lang-switch__item, .pill-header .pill-nav__item--name { font-size: 16px !important; }
+/* 243 · hero, etapa Fluxo: linhas de esqueleto em tons que contrastam com cada bloco */
+.hx-ink--0, .hx-ink--2 { stroke: #f3efea; }
+.hx-ink--1 { stroke: #2e3a10; }
+.hx-ink--3 { stroke: #5e1636; }
+:root[data-theme="dark"] .hx-ink--0, :root[data-theme="dark"] .hx-ink--2 { stroke: #0e1c29; }
+:root[data-theme="dark"] .hx-ink--1 { stroke: #26310b; }
+:root[data-theme="dark"] .hx-ink--3 { stroke: #4a1029; }
+/* 244 · borda dos thumbnails e das capas mais escura (a divisória do menu continua em --thumb-line) */
+:root{--thumb-border:#bcae9b}
+:root[data-theme="dark"]{--thumb-border:#02070c}
+.project-card__media,.v2 .project-card__media,.case3__cover img{border-color:var(--thumb-border)!important}
+.case3 .case3__cover,.case3__cover{border-color:var(--thumb-border)!important}
