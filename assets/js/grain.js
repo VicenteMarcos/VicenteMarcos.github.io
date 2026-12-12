@@ -16,7 +16,7 @@
   // the grain's own colour field: a few shades of the page colour, blended smoothly across the screen (always darker than the page)
   var CW = 32, CH = 18, ck = document.createElement("canvas"); ck.width = CW; ck.height = CH;
   var cg = ck.getContext("2d"), cd = cg.createImageData(CW, CH);
-  var SHADES = { light: [[206, 199, 190], [194, 198, 204], [210, 196, 194], [200, 202, 186]], dark: [[40, 64, 90], [30, 74, 108], [60, 48, 86], [42, 72, 58]] };
+  var SHADES = { light: [[202, 191, 178], [186, 193, 204], [208, 188, 192], [192, 197, 172]], dark: [[40, 64, 90], [30, 74, 108], [60, 48, 86], [42, 72, 58]] };
 
   function rng(s) { return function () { s |= 0; s = s + 0x6d2b79f5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   var R = rng(11), PERM = new Uint8Array(512), VAL = new Float32Array(256);
