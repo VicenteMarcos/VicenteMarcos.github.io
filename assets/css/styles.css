@@ -2275,3 +2275,34 @@ html[lang^=en] .why__s::before{content:"Source: "}
 @media (max-width:760px){
   .pill-header .pill-nav{background:var(--menu-bg)!important}
 }
+
+/* 234 · hover do case aplicado ao bloco inteiro (thumbnail + informações) */
+.pc::before{content:"";position:absolute;inset:-24px;z-index:-1;border:2px solid transparent;border-radius:20px;background:transparent;box-shadow:none;pointer-events:none;transition:border-color .25s var(--ease),background-color .25s var(--ease),box-shadow .3s var(--ease)}
+.pc:hover::before,.pc:focus-within::before{border-color:var(--thumb-hue);background:color-mix(in srgb,var(--card) 60%,transparent);box-shadow:0 20px 40px -20px rgba(120,100,80,.32),0 4px 8px -4px rgba(120,100,80,.12)}
+:root[data-theme=dark] .pc:hover::before,:root[data-theme=dark] .pc:focus-within::before{background:color-mix(in srgb,var(--card) 50%,transparent);box-shadow:0 20px 40px -20px rgba(0,6,12,.7),0 4px 8px -4px rgba(0,6,12,.4)}
+/* o thumbnail não repete o contorno nem a sombra: o destaque passa a ser o bloco */
+.pc:hover .project-card__media,.pc:focus-within .project-card__media{border-color:var(--thumb-line)!important;box-shadow:0 8px 20px -16px rgba(120,100,80,.18)!important}
+:root[data-theme=dark] .pc:hover .project-card__media,:root[data-theme=dark] .pc:focus-within .project-card__media{box-shadow:0 8px 20px -16px rgba(0,6,12,.4)!important}
+/* o bloco inteiro abre o case */
+.pc{cursor:pointer;isolation:isolate}
+.pc .pc__title a::after{content:"";position:absolute;inset:-24px;z-index:0}
+.pc .pc__more{position:relative;z-index:1}
+@media (max-width:760px){.pc::before,.pc .pc__title a::after{inset:-16px}.pc::before{border-radius:16px}}
+@media (hover:none){.pc:hover::before{border-color:transparent;background:transparent;box-shadow:none}}
+
+/* 234b · bloco: sem sombra e com mais respiro; a sombra de hover fica só no thumbnail */
+.pc::before,.pc .pc__title a::after{inset:-32px}
+.pc::before{border-radius:24px}
+.pc:hover::before,.pc:focus-within::before,:root[data-theme=dark] .pc:hover::before,:root[data-theme=dark] .pc:focus-within::before{box-shadow:none}
+.pc:hover .project-card__media,.pc:focus-within .project-card__media{box-shadow:0 20px 40px -16px rgba(120,100,80,.32),0 4px 8px -4px rgba(120,100,80,.12)!important}
+:root[data-theme=dark] .pc:hover .project-card__media,:root[data-theme=dark] .pc:focus-within .project-card__media{box-shadow:0 20px 40px -16px rgba(0,6,12,.75),0 4px 8px -4px rgba(0,6,12,.4)!important}
+@media (max-width:760px){.pc::before,.pc .pc__title a::after{inset:-24px -16px}.pc::before{border-radius:16px}}
+@media (min-width:761px) and (max-width:1119px){.pc::before,.pc .pc__title a::after{inset:-32px -16px}}
+
+/* 234c · respiro do bloco: 40px */
+.pc::before,.pc .pc__title a::after{inset:-40px}
+@media (min-width:761px) and (max-width:1135px){.pc::before,.pc .pc__title a::after{inset:-40px -16px}}
+@media (max-width:760px){.pc::before,.pc .pc__title a::after{inset:-24px -16px}}
+
+/* 234d · modo escuro: fundo do bloco em hover mais claro que a página */
+:root[data-theme=dark] .pc:hover::before,:root[data-theme=dark] .pc:focus-within::before{background:color-mix(in srgb,var(--card-hi) 85%,transparent)}
