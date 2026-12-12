@@ -609,6 +609,9 @@
   // data marks always sit behind the other drawings (axes, trend line, links, connectors, bars' baseline...):
   // those layers move above the marks; the phone body of (e) stays below its interface pieces
   [1, 2, 3, 5].forEach(function (q) { svg.insertBefore(under[q], over[0]); });
+  // data connectors (residual stems, quote leaders, synthesis spokes and hubs) sit with the marks, behind every other drawing
+  var conn = [];
+  for (k = 0; k < 6; k++) { var cg = el("g", { "class": "hx-l hx-c" + k }); svg.insertBefore(cg, elems); conn.push(cg); }
 
   // state 0 · scatter: trails of the currents
   // each trail fades along its length: a gradient from the tail (transparent) to the head (full), re-aimed every frame
@@ -629,7 +632,7 @@
     el("path", { d: "M" + X(v) + " " + PY1 + " v8 M" + PX0 + " " + Y(v) + " h-8", "class": "hx-axis" }, u0);
   });
   var scan = el("path", { "class": "hx-scan" }, u0);
-  var resid = el("path", { "class": "hx-resid" }, u0);
+  var resid = el("path", { "class": "hx-resid" }, conn[1]);
   var line = el("path", { "class": "hx-fit" }, u0);
   // the model is shown as a generic annotation (skeleton lines), not as an equation with parameters
   var eq = txt(0, 0, "", "hx-eq", null), r2t = txt(0, 0, "", "hx-eq", null);
@@ -640,7 +643,7 @@
   var legShapes = [];
   var qcards = [0, 1, 2].map(function (g) {
     var gr = el("g", { "class": "hx-q" }, over[1]);
-    var ln = el("path", { "class": "hx-q-line" }, gr);
+    var ln = el("path", { "class": "hx-q-line" }, conn[1]);
     var ring = el("circle", { r: 9, "class": "hx-q-ring" }, gr);
     var box = el("rect", { height: 46, rx: 8, "class": "hx-q-box" }, gr);
     var bar = el("rect", { width: 4, height: 46, rx: 2, "class": "hx-q-bar" }, gr);
@@ -653,10 +656,10 @@
   // state 1 · synthesis
   var u1 = under[2];
   var means = [];
-  var synthSep = el("path", { d: "M" + HUBS[0].join(" ") + " L" + HUBS[1].join(" ") + " L" + HUBS[2].join(" ") + " Z", "class": "hx-sep hx-sep--net", opacity: 0 }, u1);
+  var synthSep = el("path", { d: "M" + HUBS[0].join(" ") + " L" + HUBS[1].join(" ") + " L" + HUBS[2].join(" ") + " Z", "class": "hx-sep hx-sep--net", opacity: 0 }, conn[2]);
   var synthLinks = [], synthHubs = [];
-  for (var sl = 0; sl < N; sl++) synthLinks.push(el("line", { "class": "hx-link", "stroke-width": 1.5 }, u1));
-  HUBS.forEach(function (h) { synthHubs.push(el("circle", { cx: h[0], cy: h[1], r: 0 }, u1)); });
+  for (var sl = 0; sl < N; sl++) synthLinks.push(el("line", { "class": "hx-link", "stroke-width": 1.5 }, conn[2]));
+  HUBS.forEach(function (h) { synthHubs.push(el("circle", { cx: h[0], cy: h[1], r: 0 }, conn[2])); });
   var noteLines = [];
   for (var nl = 0; nl < N; nl++) {
     var ng = el("g", { "class": "hx-note-l" }, over[2]);
@@ -676,7 +679,7 @@
   // state 2 · flow
   var u2 = under[3];
   PATHS.forEach(function (p) {
-    el("path", { d: "M" + p.map(function (q) { return q.join(" "); }).join(" L"), "class": "hx-conn" }, u2);
+    el("path", { d: "M" + p.map(function (q) { return q.join(" "); }).join(" L"), "class": "hx-conn" }, conn[3]);
   });
   [[126, 180, 225], [270, 190, 0], [399, 190, 0], [525, 190, 0], [560, 369, 90], [432, 336, 90], [305, 236, -90]].forEach(function (a) {
     el("path", { d: "M-7 -5 L0 0 L-7 5", transform: "translate(" + a[0] + " " + a[1] + ") rotate(" + a[2] + ")", "class": "hx-arrow" }, u2);
@@ -716,9 +719,9 @@
     el("path", { d: "M200 84 V420", "class": "hx-grid" }, u5);
   } else if (MEASURE === "D") {
     el("path", { d: "M96 400 H560", "class": "hx-axis" }, u5);
-    if (!WFA || WFA === 2 || WFA === 3) for (var wc = 0; wc < 5; wc++) { var bs = 0; for (var w3 = 0; w3 <= wc; w3++) bs += WF[w3]; var yy = 400 - bs * 360; el("path", { d: "M" + (152 + wc * 76) + " " + yy.toFixed(1) + " H" + (184 + wc * 76), "class": "hx-conn" }, u5); }
+    if (!WFA || WFA === 2 || WFA === 3) for (var wc = 0; wc < 5; wc++) { var bs = 0; for (var w3 = 0; w3 <= wc; w3++) bs += WF[w3]; var yy = 400 - bs * 360; el("path", { d: "M" + (152 + wc * 76) + " " + yy.toFixed(1) + " H" + (184 + wc * 76), "class": "hx-conn" }, conn[5]); }
   } else if (MEASURE === "E") {
-    el("path", { d: "M320 380 V388", "class": "hx-conn" }, u5);
+    el("path", { d: "M320 380 V388", "class": "hx-conn" }, conn[5]);
   } else if (MEASURE === "F") {
     GAUGE.forEach(function (g, gi) { var gx = 145 + gi * 175, a = Math.PI - g * Math.PI;
       el("path", { d: "M" + gx + " 290 L" + (gx + 46 * Math.cos(a)).toFixed(1) + " " + (290 - 46 * Math.sin(a)).toFixed(1), "class": "hx-needle" }, o5);
@@ -727,7 +730,7 @@
       el("path", { d: "M" + (gx - 6) + " 360 l6 -8 l6 8", "class": "hx-up" }, u5); });
   } else if (MEASURE === "G") {
     el("path", { d: "M150 400 H490", "class": "hx-axis" }, u5);
-    el("path", { d: "M248 330 C300 250 350 210 392 200", "class": "hx-conn" }, u5);
+    el("path", { d: "M248 330 C300 250 350 210 392 200", "class": "hx-conn" }, conn[5]);
     el("path", { d: "M-7 -5 L0 0 L-7 5", transform: "translate(392 200) rotate(-14)", "class": "hx-arrow" }, u5);
   } else if (MEASURE === "H") {
     el("path", { d: "M156 254 H580", "class": "hx-launch" }, u5);
@@ -740,7 +743,7 @@
     el("path", { d: CUM.map(function (v, i) { return (i ? "L" : "M") + mAx(i) + " " + (410 - v * 280).toFixed(1); }).join(" "), "class": "hx-fit hx-fit--soft" }, u5);
     [170, 320, 470].forEach(function (x) { el("path", { d: "M" + (x + 40) + " 98 l6 -8 l6 8", "class": "hx-up" }, o5); });
   } else if (MEASURE === "J") {
-    SLOPE.forEach(function (sv) { el("path", { d: "M230 " + (400 - sv[0] * 300) + " L410 " + (400 - sv[1] * 300), "class": "hx-conn" }, u5); });
+    SLOPE.forEach(function (sv) { el("path", { d: "M230 " + (400 - sv[0] * 300) + " L410 " + (400 - sv[1] * 300), "class": "hx-conn" }, conn[5]); });
     el("path", { d: "M230 90 V420 M410 90 V420", "class": "hx-grid" }, u5);
     el("rect", { x: 206, y: 70, width: 48, height: 10, rx: 5, "class": "hx-ui-soft" }, u5); el("rect", { x: 386, y: 70, width: 48, height: 10, rx: 5, "class": "hx-ui-soft" }, u5);
   } else if (MEASURE === "K") {
@@ -840,8 +843,8 @@
     qcards.forEach(function (c, g) {
       var best = -1, bv = -1;
       data.forEach(function (d, i) { if (d.th !== g) return; var rr = Math.abs(d.y - (fit_.a + fit_.b * d.x)); if (rr > bv) { bv = rr; best = i; } });
-      if (best < 0) { c.g.setAttribute("opacity", 0); return; }
-      c.g.setAttribute("opacity", 1);
+      if (best < 0) { c.g.setAttribute("opacity", 0); c.ln.setAttribute("opacity", 0); return; }
+      c.g.setAttribute("opacity", 1); c.ln.setAttribute("opacity", 1);
       var d = data[best], pos = d.y >= fit_.a + fit_.b * d.x ? 1 : 0, key = best + ":" + pos + ":" + group(d.y);
       if (c.key !== key) {
         c.key = key;
@@ -941,16 +944,23 @@
       n.setAttribute("height", h.toFixed(1));
       n.setAttribute("rx", Math.min(r, w / 2, h / 2).toFixed(1));
       n.setAttribute("transform", rot ? "rotate(" + rot.toFixed(1) + " " + cx.toFixed(1) + " " + cy.toFixed(1) + ")" : "");
-      n.setAttribute("fill", tone(cc));
-      n.setAttribute("fill-opacity", oo.toFixed(2));
+      // no transparency: a mark that used to be see-through is drawn in the solid colour it showed over what lies beneath
+      // (the page, or the phone screen in the screen state)
+      if (oo >= 0.995 || oo <= 0.01) { n.setAttribute("fill", tone(cc)); n.setAttribute("fill-opacity", oo <= 0.01 ? "0" : "1"); }
+      else {
+        var pg0 = dark ? [14, 28, 41] : [243, 239, 234], sc0 = dark ? [28, 51, 73] : [255, 255, 255], f4 = ops[4] || 0;
+        var bgm = [lerp(pg0[0], sc0[0], f4), lerp(pg0[1], sc0[1], f4), lerp(pg0[2], sc0[2], f4)], tc = toneArr(cc);
+        n.setAttribute("fill", "rgb(" + Math.round(lerp(bgm[0], tc[0], oo)) + "," + Math.round(lerp(bgm[1], tc[1], oo)) + "," + Math.round(lerp(bgm[2], tc[2], oo)) + ")");
+        n.setAttribute("fill-opacity", "1");
+      }
     }
     lastSpecs = cur; lastOps = ops; lastAmb = ambF;
 
     // layer opacities
     for (var s = 0; s <= LAST; s++) {
       var op = ops[s].toFixed(2);
-      under[s].setAttribute("opacity", op); over[s].setAttribute("opacity", op);
-      under[s].style.visibility = over[s].style.visibility = op > 0 ? "visible" : "hidden";
+      under[s].setAttribute("opacity", op); over[s].setAttribute("opacity", op); conn[s].setAttribute("opacity", op);
+      under[s].style.visibility = over[s].style.visibility = conn[s].style.visibility = op > 0 ? "visible" : "hidden";
       if (s === 0) { trG.setAttribute("opacity", op); trG.style.visibility = op > 0 ? "visible" : "hidden"; }
     }
 
@@ -998,7 +1008,7 @@
     if (ops[2] > 0.01) { // threads from each note to its theme hub, and the hubs themselves
       for (var lk = 0; lk < N; lk++) { var hb = HUBS[data[lk].th], cn = cur[lk], ln2 = synthLinks[lk];
         ln2.setAttribute("x1", cn.cx.toFixed(1)); ln2.setAttribute("y1", cn.cy.toFixed(1)); ln2.setAttribute("x2", hb[0]); ln2.setAttribute("y2", hb[1]);
-        ln2.setAttribute("stroke", tone(NOTE_C[data[lk].th])); }
+        ln2.setAttribute("stroke", tone(toBg(NOTE_C[data[lk].th], 0.65))); }
       synthHubs.forEach(function (hc, g) { hc.setAttribute("r", (30 * (reduce ? 1 : 1 + 0.06 * Math.sin(NOW / 700 + g))).toFixed(1)); hc.setAttribute("fill", tone(NOTE_C[g])); hc.setAttribute("fill-opacity", "1"); });
     }
     if (ops[1] > 0.01 && !reduce) { var scx = scanX().toFixed(1); scan.setAttribute("d", "M" + scx + " " + (PY0 - 6) + " V" + PY1); } else scan.setAttribute("d", "");

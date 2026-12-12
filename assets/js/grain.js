@@ -29,7 +29,7 @@
   function isDark() { return root.getAttribute("data-theme") === "dark"; }
   var tile = null, pat = null, tileDark = null;
   function makeTile() { // grain in a darker shade of the page background
-    var dark = isDark(), c = dark ? [9, 19, 29] : [224, 219, 212]; // just a shade off the page colour
+    var dark = isDark(), c = dark ? [4, 11, 18] : [206, 199, 190]; // just a shade off the page colour
     tile = document.createElement("canvas"); tile.width = tile.height = TILE;
     var tg = tile.getContext("2d"), id = tg.createImageData(TILE, TILE), d = id.data, r = rng(3);
     for (var i = 0; i < TILE * TILE; i++) { d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = Math.pow(r(), 2.2) * 255; }
@@ -66,7 +66,7 @@
     for (y = 0; y < MH; y++) for (x = 0; x < MW; x++) {
       i = y * MW + x; heat[i] *= 0.985;
       // drops: each one opens a ring that spreads and dissolves over a soft, fluid base
-      var v = 0.15 + 0.25 * fbm(x / 14, y / 14, t / 9000);
+      var v = 0.26 + 0.32 * fbm(x / 14, y / 14, t / 9000);
       for (var dq = 0; dq < drops.length; dq++) {
         var dr = drops[dq], age = (t - dr.t0) / 9000, ddx = x / MW - dr.x, ddy = (y / MH - dr.y) * 0.56, rr = Math.sqrt(ddx * ddx + ddy * ddy), front = age * 0.45;
         v += Math.max(0, Math.sin((rr - front) * 40)) * Math.exp(-Math.pow((rr - front) / 0.06, 2)) * (1 - age) * 0.9;
