@@ -27,7 +27,7 @@
 
   var S = {
     pt: {
-      steps: ["Caos", "Dados", "Síntese", "Fluxo", "Design", "Métricas"],
+      steps: ["Caos", "Dados", "Síntese", "Fluxo", "Design", "Resultados"],
       desc: [
         "24 participantes ilustrativos: a posição vem do questionário, a forma vem do tema da entrevista.",
         "Os mesmos pontos viram notas, agrupadas pelo tema da entrevista. A cor mostra a faixa de satisfação; a média de cada tema vem do questionário.",
@@ -56,7 +56,7 @@
       label: "Transformação ilustrativa: {s}. {d}"
     },
     en: {
-      steps: ["Chaos", "Data", "Synthesis", "Flow", "Design", "Metrics"],
+      steps: ["Chaos", "Data", "Synthesis", "Flow", "Design", "Results"],
       desc: [
         "24 illustrative participants: position comes from the survey, shape from the interview theme.",
         "The same points become notes, grouped by interview theme. Colour shows the satisfaction range; each theme's mean comes from the survey.",
@@ -86,7 +86,7 @@
     }
   }[lang === "pt" ? "pt" : "en"];
 
-  /* (f) Métricas: after launch, the business result is measured. Default: D, a revenue waterfall that counts up to the total (?measure / ?wf pick the other studied takes). */
+  /* (f) Resultados: after launch, the business result is measured. Default: D, a revenue waterfall that counts up to the total (?measure / ?wf pick the other studied takes). */
   var MEASURE = (function () { try { var m = new URLSearchParams(location.search).get("measure"); return m && /^[A-O]$/.test(m) ? m : "D"; } catch (e) { return "D"; } })();
   var WFA = (function () { try { var w = +new URLSearchParams(location.search).get("wf"); return w >= 0 && w <= 5 && new URLSearchParams(location.search).has("wf") ? w : 5; } catch (e) { return 5; } })(); // 5 · each part counts up and the total grows with it
   var MTXT = {
@@ -671,7 +671,7 @@
   var synthLinks = [], synthHubs = [];
   var synthGr = [];
   for (var sl = 0; sl < N; sl++) { var sg = lgrad(0, 0, 1, 1); synthGr.push(sg); synthLinks.push(el("line", { "class": "hx-link", "stroke-width": 1.5, style: "stroke:" + sg.url }, conn[2])); }
-  HUBS.forEach(function (h) { synthHubs.push(el("circle", { cx: h[0], cy: h[1], r: 0 }, conn[2])); });
+  HUBS.forEach(function (h) { synthHubs.push(el("circle", { cx: h[0], cy: h[1], r: 0, "class": "hx-hubc" }, conn[2])); });
   var noteLines = [];
   for (var nl = 0; nl < N; nl++) {
     var ng = el("g", { "class": "hx-note-l" }, over[2]);
@@ -970,6 +970,8 @@
     lastSpecs = cur; lastOps = ops; lastAmb = ambF;
 
     // layer opacities
+    // synthesis circles and flow stages carry a soft shadow; the marks have none in the other states
+    var shOn = (ops[2] || 0) + (ops[3] || 0) > 0.5; if (elems.__sh !== shOn) { elems.__sh = shOn; elems.classList.toggle("hx-sh", shOn); }
     for (var s = 0; s <= LAST; s++) {
       var op = ops[s].toFixed(2);
       under[s].setAttribute("opacity", op); over[s].setAttribute("opacity", op); conn[s].setAttribute("opacity", op);
