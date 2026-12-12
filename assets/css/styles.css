@@ -2227,3 +2227,5 @@ html[lang^=en] .why__s::before{content:"Source: "}
 
 /* 241 · textura mais evidente: a cor da cápsula do menu acompanha o fundo mais escuro */
 :root[data-theme="dark"]{--pill-match:color-mix(in srgb,color-mix(in srgb,var(--paper) 90%,#000) 96%,transparent)}
+/* 242 · menu: fonte de 16px em todos os estados e itens */
+.pill-header .pill-nav__item, .pill-header.is-scrolled .pill-nav__item, .pill-header.is-dock .pill-nav__item, .pill-header .lang-switch__item, .pill-header .pill-nav__item--name { font-size: 16px !important; }
