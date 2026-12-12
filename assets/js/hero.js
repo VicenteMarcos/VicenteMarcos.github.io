@@ -671,7 +671,7 @@
   var synthLinks = [], synthHubs = [];
   var synthGr = [];
   for (var sl = 0; sl < N; sl++) { var sg = lgrad(0, 0, 1, 1); synthGr.push(sg); synthLinks.push(el("line", { "class": "hx-link", "stroke-width": 1.5, style: "stroke:" + sg.url }, conn[2])); }
-  HUBS.forEach(function (h) { synthHubs.push(el("circle", { cx: h[0], cy: h[1], r: 0, "class": "hx-hubc" }, conn[2])); });
+  HUBS.forEach(function (h) { synthHubs.push(el("circle", { cx: h[0], cy: h[1], r: 0 }, conn[2])); });
   var noteLines = [];
   for (var nl = 0; nl < N; nl++) {
     var ng = el("g", { "class": "hx-note-l" }, over[2]);
@@ -970,8 +970,6 @@
     lastSpecs = cur; lastOps = ops; lastAmb = ambF;
 
     // layer opacities
-    // synthesis circles and flow stages carry a soft shadow; the marks have none in the other states
-    var shOn = (ops[2] || 0) + (ops[3] || 0) > 0.5; if (elems.__sh !== shOn) { elems.__sh = shOn; elems.classList.toggle("hx-sh", shOn); }
     for (var s = 0; s <= LAST; s++) {
       var op = ops[s].toFixed(2);
       under[s].setAttribute("opacity", op); over[s].setAttribute("opacity", op); conn[s].setAttribute("opacity", op);
