@@ -8,36 +8,56 @@
    4. Layout helpers   8. Cards & grids          12. Footer, 404, utilities
    ========================================================================== */
 
-/* 1. Fonts — self-hosted, OFL licensed (see assets/fonts/OFL-Inter.txt). One family across the site: Inter. */
+/* 1. Fonts — self-hosted, OFL licensed (see assets/fonts/OFL-Poppins.txt and OFL-Lato.txt). Poppins for titles, numbers and accents; Lato for text. */
 @font-face {
-  font-family: "Inter";
-  src: url("../fonts/inter-400.woff") format("woff");
+  font-family: "Poppins";
+  src: url("../fonts/poppins-400.woff") format("woff");
   font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
-  font-family: "Inter";
-  src: url("../fonts/inter-500.woff") format("woff");
-  font-weight: 500; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "Inter";
-  src: url("../fonts/inter-600.woff") format("woff");
-  font-weight: 600; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "Inter";
-  src: url("../fonts/inter-700.woff") format("woff");
-  font-weight: 700; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "Inter";
-  src: url("../fonts/inter-400-italic.woff") format("woff");
+  font-family: "Poppins";
+  src: url("../fonts/poppins-400-italic.woff") format("woff");
   font-weight: 400; font-style: italic; font-display: swap;
 }
 @font-face {
-  font-family: "Inter";
-  src: url("../fonts/inter-600-italic.woff") format("woff");
-  font-weight: 600; font-style: italic; font-display: swap;
+  font-family: "Poppins";
+  src: url("../fonts/poppins-500.woff") format("woff");
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("../fonts/poppins-500-italic.woff") format("woff");
+  font-weight: 500; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("../fonts/poppins-700.woff") format("woff");
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("../fonts/poppins-700-italic.woff") format("woff");
+  font-weight: 700; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: "Lato";
+  src: url("../fonts/lato-400.woff") format("woff");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Lato";
+  src: url("../fonts/lato-400-italic.woff") format("woff");
+  font-weight: 400; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: "Lato";
+  src: url("../fonts/lato-700.woff") format("woff");
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Lato";
+  src: url("../fonts/lato-700-italic.woff") format("woff");
+  font-weight: 700; font-style: italic; font-display: swap;
 }
 
 /* Spacing scale · multiples of 4 px; phone values (≤ 760 px) for the larger steps */
@@ -163,9 +183,10 @@
   --c-highlight: #5f8fb7;
 
   /* Type */
-  --serif: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  --sans: "Inter", system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --mono: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --serif: "Poppins", "Lato", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --display: "Poppins", "Lato", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --sans: "Lato", system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --mono: "Poppins", "Lato", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 
   --step--1: var(--t-14);
   --step-0: var(--t-16);
@@ -4636,3 +4657,156 @@ html[lang^="en"] .why__s::before { content: "Source: "; }
 .hx-hub { fill: var(--ink); }
 .hx-up--on { stroke: var(--paper); }
 .hx-sw-m { fill: var(--ink); fill-opacity: .35; }
+
+/* ===== 219. Cores de contraste: framboesa = ação · verde-oliva = dado em destaque =====
+   O azul continua sendo a base. Framboesa marca tudo o que se clica ou se aciona (botões, links,
+   controles, navegação ativa) e os ícones; verde-oliva marca o dado em destaque (números-chave,
+   a série/entidade em foco nos gráficos, o total das métricas) e as etiquetas. */
+:root {
+  --act: #9b2c5c;        /* texto/ícone de ação · 6,8:1 sobre o cartão */
+  --act-fill: #a8366a;   /* fundo de botão · texto claro 5,8:1 */
+  --act-hover: #82214b;
+  --act-soft: rgba(168, 54, 106, 0.10);
+  --on-act: #faf8f5;
+  --hi: #566b16;         /* texto em destaque · 5,2:1 sobre o papel */
+  --hi-fill: #7a9430;    /* preenchimento em gráficos · 3:1 sobre o papel */
+  --hi-soft: #e7ecd3;
+  --hi-line: #8fa35a;
+}
+:root[data-theme="dark"] {
+  --act: #e58bb0; --act-fill: #e58bb0; --act-hover: #f0aac7; --act-soft: rgba(229, 139, 176, 0.14); --on-act: #0e1c29;
+  --hi: #b5cc6a; --hi-fill: #b5cc6a; --hi-soft: rgba(181, 204, 106, 0.14); --hi-line: #7d8f45;
+}
+:root.a11y-contrast { --act: #7a1a45; --act-fill: #7a1a45; --act-hover: #5c1033; --hi: #3d4d0c; }
+:root.a11y-contrast[data-theme="dark"] { --act: #ffb3d1; --act-fill: #ffb3d1; --act-hover: #ffd1e3; --hi: #d4ec86; --hi-fill: #d4ec86; }
+
+/* — ação (framboesa) — */
+a, .a11y-panel__reset, .case-card__cta, .link-arrow, .pc__more, .pc__arrow { color: var(--act); }
+.hx__cta, .btn--primary { background: var(--act-fill); border-color: var(--act-fill); color: var(--on-act); }
+.hx__cta:hover, .btn--primary:hover { background: var(--act-hover); border-color: var(--act-hover); color: var(--on-act); }
+.hx__cta:focus-visible, .hx__links .hx__link:focus-visible, .stp__arr:focus-visible, .stp__dot:focus-visible { outline-color: var(--act); }
+.stp__arr { border-color: var(--act); color: var(--act); }
+@media (hover: hover) { .stp__arr:hover { background: var(--act-fill); color: var(--on-act); } }
+.stp__dot.is-on::before, .steps__dots i.is-on { background: var(--act); }
+.data-table > summary, .data-table__ic { color: var(--act); }
+.chart-controls--seg .toggle[aria-pressed="true"] { color: var(--act); box-shadow: inset 0 0 0 1.5px var(--act); }
+:root[data-theme="dark"] .chart-controls--seg .toggle[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--act); }
+.toggle[aria-pressed="true"]:not(.chart-controls--seg .toggle), .hx__chip[aria-pressed="true"] { background: var(--act-fill); border-color: var(--act-fill); color: var(--on-act); }
+.progress { background: var(--act); }
+.case3__track--ruler a.is-on::before, .case3__track--ruler a.is-on .case3__tl { background: var(--act); color: var(--on-act); }
+.case3__track--dots a.is-on .case3__dot, :root[data-theme="dark"] .case3__track--dots a.is-on .case3__dot { box-shadow: inset 0 0 0 3.5px var(--act), 0 0 0 5px var(--act-soft); }
+/* ícones */
+.pc__ic, .pc__ic--1, .pc__ic--2, .pc__ic--3, .service__icon, .process__icon, .tools__ic, .jrail__ic, .case3__fi,
+.case3__panel .bx__k .case3__fi, .case3__panel .bx__dl dt .case3__fi, .case3__panel .bx--num > .case3__fi, .case3__panel .bx--n2 > .case3__fi { color: var(--act); }
+.pc__ic, .pc__ic--1, .pc__ic--2, .pc__ic--3, .service__icon, .process__icon,
+.case3__panel .bx__k .case3__fi, .case3__panel .bx__dl dt .case3__fi, .case3__panel .bx--num > .case3__fi, .case3__panel .bx--n2 > .case3__fi,
+:root[data-theme="dark"] .pc__ic, :root[data-theme="dark"] .pc__ic--1, :root[data-theme="dark"] .pc__ic--2, :root[data-theme="dark"] .pc__ic--3,
+:root[data-theme="dark"] .service__icon, :root[data-theme="dark"] .process__icon,
+:root[data-theme="dark"] .case3__panel .bx__k .case3__fi, :root[data-theme="dark"] .case3__panel .bx__dl dt .case3__fi,
+:root[data-theme="dark"] .case3__panel .bx--num > .case3__fi, :root[data-theme="dark"] .case3__panel .bx--n2 > .case3__fi { background: var(--act-soft); color: var(--act); }
+.steps__tab[aria-selected="true"] .process__icon, :root[data-theme="dark"] .steps__tab[aria-selected="true"] .process__icon { background: var(--act-fill); color: var(--on-act); }
+
+/* — dado em destaque (verde-oliva) — */
+.finding__num, .case3 .finding__num, .why__k, .dec__k, .case3 .figure dt { color: var(--hi); }
+.case3 .figure .pair__bar--a i, .case3 .figure .pair__sw--a, .pair__bar--a i, .pair__sw--a { background: var(--hi-fill); }
+.case3 .figure .compare__bar--new { background: var(--hi-fill); }
+/* etiquetas */
+.pc__tags li, .case3__panel .mth li, .tag-real, .tag-illustrative, .case3 .tag-real, .case3 .tag-illustrative, .chip, .chip--research, .chip--data, .chip--design, .spec dt,
+:root[data-theme="dark"] .pc__tags li, :root[data-theme="dark"] .case3__panel .mth li, :root[data-theme="dark"] .tag-real, :root[data-theme="dark"] .tag-illustrative, :root[data-theme="dark"] .chip {
+  background: var(--hi-soft); color: var(--hi); box-shadow: inset 0 0 0 1px var(--hi-line); }
+:root.a11y-contrast .pc__tags li, :root.a11y-contrast .case3__panel .mth li, :root.a11y-contrast .tag-real, :root.a11y-contrast .tag-illustrative, :root.a11y-contrast .chip { background: #ffffff; color: #000000; box-shadow: inset 0 0 0 1.5px #000000; }
+:root.a11y-contrast[data-theme="dark"] .pc__tags li, :root.a11y-contrast[data-theme="dark"] .case3__panel .mth li, :root.a11y-contrast[data-theme="dark"] .tag-real, :root.a11y-contrast[data-theme="dark"] .tag-illustrative, :root.a11y-contrast[data-theme="dark"] .chip { background: #000000; color: #ffffff; box-shadow: inset 0 0 0 1.5px #ffffff; }
+.spec dt { color: var(--hi) !important; }
+
+/* 219b · botão "Ler o case completo" dos cards em framboesa */
+.pc__more { border-color: var(--act); color: var(--act); }
+.pc__more .pc__arrow { color: inherit; }
+.pc:hover .pc__more, .pc__more:focus-visible { background: var(--act-fill); border-color: var(--act-fill); color: var(--on-act); }
+.pc__more:focus-visible { outline-color: var(--act); }
+
+/* ===== 220. Hero e topo com a nova paleta: "dados" em verde-oliva (dado), "design" e a etapa ativa em framboesa (ação) ===== */
+.hx__mono, :root[data-theme="dark"] .hx__mono { background: var(--hi-soft); color: var(--hi); }
+.hx__tagline em { color: var(--act); }
+.hx__ph-bar i, .hx__railwrap .hx__ph.is-on .hx__ph-bar i { background: var(--act); }
+.hx__ph:focus-visible { outline-color: var(--act); }
+
+/* ===== 221. Hero · (c) Síntese como rede de afinidade ===== */
+.hx-link { stroke-opacity: .35; }
+.hx-sep--net { stroke-width: 1.5; stroke-dasharray: 4 6; stroke-opacity: .25; stroke-linecap: butt; }
+.hx-note-l { display: none; }
+
+/* ===== 222. Tipografia: Poppins nos títulos, números e destaques · Lato no texto ===== */
+h1, h2, h3, h4, .hx__tagline, .figure__title, .why__n, .bx__n, .case3 .figure dt, .pc__title, .stat__n, .num, .notfound h1 { font-family: var(--display); }
+/* Poppins é mais larga que a Inter: tracking dos títulos menos apertado */
+:root :is(h1, h2, h3, h4, .hx__name, .hx__tagline, .about-hero__title, .pc__title, .figure__title) { letter-spacing: -0.01em; }
+:root :is(h1, .hx__name, .about-hero__title) { letter-spacing: -0.015em; }
+@media (min-width: 761px) { .hx__tagline { white-space: nowrap; } } /* a palavra que troca (dados, síntese…) não quebra a frase */
+
+/* ===== 223. Hero · (a) Caos em correntes: rastros longos, o cursor mexe as correntes ===== */
+.hx-trail { stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.hx__mono { padding: 0 12px; } /* mais respiro lateral na palavra que troca (dados, síntese…) */
+@media (max-width: 760px) { .hx__mono { padding: 0 8px; } .v2 .hx__tagline, .hx__tagline { font-size: min(26px, 5.2vw); } }
+/* ===== 224. Fundo: textura de grão (nuvem de ruído que segue o cursor), atrás de todo o conteúdo ===== */
+.pg-grain { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+@media print { .pg-grain { display: none; } }
+.case3 { background-color: transparent; } /* deixa ver a textura do fundo */
+
+/* ===== 225. Thumbnails em papel com grão: versão escura própria, sem escurecer por filtro ===== */
+[data-theme="dark"] .project-card__media img, [data-theme="dark"] .case3__cover img { filter: none; }
+/* ===== 226. Thumbnails com borda num tom escuro da cor de fundo ===== */
+:root { --thumb-line: #d6cbbd; }
+:root[data-theme="dark"] { --thumb-line: #060f17; }
+.project-card__media, .v2 .project-card__media { border: 1px solid var(--thumb-line); }
+.case3__cover img { border: 1px solid var(--thumb-line); }
+@media (max-width: 760px) { .case3__cover { border-color: var(--thumb-line); } .case3__cover img { border: 0; } }
+/* ===== 227. Thumbnails: sombra do cartão mais leve (celulares mantêm a sombra) ===== */
+.pc .project-card__media, .project-card__media { box-shadow: 0 10px 24px -18px rgba(16, 39, 59, .2), 0 2px 4px -2px rgba(16, 39, 59, .06); }
+:root[data-theme="dark"] .pc .project-card__media, :root[data-theme="dark"] .project-card__media { box-shadow: 0 10px 24px -18px rgba(0, 0, 0, .2), 0 2px 4px -2px rgba(0, 0, 0, .06); }
+
+/* ===== 228. Thumbnails: sombras no tom do papel (cartão e celulares), mais discretas ===== */
+.pc .project-card__media, .project-card__media { box-shadow: 0 10px 24px -16px rgba(120, 100, 80, .3); }
+:root[data-theme="dark"] .pc .project-card__media, :root[data-theme="dark"] .project-card__media { box-shadow: 0 10px 24px -16px rgba(0, 6, 12, .6); }
+.lx__ly { filter: drop-shadow(0 12px 16px rgba(110, 92, 72, .16)) drop-shadow(0 4px 4px rgba(110, 92, 72, .08)); }
+:root[data-theme="dark"] .lx__ly { filter: drop-shadow(0 12px 16px rgba(0, 6, 12, .35)) drop-shadow(0 4px 4px rgba(0, 6, 12, .2)); }
+.lx__ly--baked, :root[data-theme="dark"] .lx__ly--baked { filter: none; }
+/* 228b · sombra do cartão do thumbnail ainda mais sutil */
+.pc .project-card__media, .project-card__media { box-shadow: 0 8px 20px -16px rgba(120, 100, 80, .18); }
+:root[data-theme="dark"] .pc .project-card__media, :root[data-theme="dark"] .project-card__media { box-shadow: 0 8px 20px -16px rgba(0, 6, 12, .4); }
+/* 226b · borda dos thumbnails com 2 px */
+.project-card__media, .v2 .project-card__media { border-width: 2px; }
+.case3__cover img { border-width: 2px; }
+@media (max-width: 760px) { .case3__cover { border: 2px solid var(--thumb-line); } .case3__cover img { border: 0; } }
+/* 226c · capa do case: borda de 2 px no recorte (a imagem tem zoom) e a mesma sombra sutil dos thumbnails */
+.case3 .case3__cover, .case3__cover { border: 2px solid var(--thumb-line); box-shadow: 0 8px 20px -16px rgba(120, 100, 80, .18); }
+:root[data-theme="dark"] .case3 .case3__cover { box-shadow: 0 8px 20px -16px rgba(0, 6, 12, .4) !important; }
+.case3__cover img, .case3 .case3__cover img { border: 0; }
+/* 228c · hover do thumbnail: sombra só um pouco maior que a de repouso, no tom do papel */
+.pc:hover .project-card__media { box-shadow: 0 12px 24px -16px rgba(120, 100, 80, .26); }
+:root[data-theme="dark"] .pc:hover .project-card__media { box-shadow: 0 12px 24px -16px rgba(0, 6, 12, .55); }
+.hx__head { margin-bottom: 16px; } /* hero mais perto do texto do topo */
+/* ===== 229. Divisórias entre os cases (no meio do espaço entre um e outro) ===== */
+.project-grid { row-gap: 0; }
+.project-grid > li + li { margin-top: 56px; padding-top: 56px; border-top: 1px solid var(--thumb-line); }
+@media (max-width: 760px) { .project-grid > li + li { margin-top: 40px; padding-top: 40px; } }
+/* ===== 230. Menu: no computador, integrado à página no topo (sem fundo, ícone à esquerda) e volta a ser a cápsula ao rolar.
+   No celular, sempre a cápsula de antes. ===== */
+.pill-nav__logo { display: none; }
+@media (min-width: 761px) {
+  .pill-header:not(.is-scrolled) { top: 0 !important; padding: 0 !important; }
+  .pill-header:not(.is-scrolled) .pill-nav {
+    width: min(100% - 2.5rem, var(--container)) !important; max-width: none !important; height: 64px; padding: 0 !important;
+    background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; gap: 8px; justify-content: flex-start; }
+  .pill-header:not(.is-scrolled) .pill-nav__logo { display: block; flex: none; margin-right: auto; border-radius: 8px; line-height: 0; }
+  .pill-nav__logo img { display: block; width: 32px; height: 32px; border-radius: 8px; }
+  .pill-nav__logo:focus-visible { outline: 2px solid var(--act); outline-offset: 3px; }
+  .pill-header:not(.is-scrolled) .pill-nav__list { flex: none !important; margin: 0; gap: 4px; }
+  .pill-header:not(.is-scrolled) .pill-nav__list li:first-child { margin-right: 0 !important; }
+  .pill-header:not(.is-scrolled) .pill-nav__item, .pill-header:not(.is-scrolled) .pill-nav__item--name {
+    background: transparent !important; color: var(--ink-2); font-weight: 700; padding: 0 12px !important; min-height: 40px; border-radius: 0; text-decoration: none; font-size: var(--t-14); }
+  .pill-header:not(.is-scrolled) .pill-nav__item:hover, .pill-header:not(.is-scrolled) .pill-nav__item--name:hover { background: transparent !important; color: var(--ink); text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
+  .pill-header:not(.is-scrolled) .pill-nav__item[aria-current="page"], .pill-header:not(.is-scrolled) .pill-nav__item--name[aria-current="page"] {
+    background: transparent !important; color: var(--ink); text-decoration: underline; text-decoration-color: var(--act); text-decoration-thickness: 2px; text-underline-offset: .45em; }
+  .pill-header:not(.is-scrolled) .lang-switch { background: transparent !important; margin-left: 8px; }
+  .pill-header:not(.is-scrolled) .pill-tools { margin-left: 4px; }
+}
+@media (min-width: 761px) { .pill-header:not(.is-scrolled) .pill-nav { border-bottom: 1px solid var(--thumb-line) !important; } } /* 230b · divisória do menu, na largura útil do site */

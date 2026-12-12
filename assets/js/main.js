@@ -752,12 +752,12 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
     function build() {
       if (built) return; built = true;
       var box = document.createElement("span"); box.className = "lx"; box.setAttribute("aria-hidden", "true");
-      bg = document.createElement("img"); bg.className = "lx__bg"; bg.alt = ""; bg.src = base + "-plate.webp"; box.appendChild(bg);
+      bg = document.createElement("img"); bg.className = "lx__bg lx__bg--theme"; bg.alt = ""; bg.setAttribute("data-plate", base); bg.src = base + "-plate" + (document.documentElement.getAttribute("data-theme") === "dark" ? "-dark" : "") + ".webp"; box.appendChild(bg);
       L[key].forEach(function (d) {
         var ly = document.createElement("span"), im = document.createElement("img");
         ly.className = "lx__ly" + (/^v2-/.test(d[4]) ? " lx__ly--baked" : ""); ly.dataset.r = d[5];
         ly.style.cssText = "left:" + d[0] + "%;top:" + d[1] + "%;width:" + d[2] + "%;height:" + d[3] + "%";
-        im.alt = ""; im.src = base + "-" + d[4] + ".webp"; ly.appendChild(im); box.appendChild(ly); lys.push(ly);
+        im.alt = ""; if (/^v2-/.test(d[4])) im.setAttribute("data-layer", base + "-" + d[4]); im.src = base + "-" + d[4] + (/^v2-/.test(d[4]) && document.documentElement.getAttribute("data-theme") === "dark" ? "-dark" : "") + ".webp"; ly.appendChild(im); box.appendChild(ly); lys.push(ly);
       });
       var imgs = box.querySelectorAll("img"), left = imgs.length;
       [].forEach.call(imgs, function (i) { function ok() { if (--left === 0) media.classList.add("is-lx"); } if (i.complete) ok(); else { i.onload = ok; i.onerror = function () {}; } });
@@ -792,4 +792,20 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
       });
     });
   });
+})();
+
+/* ===== Thumbnails dos cases: papel com grão claro ou escuro, conforme o tema ===== */
+(function () {
+  var root = document.documentElement;
+  function apply() {
+    var dk = root.getAttribute("data-theme") === "dark";
+    document.querySelectorAll("img").forEach(function (im) {
+      var src = im.getAttribute("src") || "", m = /thumb-(parc|par|cdb|brand)(-dark)?\.webp/.exec(src);
+      if (m) { var want = "thumb-" + m[1] + (dk ? "-dark" : "") + ".webp"; if (m[0] !== want) im.setAttribute("src", src.replace(m[0], want)); }
+    });
+    document.querySelectorAll("img[data-layer]").forEach(function (li) { var want = li.getAttribute("data-layer") + (dk ? "-dark" : "") + ".webp"; if (li.getAttribute("src") !== want) li.setAttribute("src", want); });
+    document.querySelectorAll("img.lx__bg--theme").forEach(function (bg) { var want = bg.getAttribute("data-plate") + "-plate" + (dk ? "-dark" : "") + ".webp"; if (bg.getAttribute("src") !== want) bg.setAttribute("src", want); });
+  }
+  apply();
+  if (window.MutationObserver) new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 })();

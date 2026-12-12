@@ -11,11 +11,19 @@
   var reduce = window.mvPrefs ? window.mvPrefs.reduce() : !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var dark = !!(window.mvPrefs && window.mvPrefs.dark());
   // dark mode: navy/ink marks would vanish on the dark page, so lift dark colours toward a pale blue
-  function tone(c) {
-    if (!dark || c.raw) return "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")"; // raw: already picked for the dark page
+  var OLV_DK = [181, 204, 106], FRB_DK = [229, 139, 176];
+  function toneArr(c) { // the colour as drawn: contrast colours swap to their dark-page versions; blues are lifted
+    if (dark && c.k === "hi") return OLV_DK;
+    if (dark && c.k === "act") return FRB_DK;
+    if (dark && c.dk) return c.dk; // tonal variants of olive / framboesa carry their own dark-page colour
+    if (!dark || c.raw) return c;
     var l = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255, k = l < 0.4 ? 0.78 : 0.1;
-    return "rgb(" + Math.round(c[0] + (214 - c[0]) * k) + "," + Math.round(c[1] + (228 - c[1]) * k) + "," + Math.round(c[2] + (240 - c[2]) * k) + ")";
+    return [c[0] + (214 - c[0]) * k, c[1] + (228 - c[1]) * k, c[2] + (240 - c[2]) * k];
   }
+  // instead of transparency, data marks fade by moving their colour toward the page background (always fully opaque)
+  function toBg(c, w) { var t = toneArr(c), b = dark ? [14, 28, 41] : [243, 239, 234], o = [lerp(t[0], b[0], w), lerp(t[1], b[1], w), lerp(t[2], b[2], w)]; o.raw = true; return o; }
+  function tone(c) { var t = toneArr(c); return "rgb(" + Math.round(t[0]) + "," + Math.round(t[1]) + "," + Math.round(t[2]) + ")"; }
+
 
   var S = {
     pt: {
@@ -123,9 +131,20 @@
 
   /* ---------------- palette & geometry ---------------- */
   var INK = [16, 39, 59], VIOLET = [11, 72, 117], LAV = [95, 143, 183], LAV2 = [175, 198, 216], SIENNA = [158, 189, 214], PEACH = [172, 198, 219], SUN = [172, 198, 219], PAPER = [250, 248, 245];
-  var GROUP_C = [VIOLET, LAV, SIENNA];
+  var OLV = [122, 148, 48], FRB = [168, 54, 106]; OLV.k = "hi"; FRB.k = "act"; // verde-oliva = dado em destaque · framboesa = ação
+  // tonal ladders of the three base colours (dark → light); olive and framboesa variants carry their dark-page colour
+  function tn(c, d) { c.dk = d; return c; }
+  // seven tones per base colour, from very dark to very light; each carries its own dark-page version
+  function ladder(a, b, da, db) { var out = []; for (var q = 0; q < 7; q++) { var f = q / 6; out.push(tn([lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)], [lerp(da[0], db[0], f), lerp(da[1], db[1], f), lerp(da[2], db[2], f)])); } return out; }
+  var SHADES = [
+    ladder([8, 45, 78], [200, 218, 232], [58, 104, 146], [216, 231, 243]),
+    ladder([58, 74, 10], [222, 230, 192], [104, 130, 36], [228, 238, 198]),
+    ladder([92, 16, 50], [245, 208, 224], [176, 74, 120], [250, 216, 230])
+  ];
+  function shade(h, i) { return SHADES[h][((i * 5) % 7 + 7) % 7]; }
+  var GROUP_C = [OLV, LAV, FRB]; // high · mid · low satisfaction (low = where to act)
   var TEAL = [175, 198, 216], CORAL = [163, 180, 195], OCHRE = [121, 136, 149];
-  var RING_C = [VIOLET, TEAL, SIENNA, CORAL, SUN, LAV, OCHRE];
+  var RING_C = [VIOLET, TEAL, SIENNA, OLV, SUN, LAV, FRB];
   var AMB = 216, ambLim = 216;
   var vb = { x: -10, y: -5, w: 660, h: 515 };
   var N = 24, W = 640, H = 520;
@@ -182,43 +201,30 @@
     // a reading scan sweeps left to right; the points it passes swell for a moment, as if being read
     var sx = scanX();
     return data.map(function (d, i) {
-      var c = GROUP_C[group(d.y)], px = X(d.x), py = Y(d.y);
+      var gi = group(d.y), c = SHADES[gi === 0 ? 1 : gi === 1 ? 0 : 2][(i * 5) % 6], px = X(d.x), py = Y(d.y); // the group hue, in any of six tones (the palest is left out so every point stays visible)
       var g = reduce ? 1 : 1 + 0.55 * Math.exp(-Math.pow((px - sx) / 22, 2)) + 0.06 * Math.sin(NOW / 900 + i * 1.3);
-      if (d.th === 0) return sp(px, py, 12 * g, 12 * g, 6 * g, 0, c, 1);
-      if (d.th === 1) return sp(px, py, 11 * g, 11 * g, 1.5, 0, c, 1);
-      return sp(px, py, 10.5 * g, 10.5 * g, 1.5, 45, c, 1);
+      if (d.th === 0) return sp(px, py, 9 * g, 9 * g, 4.5 * g, 0, c, 1);
+      if (d.th === 1) return sp(px, py, 8.5 * g, 8.5 * g, 1.5, 0, c, 1);
+      return sp(px, py, 8 * g, 8 * g, 1.5, 45, c, 1);
     });
   }
 
   var COLS = [150, 320, 490];
   var NOTE = (function () { var r = rng(81), out = []; for (var i = 0; i < N; i++) out.push({ x: r(), y: r(), rot: (r() - 0.5) * 70, p: r() * 6.28, f: 0.4 + r() * 0.5 }); return out; })();
-  var NOTE_C = [VIOLET, LAV, PEACH];
+  var NOTE_C = [OLV, LAV, FRB];
   var synthT0 = Infinity, synthG = 0;
+  var HUBS = [[320, 132], [168, 364], [472, 364]]; // one hub per theme: an affinity network
   function layoutSynth() {
-    // notes arrive loose and tilted, then sort themselves into three colour columns, like an affinity board
+    // each note orbits the hub of its theme and is tied to it by a thread (drawn under the notes)
     var out = new Array(N), buckets = [[], [], []];
     data.map(function (_, i) { return i; }).sort(function (p, q) { return data[q].y - data[p].y; }).forEach(function (i) { buckets[data[i].th].push(i); });
-    var gAll = 1; // straight from the scatter into the affinity board
-    synthG = gAll;
-    var rank = 0;
+    synthG = 1;
     buckets.forEach(function (b, g) {
-      var per = b.length > 18 ? 4 : 3, sz = per === 4 ? 34 : 40, gap = per === 4 ? 38 : 48;
+      var n = b.length, rr = n <= 5 ? 66 : n <= 12 ? 96 : 112, dir = g === 1 ? 1 : -1, H = HUBS[g];
       b.forEach(function (i, k) {
-        var n = NOTE[i];
-        var lx = 96 + n.x * 448 + (reduce ? 0 : Math.sin(NOW / 1000 * n.f + n.p) * 8), ly = 84 + n.y * 360 + (reduce ? 0 : Math.cos(NOW / 1000 * n.f * 0.8 + n.p) * 8);
-        var lr = n.rot + (reduce ? 0 : Math.sin(NOW / 1600 + n.p) * 3);
-        var cx = COLS[g] + ((k % per) - (per - 1) / 2) * gap, cy = 120 + Math.floor(k / per) * gap, cr = ((i * 37) % 11) - 5;
-        var lift = 0;
-        if (!reduce) {
-          cr += Math.sin(NOW / 1300 + i * 1.7) * 3; cy += Math.sin(NOW / 1050 + i * 2.3) * 1.6;
-          var cyc = NOW / 700, act = Math.floor(cyc) % N; // one note per beat is picked up and set down again
-          if (act === (i * 7) % N) lift = Math.sin(Math.PI * (cyc % 1));
-          cy -= lift * 9; cr += lift * 8;
-        }
-        var f = reduce ? 1 : ease(clamp((gAll - (n.x * 0.35)) / 0.65, 0, 1)); // a left-to-right wave across the board
-        var ls = 1 + lift * 0.2;
-        out[i] = sp(lerp(lx, cx, f), lerp(ly, cy, f), lerp(34, sz * ls, f), lerp(34, sz * ls, f), 4, lerp(lr, cr, f), NOTE_C[g], 0.95);
-        rank++;
+        var a = k / Math.max(1, n) * 6.2832 + (reduce ? 0 : NOW / 6000 * dir) + g * 0.6;
+        var wob = reduce ? 0 : Math.sin(NOW / 900 + i * 1.7) * 3;
+        out[i] = sp(H[0] + Math.cos(a) * (rr + wob), H[1] + Math.sin(a) * (rr + wob), 18, 18, 9, 0, toBg(SHADES[g === 0 ? 1 : g === 1 ? 0 : 2][(k * 5) % 6], 0.3), 1); // evidence: small, lighter, in the theme's range of tones
       });
     });
     return out;
@@ -226,12 +232,12 @@
 
   var NODES = [
     sp(70, 190, 26, 26, 13, 0, INK),          // start
-    sp(178, 190, 70, 92, 10, 0, [175, 198, 216]),  // screen A · light blue
-    sp(305, 190, 70, 92, 10, 0, [143, 175, 203]),  // screen B · mid blue
-    sp(432, 190, 46, 46, 4, 45, [47, 106, 153]),   // decision · deeper blue, so it stands out
-    sp(560, 190, 70, 92, 10, 0, [203, 218, 231]),  // screen C · pale blue
-    sp(432, 382, 70, 92, 10, 0, [163, 175, 186]),  // help screen · cool grey
-    sp(560, 382, 26, 26, 13, 0, INK)          // end
+    sp(178, 190, 70, 92, 10, 0, SHADES[0][3]),  // screen A · light blue
+    sp(305, 190, 70, 92, 10, 0, SHADES[1][4]),  // screen B · pale olive
+    sp(432, 190, 46, 46, 4, 45, FRB),   // decision · framboesa: the point where the person acts
+    sp(560, 190, 70, 92, 10, 0, SHADES[0][2]),  // screen C · mid blue
+    sp(432, 382, 70, 92, 10, 0, SHADES[2][5]),  // help screen · pale framboesa (the detour)
+    sp(560, 382, 26, 26, 13, 0, OLV)          // end · the result, in verde-oliva
   ];
   var PATHS = [
     [[83, 190], [143, 190]], [[213, 190], [270, 190]], [[340, 190], [399, 190]], [[465, 190], [525, 190]],
@@ -268,7 +274,7 @@
       else {
         var j2 = dot++, back = j2 % 4 === 3, f = ((j2 * 0.61803) + (reduce ? 0 : NOW / 1000 * 0.055)) % 1;
         var p = back ? along(BACK, f) : along(MAIN, f);
-        out[i] = sp(p[0], p[1], 6, 6, 3, 0, VIOLET, 0.9);
+        out[i] = sp(p[0], p[1], 6, 6, 3, 0, back ? SHADES[2][1 + j2 % 4] : SHADES[j2 % 3 === 1 ? 1 : 0][(j2 * 2) % 5], 1); // people moving through: blue and olive tones forward, framboesa on the way back
       }
     });
     return out;
@@ -278,7 +284,7 @@
     sp(282, 100, 112, 14, 3, 0, INK), sp(300, 122, 150, 6, 3, 0, INK, 0.3), sp(400, 106, 28, 28, 14, 0, SUN),
     sp(251, 147, 52, 18, 9, 0, VIOLET), sp(309, 147, 52, 18, 9, 0, INK, 0.1), sp(367, 147, 52, 18, 9, 0, INK, 0.1),
     sp(320, 334, 190, 36, 10, 0, INK, 0.06), sp(320, 376, 190, 36, 10, 0, INK, 0.06),
-    sp(320, 426, 190, 38, 19, 0, INK),
+    sp(320, 426, 190, 38, 19, 0, FRB),
     sp(306, 462, 6, 6, 3, 0, VIOLET), sp(320, 462, 6, 6, 3, 0, INK, 0.25), sp(334, 462, 6, 6, 3, 0, INK, 0.25)
   ];
   function layoutScreen() {
@@ -289,11 +295,11 @@
     o.forEach(function (i, k) {
       if (k % 2 === 0) {
         var h = (8 + data[i].y * 7.4) * (reduce ? 1 : 1 + 0.16 * Math.sin(NOW / 650 - bar * 0.7)), cx = 246 + bar * 13.6;
-        out[i] = sp(cx, 288 - h / 2, 8, h, 2, 0, (reduce ? i === maxI : bar === hi) ? SUN : VIOLET, 1); bar++;
+        out[i] = sp(cx, 288 - h / 2, 8, h, 2, 0, (reduce ? i === maxI : bar === hi) ? OLV : VIOLET, 1); bar++;
       } else {
         var u = UI[ui], c = u.c, op = u.o, w = u.w, h2 = u.h;
-        if (ui >= 3 && ui <= 5) { var on = ui - 3 === tab; c = on ? VIOLET : INK; op = on ? 1 : 0.1; }
-        if (ui >= 9 && ui <= 11) { var on2 = ui - 9 === dotA; c = on2 ? VIOLET : INK; op = on2 ? 1 : 0.25; w = on2 ? 14 : 6; }
+        if (ui >= 3 && ui <= 5) { var on = ui - 3 === tab; c = on ? FRB : INK; op = on ? 1 : 0.1; }
+        if (ui >= 9 && ui <= 11) { var on2 = ui - 9 === dotA; c = on2 ? FRB : INK; op = on2 ? 1 : 0.25; w = on2 ? 14 : 6; }
         if (ui === 8 && !reduce) { var pz = 1 + 0.03 * Math.max(0, Math.sin(NOW / 420)); w *= pz; h2 *= pz; }
         if (ui === 2 && !reduce) { var bz = 1 + 0.12 * Math.sin(NOW / 500); w *= bz; h2 *= bz; }
         out[i] = sp(u.cx, u.cy, w, h2, u.r, u.rot, c, op); ui++;
@@ -306,8 +312,8 @@
     var r = rng(41), out = [];
     for (var j = 0; j < N + AMB; j++) {
       out.push({
-        a: r() * Math.PI * 2, rr: 0.74 + r() * 0.44, size: 2 + Math.pow(r(), 2.2) * 8, fx: 0.7 + r() * 0.9, fy: 0.7 + r() * 0.9, sh: (function (u) { return u < 0.72 ? 0 : u < 0.86 ? 1 : 2; })(r()), // mostly circles
-        c: RING_C[Math.floor(r() * RING_C.length)],
+        a: r() * Math.PI * 2, rr: 0.74 + r() * 0.44, size: (2 + Math.pow(r(), 2.2) * 8) * 0.7, fx: 0.7 + r() * 0.9, fy: 0.7 + r() * 0.9, sh: (function (u) { return u < 0.72 ? 0 : u < 0.86 ? 1 : 2; })(r()), // mostly circles
+        c: (function (u) { return SHADES[u < 0.5 ? 0 : u < 0.75 ? 1 : 2][Math.floor(u * 28) % 7]; })(r()), // base hue × tone
         su: r(), sv: r(), fu: r(), fv: r(), ph: r() * 6.28
       });
     }
@@ -356,24 +362,76 @@
     }
     K[j] = k; return [x, y];
   }
-  function ringPos(j, now) {
-    var p = POP[j], b = chaosBase(j), cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2;
-    var x = b[0] + (reduce ? 0 : Math.sin(now / (1500 * p.fx) + p.ph) * 14 + Math.sin(now / (3700 * p.fy) + p.ph * 2) * 11);
-    var y = b[1] + (reduce ? 0 : Math.cos(now / (1700 * p.fy) + p.ph) * 14 + Math.cos(now / (4300 * p.fx) + p.ph * 3) * 11);
-    return [x, y]; // already scattered from the first frame; the dots only grow in
+  /* Chaos as currents: every point is carried by three drifting eddies plus a soft wobble, leaving a long trail;
+     the cursor stirs its own eddy. Positions are simulated (FX/FY), seeded from chaosBase, and wrap inside the bleed area. */
+  var FX = [], FY = [], FVX = [], FVY = [], TRL = [], LF = [], LT = [], flowLast = 0;
+  function kAt(x, y) { // same fade as chaosBase A: full inside the column, fainter above/below and past its sides
+    var T = vb.y, Hh = vb.h, out1 = y < T ? (T - y) / 140 : y > T + Hh ? (y - T - Hh) / 120 : 0, kv = clamp(1 - out1, 0.15, 1);
+    var cl = vb.x + 24, cr = vb.x + vb.w - 24, dx = x < cl ? cl - x : x > cr ? x - cr : 0, sm = clamp(dx / 90, 0, 1); sm = sm * sm * (3 - 2 * sm);
+    return kv * (1 - sm * 0.8);
+  }
+  function seedFlow(j) { // start already gathered toward the middle (the pull keeps it that way)
+    var b0 = chaosBase(j), cx0 = vb.x + vb.w / 2, cy0 = vb.y + vb.h / 2, u = POP[j].fu, sq = 0.45 + 0.55 * u * u;
+    FX[j] = cx0 + (b0[0] - cx0) * sq; FY[j] = cy0 + (b0[1] - cy0) * (0.5 + 0.5 * u); TRL[j] = [];
+    LT[j] = 5 + POP[j].fv * 7; LF[j] = LT[j] * (0.2 + 0.8 * POP[j].su); // staggered, so points don't all reappear at once
+  }
+  function sizeF(j) { // each point grows and shrinks slowly as it moves, never past its own size
+    if (reduce) return 1; var P = POP[j]; return 0.1 + 0.9 * (0.5 + 0.5 * Math.sin(NOW / (1700 * P.fx) + P.ph * 3));
+  }
+  function swirlV(x, y, cx, cy, str, core) { var dx = x - cx, dy = y - cy, d2 = dx * dx + dy * dy + core * core; return [-dy / d2 * str, dx / d2 * str]; }
+  var flowTick = 0;
+  function flowStep(now) {
+    var dt = flowLast ? Math.min(0.05, (now - flowLast) / 1000) : 0; flowLast = now; flowTick++;
+    var L = (vb.pl == null ? vb.x : vb.pl) - 24, R = (vb.pr == null ? vb.x + vb.w : vb.pr) + 24, T = vb.y + 6, B = vb.y + vb.h + 30; // nothing climbs above the stage: the text sits just over it
+    var V = [[vb.x + vb.w * 0.25 + Math.sin(now / 3000) * 60, vb.y + vb.h * 0.45, 1], [vb.x + vb.w * 0.62, vb.y + vb.h * 0.35 + Math.cos(now / 2600) * 50, -1], [vb.x + vb.w * 0.82 + Math.sin(now / 2200) * 40, vb.y + vb.h * 0.7, 1]];
+    for (var j = 0; j < N + AMB; j++) {
+      if (FX[j] == null) { seedFlow(j); }
+      if (reduce || !dt) continue;
+      var x = FX[j], y = FY[j], vx = Math.sin(y / 110 + now / 1600) * 12, vy = Math.cos(x / 130 + now / 1900) * 12;
+      for (var v = 0; v < 3; v++) { var sw = swirlV(x, y, V[v][0], V[v][1], 9000 * V[v][2], 90); vx += sw[0]; vy += sw[1]; }
+      var flee = 0; // the cursor no longer stirs the chaos
+      var pcx = vb.x + vb.w / 2, pcy = vb.y + vb.h / 2;
+      // inertia: each point eases toward the field's velocity, so its path bends in arcs instead of turning on the spot
+      // more inertia while fleeing: very soft curves
+      var ia = 1 - Math.exp(-dt * (1.1 - 0.5 * flee)), pvx = FVX[j] == null ? vx : FVX[j], pvy = FVY[j] == null ? vy : FVY[j];
+      vx = pvx + (vx - pvx) * ia; vy = pvy + (vy - pvy) * ia;
+      var spd = Math.hypot(vx, vy), cap = 140 + 300 * flee; if (spd > cap) { vx *= cap / spd; vy *= cap / spd; }
+      FVX[j] = vx; FVY[j] = vy;
+      var P1 = POP[j], spf = 0.35 + 1.3 * (0.5 + 0.5 * Math.sin(now / (2600 * P1.fy) + P1.ph * 1.7)); // each point speeds up and slows down on its own rhythm
+      x += vx * dt * spf; y += vy * dt * spf;
+      var jump = false;
+      LF[j] -= dt;
+      if (LF[j] <= 0 || x < L || x > R || y < T || y > B) { // each point lives a few seconds, then reappears around the middle: denser centre, emptier corners
+        var ga = Math.random() * 6.2832, gr = Math.sqrt(-2 * Math.log(1 - Math.random() * 0.995));
+        x = clamp(pcx + Math.cos(ga) * gr * vb.w * 0.3, L, R); y = clamp(pcy + Math.sin(ga) * gr * vb.h * 0.26, T, B);
+        jump = true; FVX[j] = FVY[j] = null; LT[j] = LF[j] = 5 + Math.random() * 7;
+      }
+      FX[j] = x; FY[j] = y;
+      var tr = TRL[j]; if (jump) tr.length = 0; if (flowTick % 3 === 0 || !tr.length) tr.push(x, y); // a sample every third frame: longer trails, lighter paths
+      var mx = (j < N ? 40 : 20) * 2; // trail length in samples (a sample every third frame) while (tr.length > mx) tr.splice(0, 2);
+    }
+  }
+  function ringPos(j) {
+    if (FX[j] == null) { seedFlow(j); }
+    var age = LT[j] - LF[j], env = reduce ? 1 : clamp(Math.min(age, LF[j]) / 0.7, 0, 1); // fade in after reappearing, fade out before
+    K[j] = kAt(FX[j], FY[j]) * env; // each point keeps its own tone; it only shifts toward the background past the column edges and when it reappears
+    return [FX[j], FY[j]];
   }
   var NOW = 0, measT0 = 0; // measT0: when the (f) count starts, so it always begins from zero on arrival
   // circle · square · diamond, sized so the three read as the same "weight"
-  function shape(cx, cy, z, sh, c, o) {
+  function shape(cx, cy, z, sh, c, o, spin) {
     if (sh === 0) return sp(cx, cy, z * 2, z * 2, z, 0, c, o);
-    if (sh === 1) return sp(cx, cy, z * 1.8, z * 1.8, Math.max(1, z * 0.22), 0, c, o);
-    return sp(cx, cy, z * 1.7, z * 1.7, Math.max(1, z * 0.2), 45, c, o);
+    if (sh === 1) return sp(cx, cy, z * 1.8, z * 1.8, Math.max(1, z * 0.22), spin || 0, c, o);
+    return sp(cx, cy, z * 1.7, z * 1.7, Math.max(1, z * 0.2), 45 + (spin || 0), c, o);
+  }
+  function spinOf(j) { // (a) only: squares and diamonds turn slowly on their own axis, each at its own pace and direction
+    if (reduce) return 0; var P = POP[j], dir = P.fu < 0.5 ? -1 : 1; var r = (NOW / (40 + 60 * P.fv) * dir + P.ph * 57) % 90; return r < 0 ? r + 90 : r; // squares look the same every 90°, so wrapping is invisible and the hand-off to (b) never spins far
   }
   function layoutRing() {
     var out = [];
     for (var j = 0; j < N; j++) {
-      var q = ringPos(j, NOW), z = POP[j].size * (0.2 + 0.8 * ease(introP)) * (reduce ? 1 : 1 + 0.22 * Math.sin(NOW / 800 + POP[j].ph * 3)), sh = data[j].th; // same shape the point keeps in (b) Dados
-      out.push(shape(q[0], q[1], z, sh, POP[j].c, 0.78 * (K[j] == null ? 1 : K[j])));
+      var q = ringPos(j, NOW), z = POP[j].size * (0.2 + 0.8 * ease(introP)) * sizeF(j), sh = data[j].th; // same shape the point keeps in (b) Dados
+      out.push(shape(q[0], q[1], z, sh, toBg(POP[j].c, 1 - 0.85 * (K[j] == null ? 1 : K[j])), 1, spinOf(j)));
     }
     return out;
   }
@@ -385,7 +443,8 @@
   var WF = [0.46, 0.12, 0.08, 0.06, 0.05];
   // dark mode: a ladder of distinct blues (light enough that tone() barely shifts them): base · four improvements, each a step lighter · total
   var WF_BASE_DK = [52, 88, 122]; WF_BASE_DK.raw = true; // first bar: deepest blue of the ladder (kept as is, not lifted by tone())
-  var WF_DK = [WF_BASE_DK, [95, 143, 183], [118, 160, 198], [140, 179, 213], [163, 199, 229], [223, 232, 239]];                         // D: baseline + four improvements
+  var WF_TOT = OLV, WF_TOT_DK = OLV; // total = dado em destaque (verde-oliva)
+  var WF_DK = [WF_BASE_DK, [95, 143, 183], [118, 160, 198], [140, 179, 213], [163, 199, 229], WF_TOT_DK];                         // D: baseline + four improvements
   var FUN_W = [1, 0.72, 0.52, 0.38, 0.28];
   var GAUGE = [0.85, 0.7, 0.58];
   var COH_B = [1, 0.6, 0.42, 0.32, 0.26, 0.22], COH_A = [1, 0.78, 0.66, 0.58, 0.53, 0.5];
@@ -428,7 +487,7 @@
       } else if (MEASURE === "D") { // revenue waterfall: baseline + improvements = total, animated per WFA
         var col = Math.floor(k / 4), pd = k % 4, cxD = 130 + col * 76, base = 0, hD;
         if (col === 0) hD = WF[0]; else if (col < 5) { for (var w2 = 0; w2 < col; w2++) base += WF[w2]; hD = WF[col]; } else hD = WF.reduce(function (p, q) { return p + q; }, 0);
-        var el5 = NOW - measT0, cyc = reduce ? 0.8 : el5 < 0 ? 0 : (el5 % 6400) / 6400, colC = dark ? WF_DK[col] : col === 0 ? LAV : col === 5 ? INK : VIOLET;
+        var el5 = NOW - measT0, cyc = reduce ? 0.8 : el5 < 0 ? 0 : (el5 % 6400) / 6400, colC = dark ? WF_DK[col] : col === 0 ? LAV : col === 5 ? WF_TOT : VIOLET;
         var bx = cxD, by = 400 - base * 360 - hD * 180, bw = 44, bh = hD * 360, bo = 1, py = 400 - (base + hD) * 360 - 16, pw = 34, po = col === 5 ? 1 : 0.6, ext = null;
         if (WFA === 1 || WFA === 5) { // 1: built one by one, increments drop in · 5: each part counts up and the total grows with it
           var st = col * 0.11, pr = reduce ? 1 : ease(clamp((cyc - st) / 0.1, 0, 1)) * (cyc > 0.93 ? 1 - ease(clamp((cyc - 0.93) / 0.06, 0, 1)) : 1);
@@ -451,9 +510,9 @@
           if (col < 5) { bx = lerp(cxD, 130 + 5 * 76, sl); po *= 1 - sl; } else { bo = 1 - sl; po = 1; }
         }
         s2 = ext ? ext : pd === 0 ? sp(bx, by, bw, Math.max(0.5, bh), 4, 0, colC, bo)
-          : pd === 1 ? sp(bx, py, pw, 10, 5, 0, dark ? WF_DK[col] : col === 0 ? LAV : VIOLET, po)
+          : pd === 1 ? sp(bx, py, pw, 10, 5, 0, col >= 1 && col <= 4 ? FRB : colC, po)
           : pd === 2 ? sp(cxD, 426, 40, 8, 4, 0, INK, 0.3)
-          : sp(cxD, 444, 10, 10, col === 3 ? 2 : 5, col === 3 ? 45 : 0, dark ? WF_DK[col] : col === 0 ? LAV : col === 5 ? INK : VIOLET, 0.8);
+          : sp(cxD, 444, 10, 10, col === 3 ? 2 : 5, col === 3 ? 45 : 0, col >= 1 && col <= 4 ? FRB : dark ? WF_DK[col] : col === 0 ? LAV : WF_TOT, 0.8);
       } else if (MEASURE === "F") { // three gauges: share of each business target reached
         var gi = Math.floor(k / 8), ti = k % 8, gx = 145 + gi * 175, ang = Math.PI - (ti / 7) * Math.PI, on = ti < Math.round(GAUGE[gi] * 8), lastOn = ti === Math.round(GAUGE[gi] * 8) - 1;
         var zz = lastOn && !reduce ? 1 + 0.15 * Math.max(0, pul) : 1;
@@ -547,8 +606,20 @@
   for (var k = 0; k < 6; k++) { under.push(el("g", { "class": "hx-l hx-u" + k }, svg)); }
   var elems = el("g", { "class": "hx-elems" }, svg);
   for (k = 0; k < 6; k++) { over.push(el("g", { "class": "hx-l hx-o" + k }, svg)); }
+  // data marks always sit behind the other drawings (axes, trend line, links, connectors, bars' baseline...):
+  // those layers move above the marks; the phone body of (e) stays below its interface pieces
+  [1, 2, 3, 5].forEach(function (q) { svg.insertBefore(under[q], over[0]); });
 
-  // state 0 · scatter
+  // state 0 · scatter: trails of the currents
+  // each trail fades along its length: a gradient from the tail (transparent) to the head (full), re-aimed every frame
+  var trG = el("g", { "class": "hx-trails" }); svg.insertBefore(trG, ambG); // trails sit under every point, background ones included
+  var trDefs = el("defs", {}, svg), trails = [], trGrad = [], trUid = "hxtg" + Math.floor(Math.random() * 1e6);
+  for (var tj = 0; tj < N + AMB; tj++) {
+    var tg = el("linearGradient", { id: trUid + tj, gradientUnits: "userSpaceOnUse" }, trDefs);
+    var s0 = el("stop", { offset: "0", "stop-opacity": "0" }, tg), s1 = el("stop", { offset: "1", "stop-opacity": "1" }, tg);
+    trGrad.push([tg, s0, s1]);
+    trails.push(el("path", { "class": "hx-trail", fill: "none", "stroke-width": (1 + POP[tj].sv).toFixed(2), "vector-effect": "non-scaling-stroke", stroke: "url(#" + trUid + tj + ")" }, trG));
+  }
   var u0 = under[1];
   el("path", { d: "M" + PX0 + " " + PY1 + " H" + PX1 + " M" + PX0 + " " + PY1 + " V" + (PY0 - 12), "class": "hx-axis" }, u0);
   [0, 2.5, 5, 7.5, 10].forEach(function (v) {
@@ -570,7 +641,7 @@
   var qcards = [0, 1, 2].map(function (g) {
     var gr = el("g", { "class": "hx-q" }, over[1]);
     var ln = el("path", { "class": "hx-q-line" }, gr);
-    var ring = el("circle", { r: 11, "class": "hx-q-ring" }, gr);
+    var ring = el("circle", { r: 9, "class": "hx-q-ring" }, gr);
     var box = el("rect", { height: 46, rx: 8, "class": "hx-q-box" }, gr);
     var bar = el("rect", { width: 4, height: 46, rx: 2, "class": "hx-q-bar" }, gr);
     var qt = txt(0, 0, "“", "hx-quote hx-quote--mark", gr);
@@ -582,7 +653,10 @@
   // state 1 · synthesis
   var u1 = under[2];
   var means = [];
-  var synthSep = el("path", { d: "M235 96 V460 M405 96 V460", "class": "hx-sep", opacity: 0 }, u1);
+  var synthSep = el("path", { d: "M" + HUBS[0].join(" ") + " L" + HUBS[1].join(" ") + " L" + HUBS[2].join(" ") + " Z", "class": "hx-sep hx-sep--net", opacity: 0 }, u1);
+  var synthLinks = [], synthHubs = [];
+  for (var sl = 0; sl < N; sl++) synthLinks.push(el("line", { "class": "hx-link", "stroke-width": 1.5 }, u1));
+  HUBS.forEach(function (h) { synthHubs.push(el("circle", { cx: h[0], cy: h[1], r: 0 }, u1)); });
   var noteLines = [];
   for (var nl = 0; nl < N; nl++) {
     var ng = el("g", { "class": "hx-note-l" }, over[2]);
@@ -802,6 +876,7 @@
       if (df >= 1) { data = dataTo; dataTo = null; }
     }
     var dt = lastNow ? now - lastNow : 0; lastNow = now;
+    flowStep(now);
     if (!tw && (focusPause || drag >= 0 || !visible || document.hidden)) { holdUntil += dt; holdStart += dt; }
     // state tween
     if (tw) {
@@ -847,15 +922,15 @@
         var mdx = b.cx - a.cx, mdy = b.cy - a.cy, ml = Math.sqrt(mdx * mdx + mdy * mdy);
         if (ml > 20) { var bend = Math.sin(Math.PI * fr) * arcs[j] * Math.min(1, ml / 200); cx += -mdy / ml * bend; cy += mdx / ml * bend; }
       }
-      if (ptr && !reduce && drag < 0 && j !== hover) {
+      if (ptr && !reduce && drag < 0 && j !== hover && t > 0.5) { // in (a) the currents already carry the cursor's push
         var dx = cx - ptr[0], dy = cy - ptr[1], d2 = dx * dx + dy * dy, dd = Math.sqrt(d2) || 1;
         var m = 16 * Math.exp(-d2 / (2 * 46 * 46));
         tx = dx / dd * m; ty = dy / dd * m;
       }
       off[j][0] += (tx - off[j][0]) * 0.16; off[j][1] += (ty - off[j][1]) * 0.16;
       var w = lerp(a.w, b.w, fr), h = lerp(a.h, b.h, fr), r = lerp(a.r, b.r, fr), rot = lerp(a.rot, b.rot, fr);
-      var cc = [lerp(a.c[0], b.c[0], fr), lerp(a.c[1], b.c[1], fr), lerp(a.c[2], b.c[2], fr)], oo = lerp(a.o, b.o, fr);
-      cc.raw = fr < 0.5 ? a.c.raw : b.c.raw;
+      var ta = toneArr(a.c), tb = toneArr(b.c), cc = [lerp(ta[0], tb[0], fr), lerp(ta[1], tb[1], fr), lerp(ta[2], tb[2], fr)], oo = lerp(a.o, b.o, fr);
+      cc.raw = true; // already toned per end, so contrast colours blend cleanly in both themes
       cur.push(sp(cx, cy, w, h, r, rot, cc, oo));
       cx += off[j][0]; cy += off[j][1];
       var n = nodes[j];
@@ -876,6 +951,7 @@
       var op = ops[s].toFixed(2);
       under[s].setAttribute("opacity", op); over[s].setAttribute("opacity", op);
       under[s].style.visibility = over[s].style.visibility = op > 0 ? "visible" : "hidden";
+      if (s === 0) { trG.setAttribute("opacity", op); trG.style.visibility = op > 0 ? "visible" : "hidden"; }
     }
 
     // population field
@@ -883,19 +959,48 @@
     for (var q = 0; q < AMB; q++) {
       var P = POP[N + q], rp = ringPos(N + q, now);
       var ax = rp[0], ay = rp[1], o2 = off[N + q];
-      if (ptr && !reduce) {
+      if (ptr && !reduce && fe > 0.5) {
         var ddx = ax - ptr[0], ddy = ay - ptr[1], dd2 = ddx * ddx + ddy * ddy, dds = Math.sqrt(dd2) || 1, mm = 22 * Math.exp(-dd2 / (2 * 60 * 60));
         o2[0] += (ddx / dds * mm - o2[0]) * 0.12; o2[1] += (ddy / dds * mm - o2[1]) * 0.12;
       } else { o2[0] *= 0.9; o2[1] *= 0.9; }
       var c2 = amb[q];
-      var zz = lerp(P.size, P.size * 0.55, fe) * (0.2 + 0.8 * ease(introP)), sq = shape(ax + o2[0], ay + o2[1], zz, P.sh, P.c, 1);
+      var zz = lerp(P.size * sizeF(N + q), P.size * 0.55, fe) * (0.2 + 0.8 * ease(introP)), sq = shape(ax + o2[0], ay + o2[1], zz, P.sh, P.c, 1, spinOf(N + q) * (1 - fe));
       c2.setAttribute("x", (sq.cx - sq.w / 2).toFixed(1)); c2.setAttribute("y", (sq.cy - sq.h / 2).toFixed(1));
       c2.setAttribute("width", sq.w.toFixed(1)); c2.setAttribute("height", sq.h.toFixed(1)); c2.setAttribute("rx", sq.r.toFixed(1));
-      c2.setAttribute("transform", sq.rot ? "rotate(45 " + sq.cx.toFixed(1) + " " + sq.cy.toFixed(1) + ")" : "");
-      c2.setAttribute("fill", tone(P.c));
-      c2.setAttribute("fill-opacity", (lerp(0.72, 0.14, fe) * (K[N + q] == null ? 1 : K[N + q])).toFixed(2));
+      c2.setAttribute("transform", sq.rot ? "rotate(" + sq.rot.toFixed(1) + " " + sq.cx.toFixed(1) + " " + sq.cy.toFixed(1) + ")" : "");
+      c2.setAttribute("fill", tone(toBg(P.c, 1 - lerp(0.8, 0.16, fe) * (K[N + q] == null ? 1 : K[N + q]))));
+      c2.setAttribute("fill-opacity", "1");
     }
     synthSep.setAttribute("opacity", synthG.toFixed(2));
+    if (ops[0] > 0.01) for (var tq = 0; tq < N + AMB; tq++) {
+      var tp = TRL[tq], dd = "";
+      if (tp && tp.length > 6) { // the smaller the point right now, the shorter (and thinner) its trail
+        var szf = clamp(POP[tq].size * sizeF(tq) / 7, 0.08, 1), keep = Math.max(4, Math.round(tp.length / 2 * szf)) * 2;
+        tp = tp.slice(tp.length - keep);
+        trails[tq].setAttribute("stroke-width", (1 + POP[tq].sv * szf).toFixed(2));
+      }
+      if (tp && tp.length > 6) { // a smooth curve through the samples: each sample is a control point, the midpoints are on the curve
+        dd = "M" + tp[0].toFixed(1) + " " + tp[1].toFixed(1);
+        for (var tk = 2; tk < tp.length - 2; tk += 2) {
+          var mxp = (tp[tk] + tp[tk + 2]) / 2, myp = (tp[tk + 1] + tp[tk + 3]) / 2;
+          dd += "Q" + tp[tk].toFixed(1) + " " + tp[tk + 1].toFixed(1) + " " + mxp.toFixed(1) + " " + myp.toFixed(1);
+        }
+        dd += "L" + tp[tp.length - 2].toFixed(1) + " " + tp[tp.length - 1].toFixed(1);
+      }
+      trails[tq].setAttribute("d", dd);
+      var gq = trGrad[tq], kq = K[tq] == null ? 1 : K[tq];
+      // the trail is always a step closer to the background than its point, even at the tip (point: 1 - 0.85k / 1 - 0.8k)
+      var tcol = tone(toBg(POP[tq].c, 1 - (tq < N ? 0.85 : 0.8) * kq * 0.16));
+      if (tp && tp.length > 6) { gq[0].setAttribute("x1", tp[0].toFixed(1)); gq[0].setAttribute("y1", tp[1].toFixed(1)); gq[0].setAttribute("x2", tp[tp.length - 2].toFixed(1)); gq[0].setAttribute("y2", tp[tp.length - 1].toFixed(1)); }
+      if (gq[1].getAttribute("stop-color") !== tcol) { gq[1].setAttribute("stop-color", tcol); gq[2].setAttribute("stop-color", tcol); }
+      trails[tq].setAttribute("stroke-opacity", "1");
+    }
+    if (ops[2] > 0.01) { // threads from each note to its theme hub, and the hubs themselves
+      for (var lk = 0; lk < N; lk++) { var hb = HUBS[data[lk].th], cn = cur[lk], ln2 = synthLinks[lk];
+        ln2.setAttribute("x1", cn.cx.toFixed(1)); ln2.setAttribute("y1", cn.cy.toFixed(1)); ln2.setAttribute("x2", hb[0]); ln2.setAttribute("y2", hb[1]);
+        ln2.setAttribute("stroke", tone(NOTE_C[data[lk].th])); }
+      synthHubs.forEach(function (hc, g) { hc.setAttribute("r", (30 * (reduce ? 1 : 1 + 0.06 * Math.sin(NOW / 700 + g))).toFixed(1)); hc.setAttribute("fill", tone(NOTE_C[g])); hc.setAttribute("fill-opacity", "1"); });
+    }
     if (ops[1] > 0.01 && !reduce) { var scx = scanX().toFixed(1); scan.setAttribute("d", "M" + scx + " " + (PY0 - 6) + " V" + PY1); } else scan.setAttribute("d", "");
     // two "text" lines ride on each note in the synthesis
     if (ops[2] > 0.01) for (var nn = 0; nn < N; nn++) {
