@@ -1,6 +1,9 @@
-/* About page portrait: a constellation of data points (circles, squares, diamonds) around the photo.
-   Points drift and link when close; the pointer (or a tap) pulls them into a cluster around it,
-   like data grouping; when the pointer leaves they spread out again. Decorative only (aria-hidden). */
+/* About page portrait: the same data points as the home hero's (a) "Caos" stage, drifting around the photo.
+   Circles, squares and diamonds in tones of the three base colours (blue, olive, framboesa); they ride slow
+   currents, speed up and slow down, grow and shrink, squares and diamonds turn on their own axis, and each
+   leaves a thin trail that is always closer to the background than its point. While the pointer hovers the
+   area, the points near it gather closer and connect with thin lines (a tap does the same for a moment on touch screens).
+   Decorative only (aria-hidden). */
 (function () {
   "use strict";
   var host = document.querySelector("[data-constellation]");
@@ -8,72 +11,166 @@
   var cv = host.querySelector("canvas"), g = cv.getContext("2d");
   var reduce = window.mvPrefs ? window.mvPrefs.reduce() : !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   function dark() { return !!(window.mvPrefs && window.mvPrefs.dark()); }
-  var LIGHT = ["#0b4875", "#5f8fb7", "#afc6d8", "#acc6db", "#a3b4c3", "#6a97bb"];
-  var DARK = ["#9cc2e2", "#7aa6cc", "#4f7393", "#acc6db", "#a3b4c3", "#98c3e7"];
-  var W = 0, H = 0, cx = 0, cy = 0, hole = 0, mx = 0, my = 0, inside = false, tapUntil = 0, visible = true, raf = 0;
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+  // seven tones per base colour (dark → light), each with its dark-page version — same ladders as the hero
+  function ladder(a, b, da, db) {
+    var out = [];
+    for (var q = 0; q < 7; q++) { var f = q / 6; out.push({ l: [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)], d: [lerp(da[0], db[0], f), lerp(da[1], db[1], f), lerp(da[2], db[2], f)] }); }
+    return out;
+  }
+  var SHADES = [
+    ladder([8, 45, 78], [200, 218, 232], [58, 104, 146], [216, 231, 243]),
+    ladder([58, 74, 10], [222, 230, 192], [104, 130, 36], [228, 238, 198]),
+    ladder([92, 16, 50], [245, 208, 224], [176, 74, 120], [250, 216, 230])
+  ];
+  // marks fade by moving toward the page colour, never by transparency
+  function col(c, w) {
+    var dk = dark(), t = dk ? c.d : c.l, b = dk ? [14, 28, 41] : [243, 239, 234];
+    return "rgb(" + Math.round(lerp(t[0], b[0], w)) + "," + Math.round(lerp(t[1], b[1], w)) + "," + Math.round(lerp(t[2], b[2], w)) + ")";
+  }
 
   var seed = 23; function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
-  var P = [];
-  for (var i = 0; i < 96; i++) P.push({ x: rnd(), y: rnd(), vx: 0, vy: 0, a: rnd() * 6.283, s: rnd(), t: rnd(), r: rnd(), z: 1.7 + rnd() * 3.4, ci: i % 6, k: i % 3 });
-
-  function size() {
-    var r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
-    W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0);
-    var img = host.querySelector(".portrait__img").getBoundingClientRect();
-    cx = img.left - r.left + img.width / 2; cy = img.top - r.top + img.height / 2; hole = img.width / 2 + 10;
-    // keep resting points out from under the photo
-    P.forEach(function (p) {
-      var x = p.x * W, y = p.y * H, d2 = Math.hypot(x - cx, y - cy);
-      if (d2 < hole + 8) { var ang = Math.atan2(y - cy, x - cx) || p.a, R = hole + 14 + p.r * Math.max(20, Math.min(W, H) / 2 - hole - 14);
-        p.x = (cx + Math.cos(ang) * R) / W; p.y = (cy + Math.sin(ang) * R) / H; }
+  var N = 120, P = [];
+  for (var i = 0; i < N; i++) {
+    var hu = rnd(), h = hu < 0.5 ? 0 : hu < 0.75 ? 1 : 2, u = rnd();
+    P.push({
+      h: h, c: SHADES[h][Math.floor(rnd() * 6)], size: (2 + Math.pow(rnd(), 2.2) * 8) * 0.7,
+      sh: u < 0.72 ? 0 : u < 0.86 ? 1 : 2, fx: 0.7 + rnd() * 0.9, fy: 0.7 + rnd() * 0.9,
+      sv: rnd(), fu: rnd(), fv: rnd(), ph: rnd() * 6.28, long: i < 24,
+      x: 0, y: 0, vx: null, vy: null, lt: 0, lf: 0, tr: []
     });
   }
 
+  var mx = 0, my = 0, inside = false, tapUntil = 0, hov = 0;
+  var W = 0, H = 0, cx = 0, cy = 0, hole = 0, sc = 1, visible = true, raf = 0, last = 0, tick = 0, NOW = 0, ready = false;
+
+  function spawn(p, first) {
+    // reappear in a ring around the photo: denser near it, sparser toward the edges
+    var a = rnd() * 6.2832, gr = Math.abs(Math.sqrt(-2 * Math.log(1 - Math.random() * 0.995)) * Math.cos(Math.random() * 6.2832));
+    var R = hole + 18 + gr * Math.min(W, H) * 0.16;
+    p.x = clamp(cx + Math.cos(a) * R, 4, W - 4); p.y = clamp(cy + Math.sin(a) * R, 4, H - 4);
+    p.vx = p.vy = null; p.tr.length = 0;
+    p.lt = 5 + Math.random() * 7; p.lf = first ? p.lt * (0.2 + 0.8 * rnd()) : p.lt;
+  }
+  function size() {
+    var r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
+    W = r.width; H = r.height; if (!W || !H) return;
+    cv.width = Math.round(W * d); cv.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0);
+    var img = host.querySelector(".portrait__img").getBoundingClientRect();
+    cx = img.left - r.left + img.width / 2; cy = img.top - r.top + img.height / 2; hole = img.width / 2 + 10;
+    sc = clamp(Math.max(W, H) / 640, 0.7, 1.6);
+    P.forEach(function (p) { spawn(p, true); });
+    ready = true;
+  }
+
+  function sizeF(p) { return reduce ? 1 : 0.1 + 0.9 * (0.5 + 0.5 * Math.sin(NOW / (1700 * p.fx) + p.ph * 3)); }
+  function spinOf(p) { if (reduce) return 0; var dir = p.fu < 0.5 ? -1 : 1; var r = (NOW / (40 + 60 * p.fv) * dir + p.ph * 57) % 90; return r < 0 ? r + 90 : r; }
+  function swirl(x, y, vx0, vy0, str, core) { var dx = x - vx0, dy = y - vy0, d2 = dx * dx + dy * dy + core * core; return [-dy / d2 * str, dx / d2 * str]; }
+
+  function step(now, dt) {
+    var V = [
+      [cx - hole * 1.6 + Math.sin(now / 3000) * 40 * sc, cy - hole * 0.4, 1],
+      [cx + hole * 0.3, cy - hole * 1.5 + Math.cos(now / 2600) * 34 * sc, -1],
+      [cx + hole * 1.5 + Math.sin(now / 2200) * 28 * sc, cy + hole * 1.1, 1]
+    ];
+    for (var j = 0; j < N; j++) {
+      var p = P[j], x = p.x, y = p.y;
+      var vx = Math.sin(y / (110 * sc) + now / 1600) * 12 * sc, vy = Math.cos(x / (130 * sc) + now / 1900) * 12 * sc;
+      for (var v = 0; v < 3; v++) { var sw = swirl(x, y, V[v][0], V[v][1], 9000 * sc * sc * V[v][2], 90 * sc); vx += sw[0]; vy += sw[1]; }
+      // inertia: paths bend in soft arcs instead of turning on the spot
+      var ia = 1 - Math.exp(-dt * 1.1), pvx = p.vx == null ? vx : p.vx, pvy = p.vy == null ? vy : p.vy;
+      vx = pvx + (vx - pvx) * ia; vy = pvy + (vy - pvy) * ia;
+      var spd = Math.hypot(vx, vy), cap = 140 * sc; if (spd > cap) { vx *= cap / spd; vy *= cap / spd; }
+      p.vx = vx; p.vy = vy;
+      var spf = 0.35 + 1.3 * (0.5 + 0.5 * Math.sin(now / (2600 * p.fy) + p.ph * 1.7)); // each point speeds up and slows down on its own rhythm
+      x += vx * dt * spf; y += vy * dt * spf;
+      if (hov > 0.01) { // while hovered, nearby points gather around the pointer (never onto one spot), then drift apart again
+        var gx = mx - x, gy = my - y, gd = Math.hypot(gx, gy), GR = 230 * sc, GM = (22 + 40 * p.fu) * sc;
+        if (gd < GR && gd > GM) { var gk = hov * 2.2 * (1 - gd / GR) * (1 - GM / gd) * dt; x += gx * gk; y += gy * gk; p.lf = Math.max(p.lf, 0.8); }
+      }
+      p.lf -= dt;
+      if (p.lf <= 0 || x < -20 || x > W + 20 || y < -20 || y > H + 20 || Math.hypot(x - cx, y - cy) < hole + 4) { spawn(p, false); continue; }
+      p.x = x; p.y = y;
+      if (tick % 3 === 0 || !p.tr.length) p.tr.push(x, y);
+      var mx = (p.long ? 40 : 20) * 2; while (p.tr.length > mx) p.tr.splice(0, 2);
+    }
+  }
+
+  function draw() {
+    g.clearRect(0, 0, W, H);
+    // trails first, always behind every point
+    for (var j = 0; j < N; j++) {
+      var p = P[j], age = p.lt - p.lf, K = reduce ? 1 : clamp(Math.min(age, p.lf) / 0.7, 0, 1);
+      p.K = K;
+      var tp = p.tr; if (reduce || tp.length <= 6) continue;
+      var szf = clamp(p.size * sizeF(p) / 7, 0.08, 1), keep = Math.max(4, Math.round(tp.length / 2 * szf)) * 2;
+      tp = tp.slice(tp.length - keep); if (tp.length <= 6) continue;
+      var tc = col(p.c, 1 - (p.long ? 0.85 : 0.8) * K * 0.16), gr = g.createLinearGradient(tp[0], tp[1], tp[tp.length - 2], tp[tp.length - 1]);
+      gr.addColorStop(0, tc.replace("rgb(", "rgba(").replace(")", ",0)")); gr.addColorStop(1, tc);
+      g.strokeStyle = gr; g.lineWidth = 1 + p.sv * szf; g.lineCap = "round"; g.lineJoin = "round";
+      g.beginPath(); g.moveTo(tp[0], tp[1]);
+      for (var k = 2; k < tp.length - 2; k += 2) g.quadraticCurveTo(tp[k], tp[k + 1], (tp[k] + tp[k + 2]) / 2, (tp[k + 1] + tp[k + 3]) / 2);
+      g.lineTo(tp[tp.length - 2], tp[tp.length - 1]); g.stroke();
+    }
+    if (hov > 0.01) links();
+    for (var i = 0; i < N; i++) {
+      var q = P[i], z = q.size * sizeF(q) * sc, c = col(q.c, 1 - (q.long ? 0.85 : 0.8) * q.K);
+      g.fillStyle = c;
+      if (q.sh === 0) { g.beginPath(); g.arc(q.x, q.y, z, 0, 6.2832); g.fill(); continue; }
+      var s = q.sh === 1 ? z * 1.8 : z * 1.7, rr = Math.max(1, z * (q.sh === 1 ? 0.22 : 0.2)), rot = (q.sh === 2 ? 45 : 0) + spinOf(q);
+      g.save(); g.translate(q.x, q.y); g.rotate(rot * Math.PI / 180);
+      g.beginPath();
+      if (g.roundRect) g.roundRect(-s / 2, -s / 2, s, s, rr); else g.rect(-s / 2, -s / 2, s, s);
+      g.fill(); g.restore();
+    }
+  }
+
+  // hover: points near the pointer connect to each other; links fade with distance and when the pointer leaves
+  // hero tones for the threads (Síntese stage): blue, olive, framboesa, each with its dark-page version
+  var LINK_C = [{ l: [95, 143, 183], d: [107, 151, 189] }, { l: [122, 148, 48], d: [181, 204, 106] }, { l: [168, 54, 106], d: [229, 139, 176] }];
+  function links() {
+    var RC = 170 * sc, LK = 96 * sc, near = [], dk = dark();
+    for (var i = 0; i < N; i++) { var p = P[i], d = Math.hypot(p.x - mx, p.y - my); if (d < RC && p.K > 0.2) near.push([p, d, i]); }
+    g.lineCap = "round"; g.lineWidth = 1;
+    for (var a = 0; a < near.length; a++) for (var b = a + 1; b < near.length; b++) {
+      var A = near[a][0], B = near[b][0], dd = Math.hypot(A.x - B.x, A.y - B.y); if (dd > LK) continue;
+      var k = hov * (1 - dd / LK) * (1 - Math.max(near[a][1], near[b][1]) / RC); if (k <= 0.02) continue;
+      // as in the hero: faint at one end, brighter at the other, and each thread brightens and dims in turn
+      var gl = reduce ? 0.5 : 0.5 + 0.5 * Math.sin(NOW / 650 - (near[a][2] * 7 + near[b][2] * 3) * 0.9), c = LINK_C[A.h];
+      var wA = 1 - 0.1 * Math.min(1, k * 1.6), wB = 1 - (1 - (0.62 - 0.45 * gl)) * Math.min(1, k * 1.6);
+      var gr = g.createLinearGradient(A.x, A.y, B.x, B.y); gr.addColorStop(0, col(c, wA)); gr.addColorStop(1, col(c, wB));
+      g.strokeStyle = gr; g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke();
+    }
+  }
   function local(e) { var r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; }
   host.addEventListener("pointermove", function (e) { local(e); inside = true; kick(); });
-  host.addEventListener("pointerleave", function () { inside = false; });
+  host.addEventListener("pointerleave", function () { inside = false; kick(); });
   host.addEventListener("pointerdown", function (e) { local(e); inside = true; if (e.pointerType !== "mouse") tapUntil = performance.now() + 1800; kick(); });
   host.addEventListener("pointerup", function (e) { if (e.pointerType !== "mouse") inside = false; });
 
-  function shape(x, y, z, c, k) {
-    g.fillStyle = c; g.beginPath();
-    if (k === 0) g.arc(x, y, z, 0, 6.283);
-    else if (k === 1) g.rect(x - z, y - z, z * 2, z * 2);
-    else { g.moveTo(x, y - z * 1.25); g.lineTo(x + z * 1.25, y); g.lineTo(x, y + z * 1.25); g.lineTo(x - z * 1.25, y); }
-    g.fill();
-  }
-
   function frame(now) {
-    raf = 0;
-    var pal = dark() ? DARK : LIGHT, lineRGB = dark() ? "156,194,226" : "11,72,117";
-    var pull = !reduce && (inside || now < tapUntil);
-    g.clearRect(0, 0, W, H);
-    var Q = P.map(function (p) {
-      var bx = p.x * W, by = p.y * H;
-      if (!reduce) { p.a += 0.004; bx += Math.cos(p.a + p.s * 6) * 12; by += Math.sin(p.a * 1.3 + p.t * 6) * 10; }
-      if (pull) {
-        var R = 22 + p.r * 70, tx = mx + Math.cos(p.a * 3 + p.s * 6) * R, ty = my + Math.sin(p.a * 3 + p.s * 6) * R;
-        p.vx += (tx - bx - p.vx) * 0.06; p.vy += (ty - by - p.vy) * 0.06;
-      } else { p.vx *= 0.94; p.vy *= 0.94; }
-      return [bx + p.vx, by + p.vy, p];
-    });
-    g.lineWidth = 1;
-    for (var i = 0; i < Q.length; i++) for (var j = i + 1; j < Q.length; j++) {
-      var dx = Q[i][0] - Q[j][0], dy = Q[i][1] - Q[j][1], d2 = dx * dx + dy * dy;
-      if (d2 < 3200) { g.strokeStyle = "rgba(" + lineRGB + "," + (0.2 * (1 - d2 / 3200)).toFixed(3) + ")"; g.beginPath(); g.moveTo(Q[i][0], Q[i][1]); g.lineTo(Q[j][0], Q[j][1]); g.stroke(); }
-    }
-    Q.forEach(function (q) { shape(q[0], q[1], q[2].z, pal[q[2].ci], q[2].k); });
-    if (!reduce && visible) raf = requestAnimationFrame(frame);
+    raf = 0; NOW = now;
+    if (!ready) size();
+    if (!ready) return;
+    var dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; tick++;
+    if (!reduce && dt) step(now, dt);
+    var want = (inside || now < tapUntil) ? 1 : 0;
+    hov = reduce ? want : hov + (want - hov) * (dt ? 1 - Math.exp(-dt * 6) : 1);
+    draw();
+    if ((!reduce || Math.abs(want - hov) > 0.01) && visible) raf = requestAnimationFrame(frame); else last = 0;
   }
   function kick() { if (!raf && visible) raf = requestAnimationFrame(frame); }
 
   if ("IntersectionObserver" in window) {
-    new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) kick(); }).observe(host);
+    new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) { last = 0; kick(); } }).observe(host);
   }
-  window.addEventListener("resize", function () { size(); kick(); });
+  document.addEventListener("visibilitychange", function () { last = 0; if (!document.hidden) kick(); });
+  window.addEventListener("resize", function () { ready = false; size(); kick(); });
   window.addEventListener("prefschange", function () { if (window.mvPrefs) reduce = window.mvPrefs.reduce(); kick(); });
   var img = host.querySelector(".portrait__img");
-  function start() { size(); kick(); }
+  function start() { ready = false; size(); kick(); }
   if (img.complete) start(); else img.addEventListener("load", start);
   start();
 })();

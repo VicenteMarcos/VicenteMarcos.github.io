@@ -945,6 +945,10 @@
       }
       off[j][0] += (tx - off[j][0]) * 0.16; off[j][1] += (ty - off[j][1]) * 0.16;
       var w = lerp(a.w, b.w, fr), h = lerp(a.h, b.h, fr), r = lerp(a.r, b.r, fr), rot = lerp(a.rot, b.rot, fr);
+      if (!reduce && t > 1 && t < 3) { /* (c) Síntese: each small note grows and shrinks on its own rhythm (about 60-135%) */
+        var s2 = clamp(1 - Math.abs(t - 2), 0, 1), Pn = POP[j], nf = 1 + s2 * (0.38 * Math.sin(NOW / (520 * Pn.fx) + Pn.ph * 2.3) - 0.02);
+        w *= nf; h *= nf; r *= nf;
+      }
       var ta = toneArr(a.c), tb = toneArr(b.c), cc = [lerp(ta[0], tb[0], fr), lerp(ta[1], tb[1], fr), lerp(ta[2], tb[2], fr)], oo = lerp(a.o, b.o, fr);
       cc.raw = true; // already toned per end, so contrast colours blend cleanly in both themes
       cur.push(sp(cx, cy, w, h, r, rot, cc, oo));
@@ -1019,13 +1023,24 @@
       trails[tq].setAttribute("stroke-opacity", "1");
     }
     if (ops[2] > 0.01) { // threads from each note to its theme hub, and the hubs themselves
+      /* each hub grows and shrinks on its own rhythm; the bigger it is, the more of its notes are connected to it */
+      var hubS = [0, 1, 2].map(function (g) { return reduce ? 0 : Math.sin(NOW / (430 + 90 * g) + g * 2.1); });
+      var hubN = [0, 0, 0], hubRank = [];
+      for (var hk = 0; hk < N; hk++) { var th0 = data[hk].th, rk = 0; hubN[th0]++; for (var hm = 0; hm < N; hm++) if (data[hm].th === th0 && POP[hm].su < POP[hk].su) rk++; hubRank[hk] = rk; } /* notes join their hub in a shuffled order, not round the circle */
       for (var lk = 0; lk < N; lk++) { var hb = HUBS[data[lk].th], cn = cur[lk], ln2 = synthLinks[lk];
         ln2.setAttribute("x1", cn.cx.toFixed(1)); ln2.setAttribute("y1", cn.cy.toFixed(1)); ln2.setAttribute("x2", hb[0]); ln2.setAttribute("y2", hb[1]);
         var gl = reduce ? 0.5 : 0.5 + 0.5 * Math.sin(NOW / 650 - lk * 0.9); // each thread brightens and dims in turn
         var sgk = synthGr[lk]; sgk.g.setAttribute("x1", cn.cx.toFixed(1)); sgk.g.setAttribute("y1", cn.cy.toFixed(1)); sgk.g.setAttribute("x2", hb[0]); sgk.g.setAttribute("y2", hb[1]);
         // faint at the small note, bright at the hub; the hub end still brightens and dims in turn
-        sgk.a.setAttribute("stop-color", tone(toBg(NOTE_C[data[lk].th], 0.9))); sgk.b.setAttribute("stop-color", tone(toBg(NOTE_C[data[lk].th], 0.62 - 0.45 * gl))); }
-      synthHubs.forEach(function (hc, g) { hc.setAttribute("r", (30 * (reduce ? 1 : 1 + 0.06 * Math.sin(NOW / 700 + g))).toFixed(1)); hc.setAttribute("fill", tone(NOTE_C[g])); hc.setAttribute("fill-opacity", "1"); });
+        /* connections follow the sizes, frame by frame: a bigger hub reaches more notes, a bigger note holds on more easily;
+           each note has its own threshold, so threads attach and let go one by one; a thread's weight grows with both sizes */
+        var thg = data[lk].th, hubF = 0.5 + 0.5 * hubS[thg], Pl = POP[lk];
+        var noteF = reduce ? 0.5 : 0.5 + 0.5 * Math.sin(NOW / (520 * Pl.fx) + Pl.ph * 2.3);
+        var score = 0.7 * hubF + 0.3 * noteF, thr = 0.08 + 0.84 * (hubRank[lk] + 0.5) / Math.max(1, hubN[thg]);
+        var cv = clamp((score - thr) / 0.12 + 0.5, 0, 1); cv = cv * cv * (3 - 2 * cv);
+        ln2.setAttribute("stroke-width", (0.75 + 1.25 * cv * (0.4 + 0.6 * (0.6 * hubF + 0.4 * noteF))).toFixed(2));
+        sgk.a.setAttribute("stop-color", tone(toBg(NOTE_C[thg], 1 - 0.1 * cv))); sgk.b.setAttribute("stop-color", tone(toBg(NOTE_C[thg], 1 - (1 - (0.62 - 0.45 * gl)) * cv))); }
+      synthHubs.forEach(function (hc, g) { hc.setAttribute("r", (30 * (1 + 0.3 * hubS[g])).toFixed(1)); /* each hub grows and shrinks slowly on its own rhythm (24–36) */ hc.setAttribute("fill", tone(NOTE_C[g])); hc.setAttribute("fill-opacity", "1"); });
     }
     if (ops[1] > 0.01 && !reduce) { var scx = scanX().toFixed(1); scan.setAttribute("d", "M" + scx + " " + (PY0 - 6) + " V" + PY1); } else scan.setAttribute("d", "");
     // two "text" lines ride on each note in the synthesis

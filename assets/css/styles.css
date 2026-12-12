@@ -2306,3 +2306,122 @@ html[lang^=en] .why__s::before{content:"Source: "}
 
 /* 234d · modo escuro: fundo do bloco em hover mais claro que a página */
 :root[data-theme=dark] .pc:hover::before,:root[data-theme=dark] .pc:focus-within::before{background:color-mix(in srgb,var(--card-hi) 85%,transparent)}
+
+/* 235 · identidade da home aplicada às páginas dos cases */
+/* cor do case (mesma sequência dos thumbnails da home: azul, framboesa, oliva) */
+.case-h1{--case-hue:#5f8fb7;--case-ink:#0b4875;--case-on:#fff}
+.case-h2{--case-hue:#9b2c5c;--case-ink:var(--act-fill);--case-on:#fff}
+.case-h3{--case-hue:#566b16;--case-ink:var(--hi);--case-on:#fff}
+:root[data-theme=dark] .case-h1{--case-hue:#7aa6cc;--case-ink:#9cc2e2;--case-on:#0e1c29}
+:root[data-theme=dark] .case-h2{--case-hue:#e58bb0;--case-ink:#e58bb0;--case-on:#0e1c29}
+:root[data-theme=dark] .case-h3{--case-hue:#b5cc6a;--case-ink:#b5cc6a;--case-on:#0e1c29}
+.case3 .step__k,:root[data-theme=dark] .case3 .step__k{background:var(--case-ink,var(--ultramarine));color:var(--case-on,#fff)}
+/* pontos do topo nas três cores da paleta, em tons próximos ao fundo */
+.field--head .fx-f0{fill:#a8366a}.field--head .fx-f1{fill:#c97a9b}.field--head .fx-f2{fill:#ddb0c3}
+.field--head .fx-o0{fill:#566b16}.field--head .fx-o1{fill:#8fa64a}.field--head .fx-o2{fill:#c3cf9c}
+:root[data-theme=dark] .field--head .fx-f0{fill:#e58bb0}:root[data-theme=dark] .field--head .fx-f1{fill:#b06a8a}:root[data-theme=dark] .field--head .fx-f2{fill:#7a4a63}
+:root[data-theme=dark] .field--head .fx-o0{fill:#b5cc6a}:root[data-theme=dark] .field--head .fx-o1{fill:#8a9c52}:root[data-theme=dark] .field--head .fx-o2{fill:#5c6a3a}
+/* capa: hover como o thumbnail da home */
+.case3 .case3__cover{transition:box-shadow .3s var(--ease),border-color .3s var(--ease)}
+/* cartões "Por quê": contorno e sombra no tom do papel, como os thumbnails */
+.case3 .why{border:1px solid var(--thumb-line);border-radius:12px;box-shadow:0 8px 20px -16px rgba(120,100,80,.18)}
+:root[data-theme=dark] .case3 .why{box-shadow:0 8px 20px -16px rgba(0,6,12,.4)}
+.case3 .table-wrap{border:1px solid var(--thumb-line);border-radius:12px}
+/* telas e figuras ampliáveis: borda e sombras no tom do papel; hover igual ao do thumbnail */
+.case3 .shot,.case3 .shotcase .shot,.case3 .shotcase__panel .shot{box-shadow:0 0 0 1px var(--thumb-line),0 8px 20px -16px rgba(120,100,80,.18)!important;transition:box-shadow .3s var(--ease)}
+.case3 .shot:hover,.case3 .shot:focus-visible{box-shadow:0 0 0 1px var(--thumb-line),0 20px 40px -16px rgba(120,100,80,.32),0 4px 8px -4px rgba(120,100,80,.12)!important}
+:root[data-theme=dark] .case3 .shot,:root[data-theme=dark] .case3 .shotcase .shot,:root[data-theme=dark] .case3 .shotcase__panel .shot{box-shadow:0 0 0 1px var(--thumb-line),0 8px 20px -16px rgba(0,6,12,.4)!important}
+:root[data-theme=dark] .case3 .shot:hover,:root[data-theme=dark] .case3 .shot:focus-visible{box-shadow:0 0 0 1px var(--thumb-line),0 20px 40px -16px rgba(0,6,12,.75),0 4px 8px -4px rgba(0,6,12,.4)!important}
+.case3 .phone__open.shot,.case3 .phone__open.shot:hover{box-shadow:none!important}
+/* botão de ampliar = ação (framboesa) */
+.shot:hover .shot__exp,.shot:focus-visible .shot__exp{background:var(--act-fill);color:var(--on-act,#fff)}
+
+/* 236 · Sobre e cartões compartilhados com a identidade da home */
+.about-hero__title,.v2 .about-hero__title{font-family:var(--display);letter-spacing:-.015em}
+.service,.jrail__card,.stp-card{border:1px solid var(--thumb-line);box-shadow:0 8px 20px -16px rgba(120,100,80,.18)!important;border-radius:16px}
+:root[data-theme=dark] .service,:root[data-theme=dark] .jrail__card,:root[data-theme=dark] .stp-card{box-shadow:0 8px 20px -16px rgba(0,6,12,.4)!important}
+.portrait__img{box-shadow:0 0 0 6px var(--paper),0 0 0 7px var(--thumb-line),0 20px 40px -20px rgba(120,100,80,.32)!important}
+:root[data-theme=dark] .portrait__img{box-shadow:0 0 0 6px var(--paper),0 0 0 7px var(--thumb-line),0 20px 40px -20px rgba(0,6,12,.7)!important}
+
+/* 237 · 40px entre o thumbnail e as informações do case */
+.project-grid .pc{column-gap:40px}
+
+/* 236b · contorno da foto mais claro */
+.portrait__img{box-shadow:0 0 0 6px var(--card),0 0 0 7px color-mix(in srgb,var(--thumb-line) 45%,var(--card)),0 20px 40px -20px rgba(120,100,80,.32)!important}
+:root[data-theme=dark] .portrait__img{box-shadow:0 0 0 6px var(--card-hi),0 0 0 7px color-mix(in srgb,var(--thumb-line) 45%,var(--card-hi)),0 20px 40px -20px rgba(0,6,12,.7)!important}
+:root[data-theme=dark] .portrait__img{box-shadow:0 0 0 6px color-mix(in srgb,var(--ink) 18%,var(--card-hi)),0 0 0 7px color-mix(in srgb,var(--ink) 26%,var(--card-hi)),0 20px 40px -20px rgba(0,6,12,.7)!important}
+
+/* 238 · ícones padronizados: fundo framboesa suave + ícone framboesa (Sobre, cases e rodapé) */
+.tools__ic,.jrail__ic,:root[data-theme=dark] .tools__ic,:root[data-theme=dark] .jrail__ic{background:var(--act-soft)!important;color:var(--act)!important}
+.stp__arr{color:var(--act)}
+.contact-band .cb-row>svg{color:#e58bb0}
+
+/* 239 · Sobre: texto da bio dentro da abertura */
+.about-hero__prose{margin-top:32px;max-width:60ch}
+.about-hero__prose p{margin:0 0 16px;color:var(--ink-2);line-height:1.6}
+.about-hero__prose .note{margin-top:24px}
+.about-hero__grid{align-items:center}
+
+/* 240 · divisórias padronizadas por hierarquia (só a cor; espessuras e posições ficam como estão)
+   1 · entre seções e no menu · 2 · entre blocos dentro de uma seção · 3 · entre linhas de listas e tabelas */
+:root{--line-1:var(--thumb-line);--line-2:color-mix(in srgb,var(--thumb-line) 70%,transparent);--line-3:color-mix(in srgb,var(--thumb-line) 45%,transparent)}
+/* nível 1 */
+main>section,main>.section,.project-grid>li,.case3 .step,.section-head{border-color:var(--line-1)!important}
+.pill-header .pill-nav::after{background:var(--line-1)!important}
+/* nível 2 */
+.step__main>.dec,.recs>.rec,.findings>.finding,.case3__join,.diverge__head,.rec__why,.container>.spec,.figure__chart>.pmap{border-color:var(--line-2)!important}
+/* nível 3 */
+.pc__points>li,.service ul>li,.services ul>li,.tools-ed__row,.spec__row,.pmap>li,.why__t,.case3 th,.case3 td,table th,table td,.step__main ul>li{border-color:var(--line-3)!important}
+
+/* 241 · marca no menu: ícone + nome formam um só link para a página inicial (o item "Início" saiu) */
+.pill-nav__logo{display:inline-flex!important;align-items:center;gap:12px;flex:none;line-height:0;border-radius:8px;color:var(--ink);text-decoration:none}
+.pill-nav__logo img{display:block;width:32px;height:32px;border-radius:8px}
+.pill-nav__brand{font-family:var(--display);font-weight:700;font-size:16px;line-height:24px;letter-spacing:-.01em;white-space:nowrap;color:var(--ink)}
+.pill-nav__logo:hover .pill-nav__brand{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.3em;text-decoration-color:var(--act)}
+.pill-nav__logo:focus-visible{outline:2px solid var(--act);outline-offset:3px}
+/* cápsula (ao rolar no computador e sempre no celular): só o ícone, para caber */
+.pill-header.is-scrolled .pill-nav__brand{display:none}
+.pill-header.is-scrolled .pill-nav__logo{margin:0 4px 0 4px}
+@media (max-width:760px){.pill-nav__brand{display:none}.pill-nav__logo{margin:0 4px}}
+
+/* 242 · thumbnails com raio de 16px, em harmonia com o bloco de hover (24px) */
+.project-card__media,.pc__media,.project-card__media img,.pc .is-lx,.case3 .case3__cover,.case3 .case3__cover img{border-radius:16px!important}
+@media (max-width:760px){.project-card__media,.pc__media,.project-card__media img,.pc .is-lx,.case3 .case3__cover,.case3 .case3__cover img{border-radius:12px!important}}
+
+/* 243 · menu contraído (cápsula): vertical como antes, 24px nas laterais (23px + 1px de borda) */
+.pill-header.is-scrolled .pill-nav{padding:11px 23px!important}
+@media (max-width:760px){.pill-header .pill-nav,.pill-header.is-scrolled .pill-nav{padding:7px 23px!important}}
+
+/* 244 · mais espaço entre a lista de cases e o rodapé */
+.section:has(.project-grid){padding-bottom:134px!important}
+@media (max-width:760px){.section:has(.project-grid){padding-bottom:94px!important}}
+
+/* 245 · linha entre páginas e configurações: só no menu contraído (cápsula); a versão expandida fica sem ela */
+@media (min-width:761px){.pill-header:not(.is-scrolled) .pill-nav .lang-switch::before{display:none!important;content:none!important}}
+.pill-header.is-scrolled .pill-nav .lang-switch::before{display:block!important;content:""!important}
+@media (max-width:760px){.pill-nav .lang-switch::before{display:block!important;content:""!important;left:-8px!important}}
+@media (max-width:360px){.pill-nav .lang-switch::before{left:-4px!important}}
+
+/* 246 · menu em dois blocos: [ícone + nome + páginas] · [idioma, tema, acessibilidade] */
+@media (min-width:761px){
+  .pill-header:not(.is-scrolled) .pill-nav__logo{margin-right:24px!important}
+  .pill-header:not(.is-scrolled) .pill-nav__list{margin-right:auto!important;margin-left:0!important}
+  .pill-header:not(.is-scrolled) .lang-switch{margin-left:auto}
+  /* cápsula: ícone colado às páginas; espaço maior antes das configurações */
+  .pill-header.is-scrolled .pill-nav__logo{margin:0 8px 0 0!important}
+  .pill-header.is-scrolled .pill-nav .lang-switch{margin-left:24px!important}
+}
+@media (max-width:760px){
+  .pill-nav__logo{margin:0 4px 0 0!important}
+  .pill-nav .pill-nav__list{margin-right:auto}
+  .pill-nav .lang-switch{margin-left:12px!important}
+}
+@media (max-width:360px){.pill-nav .lang-switch{margin-left:4px!important}}
+@media (min-width:321px) and (max-width:360px){.pill-nav .lang-switch{margin-left:8px!important}.pill-nav .lang-switch::before{left:-4px!important}}
+@media (max-width:320px){.pill-nav .lang-switch::before{display:none!important}}
+
+/* 247 · thumbnail: no hover, o contorno é o mesmo do estado padrão */
+.pc:hover .project-card__media,.pc:focus-within .project-card__media{border-color:var(--thumb-border)!important;border-width:1px!important}
+/* 244b · ainda mais espaço entre a lista de cases e o rodapé (160px · celular 112px) */
+.section:has(.project-grid){padding-bottom:174px!important}
+@media (max-width:760px){.section:has(.project-grid){padding-bottom:126px!important}}

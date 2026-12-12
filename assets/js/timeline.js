@@ -6,7 +6,15 @@
   var reduce = window.mvPrefs ? window.mvPrefs.reduce() : !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   window.addEventListener("prefschange", function () { if (window.mvPrefs) reduce = window.mvPrefs.reduce(); });
   function isDark() { return !!(window.mvPrefs && window.mvPrefs.dark()); }
-  var NAVY = "#0b4875", LIGHT = "#afc6d8", PAL = ["#0b4875", "#5f8fb7", "#afc6d8", "#acc6db", "#a3b4c3", "#6a97bb"];
+  // identity palette: tonal ladders of blue (base), olive and framboesa, each tone with its dark-page version (same as the home hero)
+  function ladder(a, b, da, db) { var out = []; for (var q = 0; q < 7; q++) { var f = q / 6; out.push({ l: [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)], d: [lerp(da[0], db[0], f), lerp(da[1], db[1], f), lerp(da[2], db[2], f)] }); } return out; }
+  var SHADES = [
+    ladder([8, 45, 78], [200, 218, 232], [58, 104, 146], [216, 231, 243]),
+    ladder([58, 74, 10], [222, 230, 192], [104, 130, 36], [228, 238, 198]),
+    ladder([92, 16, 50], [245, 208, 224], [176, 74, 120], [250, 216, 230])
+  ];
+  // marks fade by moving toward the page colour, never by transparency
+  function col(c, w, dk) { var s = dk ? c.d : c.l, b = dk ? [14, 28, 41] : [243, 239, 234]; return "rgb(" + Math.round(lerp(s[0], b[0], w)) + "," + Math.round(lerp(s[1], b[1], w)) + "," + Math.round(lerp(s[2], b[2], w)) + ")"; }
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6d2b79f5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, f) { return a + (b - a) * f; }
@@ -17,7 +25,7 @@
     if (!cv || !cv.getContext || !items.length) return;
     var g = cv.getContext("2d"), W = 0, H = 0, lx = 0, ys = [], p = 0, tp = 0, visible = true, running = false, lastK = -1;
     var r = rng(2), Q = [];
-    for (var i = 0; i < 240; i++) Q.push({ o: r(), s: r() * 6.28, w: (r() + r()) - 1, z: 1.5 + r() * 3.6, c: PAL[Math.floor(r() * PAL.length)] });
+    for (var i = 0; i < 240; i++) Q.push({ o: r(), s: r() * 6.28, w: (r() + r()) - 1, z: 1.5 + r() * 3.6, c: (function (u) { return SHADES[u < 0.5 ? 0 : u < 0.75 ? 1 : 2][Math.floor(r() * 6)]; })(r()) });
     host.classList.add("is-live");
 
     function size() {
@@ -36,7 +44,7 @@
     function head() { if (p < 0) return lerp(ys[0] - 60, ys[0], p + 1); var k = Math.min(Math.floor(p), ys.length - 1), f = p - k; return k >= ys.length - 1 ? ys[k] : lerp(ys[k], ys[k + 1], ease(f)); }
 
     function render(now) {
-      var t = reduce ? 0 : now / 1000, dk = isDark(), NAVY = dk ? "#9cc2e2" : "#0b4875", LIGHT = dk ? "#2c4357" : "#afc6d8";
+      var t = reduce ? 0 : now / 1000, dk = isDark(), NAVY = dk ? "#9cc2e2" : "#0b4875", LIGHT = dk ? "#2c4357" : "#d6cbbd";
       p = reduce ? tp : p + (tp - p) * .12;
       g.clearRect(0, 0, W, H);
       var top = ys[0] - 70, bot = ys[ys.length - 1], span = bot - top, hy = head(), maxA = W * .46;
@@ -50,11 +58,11 @@
         var calm = clamp((y - rtop) / rspan, 0, 1), amp = lerp(maxA, 1.5, Math.pow(calm, .8));
         var x = lx + d.w * amp + Math.sin(d.s + t * .9) * Math.min(6, amp * .15);
         var read = y <= hy + 4, fade = clamp((hy + 30 - y) / 30, 0, 1);
-        g.globalAlpha = lerp(.5, .9, fade);
-        g.fillStyle = read ? (calm > .85 ? NAVY : (dk && d.c === "#0b4875" ? "#9cc2e2" : d.c)) : LIGHT;
+        // read stretch in the identity colours; the stretch still to read sits close to the background (tone, not opacity)
+        // each point keeps its own tone (as in the hero's Caos stage: 1 - 0.8 toward the page); unread points sit closer to the page
+        g.fillStyle = col(d.c, read ? lerp(.5, .2, fade) : .6, dk);
         g.beginPath(); g.arc(x, y, lerp(d.z, 2.2, calm), 0, 6.2832); g.fill();
       });
-      g.globalAlpha = 1;
       // stage nodes
       ys.forEach(function (y, i) {
         var on = p >= i - .5;
