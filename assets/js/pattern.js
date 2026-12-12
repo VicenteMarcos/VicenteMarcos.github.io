@@ -4,7 +4,7 @@
    the reader asks for less motion (system setting or the site's accessibility panel). */
 (function () {
   "use strict";
-  var bands = document.querySelectorAll(".statement--band, .contact-band");
+  var bands = document.querySelectorAll(".statement--band"); // the contact band is now still (gradient + grain)
   if (!bands.length) return;
   var NS = "http://www.w3.org/2000/svg", BW = 72, BH = 64;
   var PAL = { a: "#8fb0c9", b: "#5a87ab", w: "#d9e2ea" };

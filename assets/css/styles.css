@@ -2238,6 +2238,26 @@ html[lang^=en] .why__s::before{content:"Source: "}
 :root[data-theme="dark"] .hx-ink--3 { stroke: #4a1029; }
 /* 244 · borda dos thumbnails e das capas mais escura (a divisória do menu continua em --thumb-line) */
 :root{--thumb-border:#bcae9b}
-:root[data-theme="dark"]{--thumb-border:#02070c}
+:root[data-theme="dark"]{--thumb-border:#2b425a}
 .project-card__media,.v2 .project-card__media,.case3__cover img{border-color:var(--thumb-border)!important}
 .case3 .case3__cover,.case3__cover{border-color:var(--thumb-border)!important}
+/* 245 · contorno dos thumbnails e das capas com 1px */
+.case3 .case3__cover,.case3__cover{border-width:1px!important}
+.project-card__media,.v2 .project-card__media,.case3__cover img{border-width:1px!important}
+
+/* 246 · faixa de contato parada: degradê diagonal dos thumbnails com grão (a mesma nos dois temas), sem o padrão animado */
+.contact-band,.v2 .contact-band,:root[data-theme=dark] .contact-band,:root[data-theme=dark] .v2 .contact-band{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(135deg,#10202f 0%,#152b40 60%,#1a3550 100%)!important}
+.contact-band .field--band,.contact-band .pattern{display:none!important}
+.contact-band .contact-band__accent,.v2 .contact-band .contact-band__accent{color:#9cc2e2}
+.contact-band .cb-row>svg{color:#9cc2e2}
+.contact-band .cb-act{color:#e58bb0;box-shadow:inset 0 0 0 1px #e58bb0}
+.contact-band .cb-act.is-copied,.contact-band .cb-act:hover,.contact-band .cb-act:focus-visible,:root[data-theme=dark] .contact-band .cb-act:hover,:root[data-theme=dark] .contact-band .cb-act.is-copied{background:#e58bb0;color:#10202f;box-shadow:none}
+.contact-band .cb-act:focus-visible{outline-color:#e58bb0}
+.contact-band a.cb-act,.contact-band a.cb-act:visited{color:#e58bb0!important}.contact-band a.cb-act:hover,.contact-band a.cb-act:focus-visible{color:#10202f!important}
+
+/* 247 · faixa de contato: o canto do degradê muda de cor devagar, entre os tons escuros do azul, framboesa e oliva do site */
+@property --cb-c{syntax:"<color>";inherits:false;initial-value:#1a3550}
+.contact-band,.v2 .contact-band,:root[data-theme=dark] .contact-band,:root[data-theme=dark] .v2 .contact-band{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(135deg,#10202f 0%,color-mix(in srgb,var(--cb-c) 55%,#10202f) 60%,var(--cb-c) 100%)!important;animation:cb-tint 30s ease-in-out infinite}
+@keyframes cb-tint{0%,100%{--cb-c:#1a3550}33%{--cb-c:#3a2442}66%{--cb-c:#203a2c}}
+@media (prefers-reduced-motion:reduce){.contact-band,.v2 .contact-band{animation:none!important}}
+.a11y-motion .contact-band,.a11y-motion .v2 .contact-band{animation:none!important}
