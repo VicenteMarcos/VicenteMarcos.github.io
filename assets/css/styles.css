@@ -2261,3 +2261,13 @@ html[lang^=en] .why__s::before{content:"Source: "}
 @keyframes cb-tint{0%,100%{--cb-c:#1a3550}33%{--cb-c:#3a2442}66%{--cb-c:#203a2c}}
 @media (prefers-reduced-motion:reduce){.contact-band,.v2 .contact-band{animation:none!important}}
 .a11y-motion .contact-band,.a11y-motion .v2 .contact-band{animation:none!important}
+/* 248 · hero: caixa da palavra que muda ("Transformo X em design") com mais contraste */
+.hx__mono{background:#b6c964!important;color:#26330a!important}
+:root[data-theme=dark] .hx__mono{background:#3d4f12!important;color:#dcf08e!important}
+/* 250 · rodapé dentro da faixa de contato: mesmo fundo, separado por um fio claro */
+.contact-band:has(.footer-slim){padding-bottom:0}
+.contact-band .footer-slim{position:relative;z-index:1;background:none;margin-top:var(--s-8);border-top:1px solid rgba(234,240,245,.14);color:rgba(234,240,245,.7)}
+/* 251 · hero: linhas de ligação com brilho variando ao longo do comprimento (degradê entre tons sólidos) */
+.hx-gs-strong{stop-color:color-mix(in srgb,var(--ink) 55%,var(--paper))}
+.hx-gs-mid{stop-color:color-mix(in srgb,var(--ink) 40%,var(--paper))}
+.hx-gs-faint{stop-color:color-mix(in srgb,var(--ink) 10%,var(--paper))}

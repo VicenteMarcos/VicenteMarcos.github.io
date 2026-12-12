@@ -583,13 +583,15 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
   var stInner = st && st.querySelector('.container');
   var BAND = 536, MIN_PAD = 48;
   function sync() {
-    cb.style.paddingBlock = '';
+    cb.style.paddingBlock = ''; var ft0 = cb.querySelector('.footer-slim'); if (ft0) ft0.style.marginTop = '';
     if (st) st.style.paddingBlock = '';
     if (!mq.matches || !inner) return;
     var ch = inner.getBoundingClientRect().height;
     var sh = stInner ? stInner.getBoundingClientRect().height : 0;
     var h = Math.max(BAND, ch + 2 * MIN_PAD, sh + 2 * MIN_PAD);
     cb.style.paddingBlock = (h - ch) / 2 + 'px';
+    // the footer lives inside the band, under the centred content: it takes the bottom spacing instead of the band
+    var ft = cb.querySelector('.footer-slim'); if (ft) { cb.style.paddingBottom = '0px'; ft.style.marginTop = (h - ch) / 2 + 'px'; }
     if (stInner) st.style.paddingBlock = (h - sh) / 2 + 'px';
   }
   sync();

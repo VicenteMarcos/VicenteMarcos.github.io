@@ -617,6 +617,14 @@
   // each trail fades along its length: a gradient from the tail (transparent) to the head (full), re-aimed every frame
   var trG = el("g", { "class": "hx-trails" }); svg.insertBefore(trG, ambG); // trails sit under every point, background ones included
   var trDefs = el("defs", {}, svg), trails = [], trGrad = [], trUid = "hxtg" + Math.floor(Math.random() * 1e6);
+  // connecting lines change in brightness along their length: a gradient between two solid tones, in page coordinates
+  var lgN = 0;
+  function lgrad(x1, y1, x2, y2, c0, c1) {
+    var gd = el("linearGradient", { id: trUid + "l" + (lgN++), gradientUnits: "userSpaceOnUse", x1: x1, y1: y1, x2: x2, y2: y2 }, trDefs);
+    var a = el("stop", { offset: "0" }, gd), b = el("stop", { offset: "1" }, gd);
+    if (c0) a.setAttribute("class", c0); if (c1) b.setAttribute("class", c1);
+    return { g: gd, a: a, b: b, url: "url(#" + gd.getAttribute("id") + ")" };
+  }
   for (var tj = 0; tj < N + AMB; tj++) {
     var tg = el("linearGradient", { id: trUid + tj, gradientUnits: "userSpaceOnUse" }, trDefs);
     var s0 = el("stop", { offset: "0", "stop-opacity": "0" }, tg), s1 = el("stop", { offset: "1", "stop-opacity": "1" }, tg);
@@ -624,7 +632,10 @@
     trails.push(el("path", { "class": "hx-trail", fill: "none", "stroke-width": (1 + POP[tj].sv).toFixed(2), "vector-effect": "non-scaling-stroke", stroke: "url(#" + trUid + tj + ")" }, trG));
   }
   var u0 = under[1];
-  el("path", { d: "M" + PX0 + " " + PY1 + " H" + PX1 + " M" + PX0 + " " + PY1 + " V" + (PY0 - 12), "class": "hx-axis" }, u0);
+  // axes: strongest at the origin, fading toward their ends
+  var gax = lgrad(PX0, PY1, PX1, PY1, "hx-gs-strong", "hx-gs-faint"), gay = lgrad(PX0, PY1, PX0, PY0 - 12, "hx-gs-strong", "hx-gs-faint");
+  el("path", { d: "M" + PX0 + " " + PY1 + " H" + PX1, "class": "hx-axis", style: "stroke:" + gax.url }, u0);
+  el("path", { d: "M" + PX0 + " " + PY1 + " V" + (PY0 - 12), "class": "hx-axis", style: "stroke:" + gay.url }, u0);
   [0, 2.5, 5, 7.5, 10].forEach(function (v) {
     if (v) el("path", { d: "M" + PX0 + " " + Y(v) + " H" + PX1, "class": "hx-grid" }, u0);
     if (v % 5) return;
@@ -643,13 +654,13 @@
   var legShapes = [];
   var qcards = [0, 1, 2].map(function (g) {
     var gr = el("g", { "class": "hx-q" }, over[1]);
-    var ln = el("path", { "class": "hx-q-line" }, conn[1]);
+    var qg = lgrad(0, 0, 1, 1, "hx-gs-strong", "hx-gs-faint"), ln = el("path", { "class": "hx-q-line", style: "stroke:" + qg.url }, conn[1]);
     var ring = el("circle", { r: 9, "class": "hx-q-ring" }, gr);
     var box = el("rect", { height: 46, rx: 8, "class": "hx-q-box" }, gr);
     var bar = el("rect", { width: 4, height: 46, rx: 2, "class": "hx-q-bar" }, gr);
     var qt = txt(0, 0, "“", "hx-quote hx-quote--mark", gr);
     var l1 = el("rect", { height: 5, rx: 2.5, "class": "hx-q-l" }, gr), l2 = el("rect", { height: 5, rx: 2.5, "class": "hx-q-l hx-q-l--s" }, gr);
-    return { g: gr, ln: ln, ring: ring, box: box, bar: bar, qt: qt, l1: l1, l2: l2, key: "", w: 128 };
+    return { g: gr, ln: ln, qg: qg, ring: ring, box: box, bar: bar, qt: qt, l1: l1, l2: l2, key: "", w: 128 };
   });
   var SLOTS = [[PX1, PY0 + 6, 1], [PX1, PY0 + 60, 1], [PX0 + 16, PY1 - 100, 0]]; // x anchor, top y, right-aligned?
 
@@ -658,7 +669,8 @@
   var means = [];
   var synthSep = el("path", { d: "M" + HUBS[0].join(" ") + " L" + HUBS[1].join(" ") + " L" + HUBS[2].join(" ") + " Z", "class": "hx-sep hx-sep--net", opacity: 0 }, conn[2]);
   var synthLinks = [], synthHubs = [];
-  for (var sl = 0; sl < N; sl++) synthLinks.push(el("line", { "class": "hx-link", "stroke-width": 1.5 }, conn[2]));
+  var synthGr = [];
+  for (var sl = 0; sl < N; sl++) { var sg = lgrad(0, 0, 1, 1); synthGr.push(sg); synthLinks.push(el("line", { "class": "hx-link", "stroke-width": 1.5, style: "stroke:" + sg.url }, conn[2])); }
   HUBS.forEach(function (h) { synthHubs.push(el("circle", { cx: h[0], cy: h[1], r: 0 }, conn[2])); });
   var noteLines = [];
   for (var nl = 0; nl < N; nl++) {
@@ -679,7 +691,8 @@
   // state 2 · flow
   var u2 = under[3];
   PATHS.forEach(function (p) {
-    el("path", { d: "M" + p.map(function (q) { return q.join(" "); }).join(" L"), "class": "hx-conn" }, conn[3]);
+    var fg = lgrad(p[0][0], p[0][1], p[p.length - 1][0], p[p.length - 1][1], "hx-gs-mid", "hx-gs-faint");
+    el("path", { d: "M" + p.map(function (q) { return q.join(" "); }).join(" L"), "class": "hx-conn", style: "stroke:" + fg.url }, conn[3]);
   });
   [[126, 180, 225], [270, 190, 0], [399, 190, 0], [525, 190, 0], [560, 369, 90], [432, 336, 90], [305, 236, -90]].forEach(function (a) {
     el("path", { d: "M-7 -5 L0 0 L-7 5", transform: "translate(" + a[0] + " " + a[1] + ") rotate(" + a[2] + ")", "class": "hx-arrow" }, u2);
@@ -860,7 +873,7 @@
       c.l2.setAttribute("x", (bx + 38).toFixed(1)); c.l2.setAttribute("y", by + 29); c.l2.setAttribute("width", c.w2);
       var px = X(d.x), py = Y(d.y);
       var ex = clamp(px, bx, bx + c.w), ey = clamp(py, by, by + 46);
-      c.ln.setAttribute("d", "M" + ex.toFixed(1) + " " + ey.toFixed(1) + " L" + px.toFixed(1) + " " + py.toFixed(1));
+      c.ln.setAttribute("d", "M" + ex.toFixed(1) + " " + ey.toFixed(1) + " L" + px.toFixed(1) + " " + py.toFixed(1)); c.qg.g.setAttribute("x1", ex.toFixed(1)); c.qg.g.setAttribute("y1", ey.toFixed(1)); c.qg.g.setAttribute("x2", px.toFixed(1)); c.qg.g.setAttribute("y2", py.toFixed(1));
       c.ring.setAttribute("cx", px.toFixed(1)); c.ring.setAttribute("cy", py.toFixed(1));
       c.ring.setAttribute("r", reduce ? 11 : (11 + 2.5 * Math.sin(NOW / 420 + g * 2)).toFixed(1));
     });
@@ -1008,7 +1021,10 @@
     if (ops[2] > 0.01) { // threads from each note to its theme hub, and the hubs themselves
       for (var lk = 0; lk < N; lk++) { var hb = HUBS[data[lk].th], cn = cur[lk], ln2 = synthLinks[lk];
         ln2.setAttribute("x1", cn.cx.toFixed(1)); ln2.setAttribute("y1", cn.cy.toFixed(1)); ln2.setAttribute("x2", hb[0]); ln2.setAttribute("y2", hb[1]);
-        ln2.setAttribute("stroke", tone(toBg(NOTE_C[data[lk].th], 0.65))); }
+        var gl = reduce ? 0.5 : 0.5 + 0.5 * Math.sin(NOW / 650 - lk * 0.9); // each thread brightens and dims in turn
+        var sgk = synthGr[lk]; sgk.g.setAttribute("x1", cn.cx.toFixed(1)); sgk.g.setAttribute("y1", cn.cy.toFixed(1)); sgk.g.setAttribute("x2", hb[0]); sgk.g.setAttribute("y2", hb[1]);
+        // faint at the small note, bright at the hub; the hub end still brightens and dims in turn
+        sgk.a.setAttribute("stop-color", tone(toBg(NOTE_C[data[lk].th], 0.9))); sgk.b.setAttribute("stop-color", tone(toBg(NOTE_C[data[lk].th], 0.62 - 0.45 * gl))); }
       synthHubs.forEach(function (hc, g) { hc.setAttribute("r", (30 * (reduce ? 1 : 1 + 0.06 * Math.sin(NOW / 700 + g))).toFixed(1)); hc.setAttribute("fill", tone(NOTE_C[g])); hc.setAttribute("fill-opacity", "1"); });
     }
     if (ops[1] > 0.01 && !reduce) { var scx = scanX().toFixed(1); scan.setAttribute("d", "M" + scx + " " + (PY0 - 6) + " V" + PY1); } else scan.setAttribute("d", "");
