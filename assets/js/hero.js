@@ -1017,10 +1017,10 @@
       trails[tq].setAttribute("d", dd);
       var gq = trGrad[tq], kq = K[tq] == null ? 1 : K[tq];
       // the trail is always a step closer to the background than its point, even at the tip (point: 1 - 0.85k / 1 - 0.8k)
-      var tcol = tone(toBg(POP[tq].c, 1 - (tq < N ? 0.85 : 0.8) * kq * 0.16));
+      var tcol = tone(toBg(POP[tq].c, Math.min(0.58, 1 - (tq < N ? 0.85 : 0.8) * kq * 0.42))); /* never closer than 58% to the page colour: trails keep their contrast in both themes */
       if (tp && tp.length > 6) { gq[0].setAttribute("x1", tp[0].toFixed(1)); gq[0].setAttribute("y1", tp[1].toFixed(1)); gq[0].setAttribute("x2", tp[tp.length - 2].toFixed(1)); gq[0].setAttribute("y2", tp[tp.length - 1].toFixed(1)); }
       if (gq[1].getAttribute("stop-color") !== tcol) { gq[1].setAttribute("stop-color", tcol); gq[2].setAttribute("stop-color", tcol); }
-      trails[tq].setAttribute("stroke-opacity", "1");
+      trails[tq].setAttribute("stroke-opacity", clamp(kq * 1.25, 0, 1).toFixed(2)); /* a trail appears and goes by opacity, not by sinking into the background */
     }
     if (ops[2] > 0.01) { // threads from each note to its theme hub, and the hubs themselves
       /* each hub grows and shrinks on its own rhythm; the bigger it is, the more of its notes are connected to it */
@@ -1039,7 +1039,7 @@
         var score = 0.7 * hubF + 0.3 * noteF, thr = 0.08 + 0.84 * (hubRank[lk] + 0.5) / Math.max(1, hubN[thg]);
         var cv = clamp((score - thr) / 0.12 + 0.5, 0, 1); cv = cv * cv * (3 - 2 * cv);
         ln2.setAttribute("stroke-width", (0.75 + 1.25 * cv * (0.4 + 0.6 * (0.6 * hubF + 0.4 * noteF))).toFixed(2));
-        sgk.a.setAttribute("stop-color", tone(toBg(NOTE_C[thg], 1 - 0.1 * cv))); sgk.b.setAttribute("stop-color", tone(toBg(NOTE_C[thg], 1 - (1 - (0.62 - 0.45 * gl)) * cv))); }
+        sgk.a.setAttribute("stop-color", tone(toBg(NOTE_C[thg], 0.6))); sgk.b.setAttribute("stop-color", tone(toBg(NOTE_C[thg], 0.6 - 0.35 * gl))); ln2.setAttribute("stroke-opacity", cv.toFixed(2)); } /* threads keep contrasting tones; they attach and let go by opacity */
       synthHubs.forEach(function (hc, g) { hc.setAttribute("r", (30 * (1 + 0.3 * hubS[g])).toFixed(1)); /* each hub grows and shrinks slowly on its own rhythm (24–36) */ hc.setAttribute("fill", tone(NOTE_C[g])); hc.setAttribute("fill-opacity", "1"); });
     }
     if (ops[1] > 0.01 && !reduce) { var scx = scanX().toFixed(1); scan.setAttribute("d", "M" + scx + " " + (PY0 - 6) + " V" + PY1); } else scan.setAttribute("d", "");
