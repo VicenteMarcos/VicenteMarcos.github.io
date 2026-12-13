@@ -2549,3 +2549,8 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:min(40px,c
 /* 263 · contorno da foto (Sobre): no escuro, mais escuro e ainda contrastante; no claro, o anel claro de antes */
 .portrait__img{box-shadow:0 0 0 6px var(--card),0 0 0 7px color-mix(in srgb,var(--thumb-line) 45%,var(--card)),0 20px 40px -20px rgba(120,100,80,.32)!important}
 :root[data-theme=dark] .portrait__img{box-shadow:0 0 0 6px var(--thumb-line),0 0 0 7px color-mix(in srgb,var(--ink) 22%,var(--thumb-line)),0 20px 40px -20px rgba(0,6,12,.7)!important}
+
+/* 264 · Sobre: os três parágrafos da abertura com o mesmo estilo, largura e espaçamento */
+.about-hero__lead,.v2 .about-hero__lead{max-width:576px!important;margin:0 0 16px!important;font-size:16px!important;line-height:24px!important;color:var(--ink-2)!important}
+.about-hero__prose{margin-top:0!important;max-width:576px!important}
+.about-hero__prose p{margin:0 0 16px!important}
