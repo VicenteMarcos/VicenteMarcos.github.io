@@ -2528,3 +2528,16 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:min(40px,c
 .a11y-panel{border-radius:var(--r-lg)!important}
 .hx__mono{border-radius:var(--r-md)!important}
 @media (max-width:760px){.hx__mono{border-radius:var(--r-sm)!important}}
+/* 260 · computador: respiro de 80px em todas as direções no hover. O contorno fica onde estava; o conteúdo do case recua 40px nas laterais e o thumbnail diminui na mesma proporção */
+@media (min-width:761px){
+  .project-grid .pc{margin-inline:max(40px,calc(100px - max(20px,(100vw - 1040px)/2)))}
+  .project-grid>li .pc::before,.project-grid>li .pc .pc__title a::after,.project-grid>li:first-child .pc::before,.project-grid>li:first-child .pc .pc__title a::after{left:-80px!important;right:-80px!important}
+}
+/* 261 · computador: respiro do hover em 40px em todas as direções (substitui 255e e 260). O conteúdo só recua nas laterais quando a tela é estreita, para o contorno caber com 20px de folga */
+@media (min-width:761px){
+  .project-grid > li + li{margin-top:40px!important;padding-top:40px!important}
+  .project-grid{margin-top:42px!important}
+  .project-grid .pc{margin-inline:max(0px,calc(60px - max(20px,(100vw - 1040px)/2)))}
+  .project-grid>li .pc::before,.project-grid>li .pc .pc__title a::after,.project-grid>li:first-child .pc::before,.project-grid>li:first-child .pc .pc__title a::after{top:-41px!important;bottom:-40px!important;left:-40px!important;right:-40px!important}
+  .section:has(.project-grid){padding-bottom:134px!important}
+}
