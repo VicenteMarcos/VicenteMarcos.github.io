@@ -2501,3 +2501,25 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:min(40px,c
 
 /* 256 · hero, etapa Design: interface sem contorno */
 .hx-phone,:root[data-theme=dark] .hx-phone{stroke:none!important;stroke-width:0!important}
+/* 255e · respiro vertical do hover em 120px (computador), contorno nas divisórias */
+@media (min-width:761px){
+  .project-grid > li + li{margin-top:120px!important;padding-top:120px!important}
+  .project-grid{margin-top:122px!important}
+  .project-grid>li .pc::before,.project-grid>li .pc .pc__title a::after,.project-grid>li:first-child .pc::before,.project-grid>li:first-child .pc .pc__title a::after{top:-121px!important;bottom:-120px!important}
+  .section:has(.project-grid){padding-bottom:214px!important}
+}
+/* 258 · celular: 40px de respiro em todas as direções; o conteúdo do case recua 24px nas laterais para o contorno caber na tela, e o contorno coincide com as divisórias */
+@media (max-width:760px){
+  .project-grid .pc{margin-inline:24px}
+  .project-grid > li + li{margin-top:40px!important;padding-top:40px!important}
+  .project-grid{margin-top:42px!important}
+  .project-grid>li .pc::before,.project-grid>li .pc .pc__title a::after{top:-41px!important;bottom:-40px!important;left:-40px!important;right:-40px!important}
+}
+@media (max-width:760px){.section-head:has(+ .project-grid){margin-bottom:0!important}.project-grid{margin-top:26px!important}}
+/* 258b · celular: respiro uniforme menor (20px em todas as direções), contorno nas divisórias */
+@media (max-width:760px){
+  .project-grid .pc{margin-inline:4px}
+  .project-grid > li + li{margin-top:20px!important;padding-top:20px!important}
+  .project-grid{margin-top:6px!important}
+  .project-grid>li .pc::before,.project-grid>li .pc .pc__title a::after{top:-21px!important;bottom:-20px!important;left:-20px!important;right:-20px!important}
+}
