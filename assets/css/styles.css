@@ -2492,3 +2492,12 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:min(40px,c
   .project-grid>li .pc::before,.project-grid>li .pc .pc__title a::after{top:-41px!important;bottom:-40px!important}
   .project-grid>li:first-child .pc::before,.project-grid>li:first-child .pc .pc__title a::after{top:-41px!important}
 }
+/* 255d · respiro vertical do hover em 80px, com o contorno coincidindo com as divisórias */
+@media (min-width:761px){
+  .project-grid > li + li{margin-top:80px!important;padding-top:80px!important}
+  .project-grid{margin-top:82px!important}
+  .project-grid>li .pc::before,.project-grid>li .pc .pc__title a::after,.project-grid>li:first-child .pc::before,.project-grid>li:first-child .pc .pc__title a::after{top:-81px!important;bottom:-80px!important}
+}
+
+/* 256 · hero, etapa Design: interface sem contorno */
+.hx-phone,:root[data-theme=dark] .hx-phone{stroke:none!important;stroke-width:0!important}
