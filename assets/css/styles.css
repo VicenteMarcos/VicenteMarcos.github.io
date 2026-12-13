@@ -2541,3 +2541,11 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:min(40px,c
   .project-grid>li .pc::before,.project-grid>li .pc .pc__title a::after,.project-grid>li:first-child .pc::before,.project-grid>li:first-child .pc .pc__title a::after{top:-41px!important;bottom:-40px!important;left:-40px!important;right:-40px!important}
   .section:has(.project-grid){padding-bottom:134px!important}
 }
+
+/* 262 · seção Cases sem a linha divisória abaixo do título */
+.section-head:has(+ .project-grid){border-bottom:0!important}
+.section-head:has(+ .project-grid)::after,.section-head:has(+ .project-grid)::before{display:none!important}
+
+/* 263 · contorno da foto (Sobre): no escuro, mais escuro e ainda contrastante; no claro, o anel claro de antes */
+.portrait__img{box-shadow:0 0 0 6px var(--card),0 0 0 7px color-mix(in srgb,var(--thumb-line) 45%,var(--card)),0 20px 40px -20px rgba(120,100,80,.32)!important}
+:root[data-theme=dark] .portrait__img{box-shadow:0 0 0 6px var(--thumb-line),0 0 0 7px color-mix(in srgb,var(--ink) 22%,var(--thumb-line)),0 20px 40px -20px rgba(0,6,12,.7)!important}

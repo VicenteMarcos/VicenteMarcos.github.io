@@ -131,9 +131,9 @@
   // hero tones for the threads (Síntese stage): blue, olive, framboesa, each with its dark-page version
   var LINK_C = [{ l: [95, 143, 183], d: [107, 151, 189] }, { l: [122, 148, 48], d: [181, 204, 106] }, { l: [168, 54, 106], d: [229, 139, 176] }];
   // dark page: threads vary between two light tones of each colour (never toward dark shades)
-  var LINK_DK = [[[74, 104, 131], [96, 122, 145]], [[90, 107, 69], [108, 126, 88]], [[112, 76, 101], [132, 100, 122]]];
+  var LINK_DK = [[[41, 62, 82], [51, 70, 88]], [[48, 64, 54], [56, 72, 62]], [[58, 50, 68], [67, 60, 77]]];
   // light page: between the identity colour and a deeper shade of it (always well above the background in contrast)
-  var LINK_LT = [[[183, 201, 216], [158, 181, 203]], [[197, 206, 162], [176, 188, 135]], [[223, 182, 199], [205, 156, 177]]];
+  var LINK_LT = [[[216, 222, 226], [205, 213, 220]], [[222, 224, 202], [213, 216, 189]], [[234, 213, 218], [226, 202, 208]]];
   function mixRGB(a, b, f) { return [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)]; }
   function links() {
     var RC = 170 * sc, LK = 96 * sc, near = [], dk = dark();
@@ -150,7 +150,7 @@
       var T = dk ? LINK_DK[A.h] : LINK_LT[A.h], cA = mixRGB(T[0], T[1], 0.2), cB = mixRGB(T[0], T[1], gl);
       var gr = g.createLinearGradient(A.x, A.y, B.x, B.y);
       gr.addColorStop(0, "rgb(" + cA.map(Math.round).join(",") + ")"); gr.addColorStop(1, "rgb(" + cB.map(Math.round).join(",") + ")");
-      g.lineWidth = 0.5 + 0.5 * Math.min(1, (k - 0.12) * 1.8);
+      g.lineWidth = 0.5 + 0.3 * Math.min(1, (k - 0.12) * 1.8);
       g.strokeStyle = gr; g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke();
     }
   }
