@@ -2437,3 +2437,9 @@ main>section,main>.section,.project-grid>li,.case3 .step,.section-head{border-co
 @media (max-width:760px){.pill-nav .lang-switch{margin-left:16px!important}.pill-nav .lang-switch::before{left:-8px!important}}
 @media (max-width:360px){.pill-nav .lang-switch{margin-left:12px!important}.pill-nav .lang-switch::before{left:-6px!important}}
 @media (max-width:760px){.pill-header .pill-nav .pill-nav__item,.pill-header.is-scrolled .pill-nav .pill-nav__item,.pill-header:not(.is-scrolled) .pill-nav .pill-nav__item{font-size:14px!important}}
+
+/* 250 · celular: só a cápsula do menu, sem faixa de fundo por trás dela (em todos os estados) */
+@media (max-width:760px){
+  .pill-header,.pill-header:not(.is-scrolled),.pill-header.is-scrolled,.pill-header.is-dock,.pill-header.is-undock{background:transparent!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .pill-header::before,.pill-header::after{display:none!important}
+}
