@@ -656,7 +656,7 @@
     var gr = el("g", { "class": "hx-q" }, over[1]);
     var qg = lgrad(0, 0, 1, 1, "hx-gs-strong", "hx-gs-faint"), ln = el("path", { "class": "hx-q-line", style: "stroke:" + qg.url }, conn[1]);
     var ring = el("circle", { r: 9, "class": "hx-q-ring" }, gr);
-    var box = el("rect", { height: 46, rx: 8, "class": "hx-q-box" }, gr);
+    var box = el("rect", { height: 46, rx: 11, "class": "hx-q-box" }, gr);
     var bar = el("rect", { width: 4, height: 46, rx: 2, "class": "hx-q-bar" }, gr);
     var qt = txt(0, 0, "“", "hx-quote hx-quote--mark", gr);
     var l1 = el("rect", { height: 5, rx: 2.5, "class": "hx-q-l" }, gr), l2 = el("rect", { height: 5, rx: 2.5, "class": "hx-q-l hx-q-l--s" }, gr);
@@ -705,7 +705,7 @@
   var u3 = under[4];
   el("rect", { x: 205, y: 44, width: 230, height: 446, rx: 32, "class": "hx-phone" }, u3);
   el("rect", { x: 292, y: 58, width: 56, height: 8, rx: 4, "class": "hx-notch" }, u3);
-  el("rect", { x: 225, y: 166, width: 190, height: 136, rx: 14, "class": "hx-card" }, u3);
+  el("rect", { x: 225, y: 166, width: 190, height: 136, rx: 16, "class": "hx-card" }, u3);
   el("rect", { x: 239, y: 178, width: 46, height: 12, rx: 3, "class": "hx-ui-strong" }, over[4]);
   el("rect", { x: 291, y: 181, width: 40, height: 6, rx: 3, "class": "hx-ui-soft" }, over[4]);
   el("rect", { x: 292, y: 423, width: 56, height: 6, rx: 3, "class": "hx-ui-onbtn" }, over[4]);
@@ -782,7 +782,7 @@
     nodes.push(el("rect", { "class": "hx-el", "data-i": i, stroke: "transparent", "stroke-width": 16 }, elems));
   }
   var tip = el("g", { "class": "hx-tip", opacity: 0 }, svg);
-  var tipBg = el("rect", { rx: 4, height: 26, "class": "hx-tip-bg" }, tip);
+  var tipBg = el("rect", { rx: 6, height: 26, "class": "hx-tip-bg" }, tip);
   var tipT = txt(0, 0, "", "hx-tip-t", tip, "middle");
 
   var startBtn = host.querySelector(".hx__start");

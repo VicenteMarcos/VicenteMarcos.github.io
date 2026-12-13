@@ -2384,9 +2384,9 @@ main>section,main>.section,.project-grid>li,.case3 .step,.section-head{border-co
 .pill-header.is-scrolled .pill-nav__logo{margin:0 4px 0 4px}
 @media (max-width:760px){.pill-nav__brand{display:none}.pill-nav__logo{margin:0 4px}}
 
-/* 242 · thumbnails com raio de 16px, em harmonia com o bloco de hover (24px) */
-.project-card__media,.pc__media,.project-card__media img,.pc .is-lx,.case3 .case3__cover,.case3 .case3__cover img{border-radius:16px!important}
-@media (max-width:760px){.project-card__media,.pc__media,.project-card__media img,.pc .is-lx,.case3 .case3__cover,.case3 .case3__cover img{border-radius:12px!important}}
+/* 242 · thumbnails e capas com o mesmo raio do bloco de hover: 24px no computador, 16px no celular */
+.project-card__media,.pc__media,.project-card__media img,.pc .is-lx,.case3 .case3__cover,.case3 .case3__cover img{border-radius:24px!important}
+@media (max-width:760px){.project-card__media,.pc__media,.project-card__media img,.pc .is-lx,.case3 .case3__cover,.case3 .case3__cover img{border-radius:16px!important}}
 
 /* 243 · menu contraído (cápsula): vertical como antes, 24px nas laterais (23px + 1px de borda) */
 .pill-header.is-scrolled .pill-nav{padding:11px 23px!important}
@@ -2501,12 +2501,12 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:min(40px,c
 
 /* 256 · hero, etapa Design: interface sem contorno */
 .hx-phone,:root[data-theme=dark] .hx-phone{stroke:none!important;stroke-width:0!important}
-/* 255e · respiro vertical do hover em 120px (computador), contorno nas divisórias */
+/* 255e · respiro vertical do hover em 80px (computador), contorno nas divisórias */
 @media (min-width:761px){
-  .project-grid > li + li{margin-top:120px!important;padding-top:120px!important}
-  .project-grid{margin-top:122px!important}
-  .project-grid>li .pc::before,.project-grid>li .pc .pc__title a::after,.project-grid>li:first-child .pc::before,.project-grid>li:first-child .pc .pc__title a::after{top:-121px!important;bottom:-120px!important}
-  .section:has(.project-grid){padding-bottom:214px!important}
+  .project-grid > li + li{margin-top:80px!important;padding-top:80px!important}
+  .project-grid{margin-top:82px!important}
+  .project-grid>li .pc::before,.project-grid>li .pc .pc__title a::after,.project-grid>li:first-child .pc::before,.project-grid>li:first-child .pc .pc__title a::after{top:-81px!important;bottom:-80px!important}
+  .section:has(.project-grid){padding-bottom:174px!important}
 }
 /* 258 · celular: 40px de respiro em todas as direções; o conteúdo do case recua 24px nas laterais para o contorno caber na tela, e o contorno coincide com as divisórias */
 @media (max-width:760px){
@@ -2523,3 +2523,8 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:min(40px,c
   .project-grid{margin-top:6px!important}
   .project-grid>li .pc::before,.project-grid>li .pc .pc__title a::after{top:-21px!important;bottom:-20px!important;left:-20px!important;right:-20px!important}
 }
+/* 259 · escala única de raios: pílula (botões, tags, menu, idioma) · 24px superfícies grandes (bloco de hover, thumbnails, painel) · 12px médios · 8px pequenos (logo, ícones, dica, atalho) · 4px mínimos. No celular, 24 vira 16 e 12 vira 8 */
+.skip-link{border-radius:var(--r-sm)!important}
+.a11y-panel{border-radius:var(--r-lg)!important}
+.hx__mono{border-radius:var(--r-md)!important}
+@media (max-width:760px){.hx__mono{border-radius:var(--r-sm)!important}}
