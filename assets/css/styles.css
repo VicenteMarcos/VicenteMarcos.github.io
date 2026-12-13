@@ -2425,3 +2425,14 @@ main>section,main>.section,.project-grid>li,.case3 .step,.section-head{border-co
 /* 244b · ainda mais espaço entre a lista de cases e o rodapé (160px · celular 112px) */
 .section:has(.project-grid){padding-bottom:174px!important}
 @media (max-width:760px){.section:has(.project-grid){padding-bottom:126px!important}}
+
+/* 248 · hero sem os indicadores de etapa (barra e nome da fase); a animação segue sozinha */
+.hx__railwrap{display:none!important}
+
+/* 249 · menu no celular: fonte menor, para o item selecionado não encostar na linha divisória */
+@media (max-width:760px){
+  .pill-nav .pill-nav__item{font-size:14px!important}
+  .pill-nav .lang-switch__item{font-size:14px!important}
+}
+@media (max-width:760px){.pill-nav .lang-switch{margin-left:16px!important}.pill-nav .lang-switch::before{left:-8px!important}}
+@media (max-width:360px){.pill-nav .lang-switch{margin-left:12px!important}.pill-nav .lang-switch::before{left:-6px!important}}

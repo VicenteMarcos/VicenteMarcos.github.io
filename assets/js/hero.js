@@ -137,9 +137,9 @@
   // seven tones per base colour, from very dark to very light; each carries its own dark-page version
   function ladder(a, b, da, db) { var out = []; for (var q = 0; q < 7; q++) { var f = q / 6; out.push(tn([lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)], [lerp(da[0], db[0], f), lerp(da[1], db[1], f), lerp(da[2], db[2], f)])); } return out; }
   var SHADES = [
-    ladder([8, 45, 78], [200, 218, 232], [58, 104, 146], [216, 231, 243]),
-    ladder([58, 74, 10], [222, 230, 192], [104, 130, 36], [228, 238, 198]),
-    ladder([92, 16, 50], [245, 208, 224], [176, 74, 120], [250, 216, 230])
+    ladder([11, 72, 117], [200, 218, 232], [58, 104, 146], [216, 231, 243]),
+    ladder([86, 107, 22], [222, 230, 192], [104, 130, 36], [228, 238, 198]),
+    ladder([155, 44, 92], [245, 208, 224], [176, 74, 120], [250, 216, 230])
   ];
   function shade(h, i) { return SHADES[h][((i * 5) % 7 + 7) % 7]; }
   var GROUP_C = [OLV, LAV, FRB]; // high · mid · low satisfaction (low = where to act)

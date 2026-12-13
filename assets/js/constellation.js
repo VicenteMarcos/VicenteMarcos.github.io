@@ -21,9 +21,9 @@
     return out;
   }
   var SHADES = [
-    ladder([8, 45, 78], [200, 218, 232], [58, 104, 146], [216, 231, 243]),
-    ladder([58, 74, 10], [222, 230, 192], [104, 130, 36], [228, 238, 198]),
-    ladder([92, 16, 50], [245, 208, 224], [176, 74, 120], [250, 216, 230])
+    ladder([11, 72, 117], [200, 218, 232], [58, 104, 146], [216, 231, 243]),
+    ladder([86, 107, 22], [222, 230, 192], [104, 130, 36], [228, 238, 198]),
+    ladder([155, 44, 92], [245, 208, 224], [176, 74, 120], [250, 216, 230])
   ];
   // marks fade by moving toward the page colour, never by transparency
   function col(c, w) {
@@ -130,6 +130,9 @@
   // hover: points near the pointer connect to each other; links fade with distance and when the pointer leaves
   // hero tones for the threads (Síntese stage): blue, olive, framboesa, each with its dark-page version
   var LINK_C = [{ l: [95, 143, 183], d: [107, 151, 189] }, { l: [122, 148, 48], d: [181, 204, 106] }, { l: [168, 54, 106], d: [229, 139, 176] }];
+  // dark page: threads vary between two light tones of each colour (never toward dark shades)
+  var LINK_DK = [[[156, 194, 226], [214, 231, 245]], [[196, 216, 132], [230, 240, 196]], [[236, 160, 192], [250, 214, 230]]];
+  function mixRGB(a, b, f) { return [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)]; }
   function links() {
     var RC = 170 * sc, LK = 96 * sc, near = [], dk = dark();
     for (var i = 0; i < N; i++) { var p = P[i], d = Math.hypot(p.x - mx, p.y - my); if (d < RC && p.K > 0.2) near.push([p, d, i]); }
@@ -139,8 +142,14 @@
       var k = hov * (1 - dd / LK) * (1 - Math.max(near[a][1], near[b][1]) / RC); if (k <= 0.02) continue;
       // as in the hero: faint at one end, brighter at the other, and each thread brightens and dims in turn
       var gl = reduce ? 0.5 : 0.5 + 0.5 * Math.sin(NOW / 650 - (near[a][2] * 7 + near[b][2] * 3) * 0.9), c = LINK_C[A.h];
-      var wA = 1 - 0.1 * Math.min(1, k * 1.6), wB = 1 - (1 - (0.62 - 0.45 * gl)) * Math.min(1, k * 1.6);
-      var gr = g.createLinearGradient(A.x, A.y, B.x, B.y); gr.addColorStop(0, col(c, wA)); gr.addColorStop(1, col(c, wB));
+      var gr = g.createLinearGradient(A.x, A.y, B.x, B.y);
+      if (dk) { // light tones only: the brightness moves between a soft and a pale tone; weak links simply fade out
+        var L = LINK_DK[A.h], kk = Math.min(1, k * 1.8), cB = mixRGB(L[0], L[1], gl), cA = mixRGB(L[0], L[1], 0.15);
+        gr.addColorStop(0, col({ d: cA, l: cA }, 1 - 0.55 * kk)); gr.addColorStop(1, col({ d: cB, l: cB }, 1 - kk));
+      } else {
+        var wA = 1 - 0.1 * Math.min(1, k * 1.6), wB = 1 - (1 - (0.62 - 0.45 * gl)) * Math.min(1, k * 1.6);
+        gr.addColorStop(0, col(c, wA)); gr.addColorStop(1, col(c, wB));
+      }
       g.strokeStyle = gr; g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke();
     }
   }
