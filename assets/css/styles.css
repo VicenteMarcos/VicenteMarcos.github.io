@@ -2464,3 +2464,12 @@ main>section,main>.section,.project-grid>li,.case3 .step,.section-head{border-co
 html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:min(40px,calc((100vw - 48px) / 21.2))!important}
 html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:min(40px,calc((100vw - 48px) / 15.4))!important}
 .hx__tagline,.v2 .hx__tagline{width:max-content!important;position:relative;left:50%;transform:translateX(-50%)}
+
+/* 254 · tagline: uma linha no computador, duas linhas no celular ("Transformo X em" / "design resultados.") */
+.hx__tagline .hx__l{white-space:nowrap}
+@media (max-width:760px){
+  .hx__tagline,.v2 .hx__tagline{white-space:normal!important;width:auto!important;left:auto;transform:none;text-align:center;line-height:1.25!important}
+  .hx__tagline .hx__l{display:block}
+  html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:min(26px,calc((100vw - 48px) / 12.9))!important}
+  html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:min(26px,calc((100vw - 48px) / 10.6))!important}
+}
