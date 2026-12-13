@@ -2453,8 +2453,8 @@ main>section,main>.section,.project-grid>li,.case3 .step,.section-head{border-co
 .hx-resid{stroke:color-mix(in srgb,var(--ink) 38%,var(--paper))!important}
 
 /* 252 · thumbnail no hover: sombra um pouco mais sutil; borda com mais contraste (mais escura no claro, mais clara no escuro) */
-.pc:hover .project-card__media,.pc:focus-within .project-card__media{border-color:color-mix(in srgb,var(--thumb-border) 80%,var(--ink))!important;box-shadow:0 16px 32px -16px rgba(120,100,80,.26),0 3px 6px -3px rgba(120,100,80,.1)!important}
-:root[data-theme=dark] .pc:hover .project-card__media,:root[data-theme=dark] .pc:focus-within .project-card__media{border-color:color-mix(in srgb,var(--thumb-border) 68%,var(--ink))!important;box-shadow:0 16px 32px -16px rgba(0,6,12,.6),0 3px 6px -3px rgba(0,6,12,.32)!important}
+.pc:hover .project-card__media,.pc:focus-within .project-card__media{border-color:color-mix(in srgb,var(--thumb-border) 88%,var(--ink))!important;box-shadow:0 16px 32px -16px rgba(120,100,80,.26),0 3px 6px -3px rgba(120,100,80,.1)!important}
+:root[data-theme=dark] .pc:hover .project-card__media,:root[data-theme=dark] .pc:focus-within .project-card__media{border-color:color-mix(in srgb,var(--thumb-border) 62%,var(--ink))!important;box-shadow:0 16px 32px -16px rgba(0,6,12,.6),0 3px 6px -3px rgba(0,6,12,.32)!important}
 
 /* 253 · tagline: "design" riscado + "resultados" (sempre numa linha só) */
 .hx__old{font-weight:400;font-style:italic;color:color-mix(in srgb,var(--ink) 40%,var(--paper));text-decoration:line-through;text-decoration-color:var(--act);text-decoration-thickness:.08em;text-decoration-skip-ink:none}
@@ -2472,4 +2472,23 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:min(40px,c
   .hx__tagline .hx__l{display:block}
   html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:min(26px,calc((100vw - 48px) / 12.9))!important}
   html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:min(26px,calc((100vw - 48px) / 10.6))!important}
+}
+
+/* 255 · hover do case: 80px de respiro vertical (computador); a lista abre espaço para não encostar nas divisórias nem no título */
+@media (min-width:761px){
+  .pc::before,.pc .pc__title a::after{top:-80px!important;bottom:-80px!important}
+  .project-grid > li + li{margin-top:96px!important;padding-top:96px!important}
+  .project-grid{margin-top:96px!important}
+}
+/* 255b · o contorno do hover vai até as linhas divisórias (e, no primeiro case, até a linha do título) */
+@media (min-width:761px){
+  .project-grid>li .pc::before,.project-grid>li .pc .pc__title a::after{top:-97px!important;bottom:-96px!important}
+  .project-grid>li:first-child .pc::before,.project-grid>li:first-child .pc .pc__title a::after{top:-95px!important}
+}
+/* 255c · respiro vertical do hover volta a 40px; a lista se ajusta para o contorno continuar coincidindo com as divisórias */
+@media (min-width:761px){
+  .project-grid > li + li{margin-top:40px!important;padding-top:40px!important}
+  .project-grid{margin-top:42px!important}
+  .project-grid>li .pc::before,.project-grid>li .pc .pc__title a::after{top:-41px!important;bottom:-40px!important}
+  .project-grid>li:first-child .pc::before,.project-grid>li:first-child .pc .pc__title a::after{top:-41px!important}
 }
