@@ -27,6 +27,9 @@
     root.classList.toggle("a11y-motion", !!prefs.motion);
     root.classList.toggle("a11y-links", !!prefs.links);
     root.classList.toggle("a11y-spacing", !!prefs.spacing);
+    root.classList.toggle("a11y-font", !!prefs.font);
+    root.classList.toggle("a11y-guide", !!prefs.guide);
+    root.classList.toggle("a11y-cursor", !!prefs.cursor);
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", dark ? "#0e1c29" : "#f3efea");
   }
@@ -41,7 +44,16 @@
   };
   function changed() { save(); apply(); sync(); window.dispatchEvent(new CustomEvent("prefschange")); }
 
-  var themeBtn, a11yBtn, panel;
+  var themeBtn, a11yBtn, panel, guideEl, guideOn = false;
+  // reading guide: a soft band that follows the pointer to keep the eye on one line
+  function moveGuide(e) { if (guideEl) guideEl.style.transform = "translateY(" + (e.clientY - 24) + "px)"; }
+  function guide(on) {
+    if (on === guideOn) return; guideOn = on;
+    if (on) {
+      if (!guideEl) { guideEl = document.createElement("div"); guideEl.className = "a11y-guide-bar"; guideEl.setAttribute("aria-hidden", "true"); document.body.appendChild(guideEl); }
+      guideEl.hidden = false; document.addEventListener("pointermove", moveGuide, { passive: true });
+    } else if (guideEl) { guideEl.hidden = true; document.removeEventListener("pointermove", moveGuide); }
+  }
   function sync() {
     if (themeBtn) {
       var dark = prefs.theme === "dark";
@@ -51,6 +63,9 @@
     if (!panel) return;
     Array.prototype.forEach.call(panel.querySelectorAll('input[name="a11y-text"]'), function (r) { r.checked = String(prefs.text || 1) === r.value; });
     Array.prototype.forEach.call(panel.querySelectorAll("input[data-pref]"), function (c) { c.checked = !!prefs[c.getAttribute("data-pref")]; });
+    var rs = panel.querySelector("[data-a11y-reset]"), dirty = (prefs.text || 1) !== 1 || ["contrast", "spacing", "font", "guide", "motion", "cursor", "links"].some(function (k) { return !!prefs[k]; });
+    if (rs) rs.disabled = !dirty;
+    guide(!!prefs.guide);
   }
 
   function init() {

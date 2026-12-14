@@ -44,7 +44,7 @@
     function head() { if (p < 0) return lerp(ys[0] - 60, ys[0], p + 1); var k = Math.min(Math.floor(p), ys.length - 1), f = p - k; return k >= ys.length - 1 ? ys[k] : lerp(ys[k], ys[k + 1], ease(f)); }
 
     function render(now) {
-      var t = reduce ? 0 : now / 1000, dk = isDark(), NAVY = dk ? "#acccea" : "#2f6592", LIGHT = dk ? "#2c4357" : "#d6cbbd";
+      var t = reduce ? 0 : now / 1000, dk = isDark(), NAVY = dk ? "#a6c8e6" : "#1d5a89", LIGHT = dk ? "#2c4357" : "#d6cbbd";
       p = reduce ? tp : p + (tp - p) * .12;
       g.clearRect(0, 0, W, H);
       var top = ys[0] - 70, bot = ys[mainN - 1], last = ys[ys.length - 1], span = bot - top, hy = head(), maxA = W * .46;

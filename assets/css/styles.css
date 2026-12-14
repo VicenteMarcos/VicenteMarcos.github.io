@@ -2078,7 +2078,7 @@ html[lang^=en] .why__s::before{content:"Source: "}
 .hx-hub{fill:var(--ink)}
 .hx-up--on{stroke:var(--paper)}
 .hx-sw-m{fill:var(--ink)}
-:root{--act:#0b4875;--act-fill:#0b4875;--act-hover:#083a60;--act-soft:rgba(11, 72, 117, 0.10);--on-act:#faf8f5;--acc2:#7d5a00;--acc2-line:#d9a520;--acc2-fill:#d9a520;--acc2-hover:#c4910f;--on-acc2:#10273b;--hi:#566b16;--hi-fill:#7a9430;--hi-soft:#e7ecd3;--hi-line:#8fa35a}
+:root{--act:#0b4875;--act-fill:#0b4875;--act-hover:#2f6592;--act-soft:rgba(11, 72, 117, 0.10);--on-act:#faf8f5;--acc2:#7d5a00;--acc2-line:#d9a520;--acc2-fill:#d9a520;--acc2-hover:#c4910f;--on-acc2:#10273b;--hi:#566b16;--hi-fill:#7a9430;--hi-soft:#e7ecd3;--hi-line:#8fa35a}
 :root[data-theme=dark]{--act:#9cc2e2;--act-fill:#9cc2e2;--act-hover:#bcd7ee;--act-soft:rgba(156, 194, 226, 0.14);--on-act:#0e1c29;--acc2:#f0c34e;--acc2-line:#f0c34e;--acc2-fill:#f0c34e;--acc2-hover:#f6d57f;--on-acc2:#0e1c29;--hi:#b5cc6a;--hi-fill:#b5cc6a;--hi-soft:rgba(181, 204, 106, 0.14);--hi-line:#7d8f45}
 :root.a11y-contrast{--act:#003a66;--act-fill:#003a66;--act-hover:#002a4a;--on-act:#ffffff;--acc2:#5e4300;--hi:#3d4d0c}
 :root.a11y-contrast[data-theme=dark]{--act:#bfe0ff;--act-fill:#bfe0ff;--act-hover:#d9edff;--acc2:#ffd966;--hi:#d4ec86;--hi-fill:#d4ec86}
@@ -2617,3 +2617,63 @@ body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;ba
 .tl__org .tl__orgname{font-size:20px!important;line-height:28px}
 .tl__org{gap:12px}
 @media (max-width:760px){.tl__org .tl__badge{width:40px!important;height:40px!important}.tl__org .tl__orgname{font-size:18px!important;line-height:24px}}
+
+/* 276 · painel de acessibilidade (mesmo conjunto de opções da referência) */
+.a11y-panel{width:min(340px,calc(100vw - 24px))!important;padding:16px!important}
+.a11y-panel__head{display:flex;align-items:center;gap:12px;margin:0 -16px 16px!important;padding:0 16px 16px;border-bottom:1px solid rgba(var(--ink-rgb),.1)}
+.a11y-panel__ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--paper-2);color:var(--ink)}
+.a11y-panel__hd{flex:1;min-width:0}
+.a11y-panel__title{margin:0!important;font-family:var(--display,"Poppins"),sans-serif;font-size:20px!important;line-height:24px;font-weight:700}
+.a11y-panel__sub{margin:2px 0 0;font-size:14px;line-height:20px;color:var(--ink-3)}
+.a11y-panel__x{flex:none;width:32px!important;height:32px!important;background:var(--paper-2)!important;font-size:20px!important}
+.a11y-panel__x:hover{background:rgba(var(--ink-rgb),.12)!important}
+.a11y-size{margin:0 0 8px!important;gap:4px!important;flex-wrap:wrap}
+.a11y-size legend{font-size:16px!important;font-weight:700;color:var(--ink)!important;margin-bottom:12px!important}
+.a11y-size label>span:first-of-type{display:flex!important;align-items:center;justify-content:center;gap:6px;height:44px!important;border-radius:999px!important;font-size:16px}
+.a11y-chk{display:none}
+.a11y-size input:checked+span .a11y-chk{display:block}
+.a11y-sws{margin:8px -16px 0;padding:4px 16px 8px;border-bottom:1px solid rgba(var(--ink-rgb),.1)}
+.a11y-sws .a11y-sw{border-top:0!important;padding:10px 0!important}
+.a11y-panel__reset{display:block;width:100%;margin-top:16px!important;height:48px;padding:0!important;border-radius:999px!important;background:var(--paper-2)!important;color:var(--ink)!important;text-decoration:none!important;font-size:16px!important}
+.a11y-panel__reset:hover:not(:disabled){background:rgba(var(--ink-rgb),.12)!important}
+.a11y-panel__reset:disabled{color:var(--ink-3)!important;cursor:default;opacity:.7}
+/* tamanhos de texto: 100%, 125%, 150% */
+[data-text="2"]{font-size:125%!important}
+[data-text="3"]{font-size:150%!important}
+/* fonte legível: família sem serifa de alta legibilidade, com um pouco mais de espaço entre letras */
+.a11y-font body,.a11y-font body *:not(svg):not(svg *){font-family:"Atkinson Hyperlegible",Verdana,Tahoma,"Segoe UI",sans-serif!important;letter-spacing:.01em!important}
+.a11y-font :is(i,em){font-style:normal!important}
+/* guia de leitura: faixa que acompanha o ponteiro */
+.a11y-guide-bar{position:fixed;left:0;right:0;top:0;height:48px;z-index:2147483000;pointer-events:none;background:color-mix(in srgb,var(--act-fill) 12%,transparent);box-shadow:inset 0 2px 0 color-mix(in srgb,var(--act-fill) 55%,transparent),inset 0 -2px 0 color-mix(in srgb,var(--act-fill) 55%,transparent);transform:translateY(-100px)}
+.a11y-guide-bar[hidden]{display:none}
+/* cursor padrão: tira os cursores especiais (arrastar, lupa, setas do hero) */
+.a11y-cursor,.a11y-cursor *{cursor:auto!important}
+.a11y-cursor :is(a,button,summary,label,select,[role=button],[role=switch],input[type=checkbox],input[type=radio]){cursor:pointer!important}
+
+/* 277 · menu: página atual no mesmo estado do idioma selecionado (pílula escura); hover de links em amarelo ouro */
+html .pill-header .pill-nav__item[aria-current=page],html .pill-header:not(.is-scrolled) .pill-nav__item[aria-current=page],html .pill-header .pill-nav__item[aria-current=page]:hover{background:var(--ink)!important;color:var(--on-accent)!important;text-decoration:none!important;border-radius:999px!important;height:36px!important;min-height:36px;padding:0 16px!important}
+@media (max-width:760px){html .pill-header .pill-nav__item[aria-current=page],html .pill-header:not(.is-scrolled) .pill-nav__item[aria-current=page]{padding:0 12px!important}}
+
+/* 278 · hover: amarelo ouro só no sublinhado; botões ganham um fundo mais claro que o fundo atual */
+:root{--hov-bg:color-mix(in srgb,var(--paper) 55%,#fff);--hov-ring:inset 0 0 0 1px rgba(16,39,59,.10)}
+:root[data-theme=dark]{--hov-bg:#1a3047;--hov-ring:inset 0 0 0 1px rgba(223,232,239,.08)}
+a:not(.btn):not(.hx__cta):not(.pc__more):not(.cb-act):not(.pill-nav__logo):not([aria-current]):not(.is-current):not(.lang-switch__item):not(.pill-nav__item):hover{text-decoration:underline!important;text-decoration-color:var(--acc2-line)!important;text-decoration-thickness:2px!important;text-underline-offset:.22em}
+html .pill-header .pill-nav__item:not([aria-current]):hover,html .pill-header:not(.is-scrolled) .pill-nav__item:not([aria-current]):hover,.lang-switch a.lang-switch__item:hover{background:var(--hov-bg)!important;box-shadow:var(--hov-ring);color:var(--ink)!important;text-decoration:underline!important;text-decoration-color:var(--acc2-line)!important;text-decoration-thickness:2px!important;text-underline-offset:.3em!important;border-radius:999px}
+.pc:hover .pc__more,.pc__more:hover,.pc__more:focus-visible{background:var(--hov-bg)!important;border-color:var(--acc2)!important;color:var(--acc2)!important;text-decoration:underline;text-decoration-color:var(--acc2-line);text-decoration-thickness:2px;text-underline-offset:.22em}
+.contact-band .cb-act:hover,.contact-band .cb-act:focus-visible,:root[data-theme=dark] .contact-band .cb-act:hover{background:rgba(255,255,255,.12)!important;color:#f0c34e!important;box-shadow:inset 0 0 0 1px #f0c34e!important;text-decoration:underline;text-decoration-color:#f0c34e;text-decoration-thickness:2px;text-underline-offset:.22em}
+.contact-band .cb-act.is-copied{background:rgba(255,255,255,.12)!important;color:#f0c34e!important;box-shadow:inset 0 0 0 1px #f0c34e!important}
+.contact-band a:not(.cb-act):hover{color:inherit!important;text-decoration:underline;text-decoration-color:#f0c34e}
+.a11y-panel__x:hover,.a11y-panel__reset:hover:not(:disabled),.tool-btn:hover,.hx__chip:hover,.btn--ghost:hover{background:var(--hov-bg)!important;box-shadow:var(--hov-ring)}
+.a11y-panel__reset:hover:not(:disabled){text-decoration:underline!important;text-decoration-color:var(--acc2-line)!important;text-decoration-thickness:2px!important;text-underline-offset:.22em}
+.contact-band a.cb-act:hover,.contact-band a.cb-act:focus-visible{color:#f0c34e!important}
+/* 279 · nome no hero sem itálico, em azul */
+.hx__nm{font-style:normal!important}
+.hx__name{font-family:var(--display)!important}
+.hx__nm{font-weight:700!important;font-family:inherit!important}
+
+/* 280 · botões: hover sem sublinhado; fundo próximo ao fundo da página */
+html .pill-header .pill-nav__item:not([aria-current]):hover,html .pill-header:not(.is-scrolled) .pill-nav__item:not([aria-current]):hover,.lang-switch a.lang-switch__item:hover,.pc:hover .pc__more,.pc__more:hover,.pc__more:focus-visible,.contact-band .cb-act:hover,.contact-band .cb-act:focus-visible,.a11y-panel__reset:hover:not(:disabled){text-decoration:none!important}
+.contact-band .cb-act:hover,.contact-band .cb-act:focus-visible,:root[data-theme=dark] .contact-band .cb-act:hover{background:rgba(255,255,255,.06)!important}
+/* título do hero em Poppins: cabe numa linha do tablet ao desktop */
+@media (min-width:761px){.hx__name{font-size:min(var(--t-80,80px),calc((100vw - 64px)/12.6))!important}}
+.hx__word:has(.m-caos){clip-path:inset(-.35em -.4em)}

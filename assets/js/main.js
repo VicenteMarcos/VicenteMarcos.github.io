@@ -246,10 +246,10 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
   function animate(kind, nl) {
     var ls = Array.prototype.slice.call(nl), n = ls.length, xs = ls.map(function (l) { return l.offsetLeft; });
     if (kind === "caos") {
-      var f = ls.map(function () { return []; });
+      var f = ls.map(function () { return []; }), em = parseFloat(getComputedStyle(inner).fontSize) || 16; // wider horizontal spread than the word itself
       for (var st = 0; st < 5; st++) {
         var perm = xs.map(function (x, k) { return k; }).sort(function () { return Math.random() - 0.5; });
-        ls.forEach(function (l, k) { f[k].push({ transform: "translate(" + (xs[perm[k]] - xs[k]) + "px," + rnd(-0.2, 0.2).toFixed(2) + "em) rotate(" + rnd(-14, 14).toFixed(1) + "deg)", offset: st * 0.17 }); });
+        ls.forEach(function (l, k) { f[k].push({ transform: "translate(" + ((xs[perm[k]] - xs[k]) * 1.3 + rnd(-0.16, 0.16) * em).toFixed(1) + "px," + rnd(-0.2, 0.2).toFixed(2) + "em) rotate(" + rnd(-14, 14).toFixed(1) + "deg)", offset: st * 0.17 }); });
       }
       ls.forEach(function (l, k) { f[k].push({ transform: "none", offset: 1 }); l.animate(f[k], { duration: 1500, easing: "cubic-bezier(.5,0,.3,1)", fill: "backwards" }); });
     } else if (kind === "syn") {

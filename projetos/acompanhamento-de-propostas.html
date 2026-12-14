@@ -27,10 +27,10 @@
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png?v=183fa42c">
   <link rel="preload" href="../assets/fonts/lato-400.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/fonts/poppins-700.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="../assets/css/styles.css?v=23edaace">
-  <script src="../assets/js/prefs.js?v=ed17e377"></script>
+  <link rel="stylesheet" href="../assets/css/styles.css?v=72b78a5d">
+  <script src="../assets/js/prefs.js?v=3a69da1f"></script>
   <script src="../assets/js/grain.js?v=96758569" defer></script>
-<script src="../assets/js/main.js?v=5dd17a47" defer></script>
+<script src="../assets/js/main.js?v=13675a1e" defer></script>
   <script src="../assets/js/motion.js?v=4d72113a" defer></script>
 </head>
 <body class="v2 case-h2">
@@ -52,17 +52,10 @@
       </button>
     </div>
     <div class="a11y-panel" id="a11y-panel" role="dialog" aria-labelledby="a11y-title" hidden>
-      <div class="a11y-panel__head"><p class="a11y-panel__title" id="a11y-title">Acessibilidade</p><button class="a11y-panel__x" type="button" data-a11y-close aria-label="Fechar">×</button></div>
-      <fieldset class="a11y-size"><legend>Tamanho do texto</legend>
-        <label><input type="radio" name="a11y-text" value="1"><span style="font-size:.875rem">A</span><span class="visually-hidden"> padrão</span></label>
-        <label><input type="radio" name="a11y-text" value="2"><span style="font-size:1rem">A</span><span class="visually-hidden"> grande</span></label>
-        <label><input type="radio" name="a11y-text" value="3"><span style="font-size:1.25rem">A</span><span class="visually-hidden"> muito grande</span></label>
-      </fieldset>
-      <label class="a11y-sw"><span>Alto contraste</span><input type="checkbox" role="switch" data-pref="contrast"><i aria-hidden="true"></i></label>
-      <label class="a11y-sw"><span>Reduzir movimento</span><input type="checkbox" role="switch" data-pref="motion"><i aria-hidden="true"></i></label>
-      <label class="a11y-sw"><span>Sublinhar links</span><input type="checkbox" role="switch" data-pref="links"><i aria-hidden="true"></i></label>
-      <label class="a11y-sw"><span>Mais espaço entre linhas</span><input type="checkbox" role="switch" data-pref="spacing"><i aria-hidden="true"></i></label>
-      <button class="a11y-panel__reset" type="button" data-a11y-reset>Restaurar padrão</button>
+      <div class="a11y-panel__head"><span class="a11y-panel__ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.6" r="1.6"/><path d="M5.5 8.2l6.5 1.4 6.5-1.4M12 9.6v4.2M12 13.8l-2.8 5.6M12 13.8l2.8 5.6"/></svg></span><div class="a11y-panel__hd"><p class="a11y-panel__title" id="a11y-title">Acessibilidade</p><p class="a11y-panel__sub">Ajuste o site do seu jeito</p></div><button class="a11y-panel__x" type="button" data-a11y-close aria-label="Fechar">×</button></div>
+      <fieldset class="a11y-size"><legend>Tamanho do texto</legend><label><input type="radio" name="a11y-text" value="1"><span><svg class="a11y-chk" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>100%</span></label><label><input type="radio" name="a11y-text" value="2"><span><svg class="a11y-chk" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>125%</span></label><label><input type="radio" name="a11y-text" value="3"><span><svg class="a11y-chk" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>150%</span></label></fieldset>
+      <div class="a11y-sws"><label class="a11y-sw"><span>Alto contraste</span><input type="checkbox" role="switch" data-pref="contrast"><i aria-hidden="true"></i></label><label class="a11y-sw"><span>Espaçamento de texto</span><input type="checkbox" role="switch" data-pref="spacing"><i aria-hidden="true"></i></label><label class="a11y-sw"><span>Fonte legível</span><input type="checkbox" role="switch" data-pref="font"><i aria-hidden="true"></i></label><label class="a11y-sw"><span>Guia de leitura</span><input type="checkbox" role="switch" data-pref="guide"><i aria-hidden="true"></i></label><label class="a11y-sw"><span>Pausar animações</span><input type="checkbox" role="switch" data-pref="motion"><i aria-hidden="true"></i></label><label class="a11y-sw"><span>Cursor padrão</span><input type="checkbox" role="switch" data-pref="cursor"><i aria-hidden="true"></i></label></div>
+      <button class="a11y-panel__reset" type="button" data-a11y-reset>Restaurar padrões</button>
     </div>
   </nav>
 </header>
