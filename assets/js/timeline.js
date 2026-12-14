@@ -21,7 +21,7 @@
   function ease(f) { f = clamp(f, 0, 1); return f < .5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2; }
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-timeline]"), function (host) {
-    var cv = host.querySelector(".tl__canvas"), items = Array.prototype.slice.call(host.querySelectorAll(".tl__item"));
+    var cv = host.querySelector(".tl__canvas"), items = Array.prototype.slice.call(host.querySelectorAll(".tl__item")), mainN = host.querySelectorAll(".tl__item:not(.tl__item--sec)").length || items.length;
     if (!cv || !cv.getContext || !items.length) return;
     var g = cv.getContext("2d"), W = 0, H = 0, lx = 0, ys = [], p = 0, tp = 0, visible = true, running = false, lastK = -1;
     var r = rng(2), Q = [];
@@ -44,10 +44,10 @@
     function head() { if (p < 0) return lerp(ys[0] - 60, ys[0], p + 1); var k = Math.min(Math.floor(p), ys.length - 1), f = p - k; return k >= ys.length - 1 ? ys[k] : lerp(ys[k], ys[k + 1], ease(f)); }
 
     function render(now) {
-      var t = reduce ? 0 : now / 1000, dk = isDark(), NAVY = dk ? "#9cc2e2" : "#0b4875", LIGHT = dk ? "#2c4357" : "#d6cbbd";
+      var t = reduce ? 0 : now / 1000, dk = isDark(), NAVY = dk ? "#acccea" : "#2f6592", LIGHT = dk ? "#2c4357" : "#d6cbbd";
       p = reduce ? tp : p + (tp - p) * .12;
       g.clearRect(0, 0, W, H);
-      var top = ys[0] - 70, bot = ys[ys.length - 1], span = bot - top, hy = head(), maxA = W * .46;
+      var top = ys[0] - 70, bot = ys[mainN - 1], last = ys[ys.length - 1], span = bot - top, hy = head(), maxA = W * .46;
       // rail
       g.fillStyle = dk ? "rgba(223,232,239,.14)" : "rgba(16,39,59,.1)"; g.fillRect(lx - 1, ys[0], 2, bot - ys[0]);
       // the river runs the whole length: widest scatter at the top (most recent), a single file at the bottom (oldest).
@@ -63,11 +63,23 @@
         g.fillStyle = col(d.c, read ? lerp(.5, .2, fade) : .6, dk);
         g.beginPath(); g.arc(x, y, lerp(d.z, 2.2, calm), 0, 6.2832); g.fill();
       });
+      // earlier experience: same continuous rail, but grey and quieter (small grey nodes, a few slow grey points, no palette)
+      if (last > bot) {
+        var sEnd = last, GREY = dk ? [111, 130, 148] : [150, 156, 162];
+        g.fillStyle = dk ? "rgba(223,232,239,.10)" : "rgba(16,39,59,.08)"; g.fillRect(lx - 1, bot, 2, sEnd - bot);
+        for (var j = 0; j < 14; j++) { var yy = bot + 20 + ((j * 0.137 + t * .01) % 1) * (sEnd - bot - 10), xx = lx + Math.sin(j * 2.3 + t * .6) * 5;
+          g.fillStyle = "rgba(" + GREY.join(",") + "," + (dk ? .45 : .5) + ")"; g.beginPath(); g.arc(xx, yy, 1.6, 0, 6.2832); g.fill(); }
+      }
       // stage nodes
+      // rings that fill as you read: unread = hollow ring, read = filled, current = filled + pulsing halo
+      var RING = dk ? "#5f8fb7" : "#7aa6cc", BG = dk ? "#0e1c29" : "#f3efea", kC = clamp(Math.round(p), -1, items.length - 1);
       ys.forEach(function (y, i) {
         var on = p >= i - .5;
-        g.fillStyle = on ? NAVY : LIGHT; g.beginPath(); g.arc(lx, y, on ? 6.5 : 5.5, 0, 6.2832); g.fill();
-        if (on) { g.fillStyle = dk ? "#0e1c29" : "#faf8f5"; g.beginPath(); g.arc(lx, y, 2.2, 0, 6.2832); g.fill(); }
+        g.fillStyle = BG; g.beginPath(); g.arc(lx, y, 7, 0, 6.2832); g.fill();
+        var pre = i >= mainN, FILL = pre ? (dk ? "#6f8294" : "#969ca2") : NAVY, RG = pre ? FILL : RING;
+        if (on) { g.fillStyle = FILL; g.beginPath(); g.arc(lx, y, 7, 0, 6.2832); g.fill(); }
+        else { g.strokeStyle = RG; g.lineWidth = 2; g.beginPath(); g.arc(lx, y, 6, 0, 6.2832); g.stroke(); }
+        if (i === kC && !reduce) { var ph = (t % 2) / 2; g.save(); g.globalAlpha = .45 * (1 - ph); g.strokeStyle = FILL; g.lineWidth = 2; g.beginPath(); g.arc(lx, y, 7 + 7 * ph, 0, 6.2832); g.stroke(); g.restore(); }
       });
       var kN = clamp(Math.round(p), -1, items.length - 1);
       if (kN !== lastK) { lastK = kN; items.forEach(function (it, i) { it.classList.toggle("is-on", i === kN); it.classList.toggle("is-past", i < kN); }); }

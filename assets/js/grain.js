@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   if (!window.requestAnimationFrame || !document.createElement("canvas").getContext) return;
-  var MW = 64, MH = 36, TILE = 256;
+  var MW = 64, MH = 36, TILE = 256, GS = 0.75;
   var root = document.documentElement;
   var cv = document.createElement("canvas");
   cv.className = "pg-grain"; cv.setAttribute("aria-hidden", "true");
@@ -42,7 +42,7 @@
   }
 
   function size() {
-    var d = Math.min(2, window.devicePixelRatio || 1);
+    var d = 2; // always render at 2× (finer grain on 1× screens too)
     cv.width = Math.round(window.innerWidth * d); cv.height = Math.round(window.innerHeight * d);
     pat = null;
   }
@@ -93,7 +93,7 @@
     g.imageSmoothingEnabled = true; g.drawImage(mk, 0, 0, W, H);
     g.globalCompositeOperation = "source-in";
     var ox = still ? 0 : (t * 0.004) % TILE, oy = still ? 0 : (t * 0.003) % TILE;
-    g.save(); g.translate(-ox, -oy); g.globalAlpha = 0.9; g.fillStyle = pat; g.fillRect(0, 0, W + TILE, H + TILE); g.restore();
+    g.save(); g.scale(GS, GS); g.translate(-ox, -oy); g.globalAlpha = 0.9; g.fillStyle = pat; g.fillRect(0, 0, W / GS + TILE, H / GS + TILE); g.restore(); // GS < 1: smaller grain
     // recolour the grain with the smooth shade field (source-atop keeps the grain's shape and only changes its colour)
     var SH = SHADES[isDark() ? "dark" : "light"], cdd = cd.data;
     for (y = 0; y < CH; y++) for (x = 0; x < CW; x++) {
