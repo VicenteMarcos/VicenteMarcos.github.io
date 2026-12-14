@@ -1,5 +1,5 @@
 /* About page portrait: the same data points as the home hero's (a) "Caos" stage, drifting around the photo.
-   Circles, squares and diamonds in tones of the three base colours (blue, olive, framboesa); they ride slow
+   Circles, squares and diamonds in tones of the three base colours (blue, teal, amarelo ouro); they ride slow
    currents, speed up and slow down, grow and shrink, squares and diamonds turn on their own axis, and each
    leaves a thin trail that is always closer to the background than its point. While the pointer hovers the
    area, the points near it gather closer and connect with thin lines (a tap does the same for a moment on touch screens).
@@ -22,8 +22,8 @@
   }
   var SHADES = [
     ladder([11, 72, 117], [200, 218, 232], [58, 104, 146], [216, 231, 243]),
-    ladder([86, 107, 22], [222, 230, 192], [104, 130, 36], [228, 238, 198]),
-    ladder([155, 44, 92], [245, 208, 224], [176, 74, 120], [250, 216, 230])
+    ladder([29, 107, 99], [207, 232, 227], [63, 150, 140], [214, 240, 235]),
+    ladder([150, 108, 8], [245, 228, 180], [196, 150, 40], [250, 232, 186])
   ];
   // marks fade by moving toward the page colour, never by transparency
   function col(c, w) {
@@ -128,12 +128,12 @@
   }
 
   // hover: points near the pointer connect to each other; links fade with distance and when the pointer leaves
-  // hero tones for the threads (Síntese stage): blue, olive, framboesa, each with its dark-page version
-  var LINK_C = [{ l: [95, 143, 183], d: [107, 151, 189] }, { l: [122, 148, 48], d: [181, 204, 106] }, { l: [168, 54, 106], d: [229, 139, 176] }];
+  // hero tones for the threads (Síntese stage): blue, teal, amarelo ouro, each with its dark-page version
+  var LINK_C = [{ l: [95, 143, 183], d: [107, 151, 189] }, { l: [47, 138, 128], d: [127, 209, 196] }, { l: [196, 145, 15], d: [240, 195, 78] }];
   // dark page: threads vary between two light tones of each colour (never toward dark shades)
-  var LINK_DK = [[[41, 62, 82], [51, 70, 88]], [[48, 64, 54], [56, 72, 62]], [[58, 50, 68], [67, 60, 77]]];
+  var LINK_DK = [[[41, 62, 82], [51, 70, 88]], [[38, 66, 68], [46, 76, 78]], [[62, 58, 42], [72, 67, 48]]];
   // light page: between the identity colour and a deeper shade of it (always well above the background in contrast)
-  var LINK_LT = [[[216, 222, 226], [205, 213, 220]], [[222, 224, 202], [213, 216, 189]], [[234, 213, 218], [226, 202, 208]]];
+  var LINK_LT = [[[216, 222, 226], [205, 213, 220]], [[206, 226, 224], [192, 216, 213]], [[234, 225, 200], [226, 215, 186]]];
   function mixRGB(a, b, f) { return [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)]; }
   function links() {
     var RC = 170 * sc, LK = 96 * sc, near = [], dk = dark();
