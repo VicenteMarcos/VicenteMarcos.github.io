@@ -2558,8 +2558,8 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:min(40px,c
 /* 265 · menu contraído (rolagem): fundo translúcido com desfoque */
 html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html .pill-header.is-undock .pill-nav{background:color-mix(in srgb,var(--menu-bg) 72%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(1.2)!important;backdrop-filter:blur(16px) saturate(1.2)!important}
 
-/* 266 · contorno do bloco de case em hover: 1px */
-.pc::before{border-width:1px!important}
+/* 266 · contorno do bloco de case em hover: 2px */
+.pc::before{border-width:2px!important}
 
 /* 267 · paleta de 3 cores: estados (sim = verde-oliva, parcial = azul, não/atrito = amarelo ouro) com texto legível */
 .case3 .figure .stack100__seg--3{color:var(--ink)}
@@ -2677,3 +2677,8 @@ html .pill-header .pill-nav__item:not([aria-current]):hover,html .pill-header:no
 /* título do hero em Poppins: cabe numa linha do tablet ao desktop */
 @media (min-width:761px){.hx__name{font-size:min(var(--t-80,80px),calc((100vw - 64px)/12.6))!important}}
 .hx__word:has(.m-caos){clip-path:inset(-.35em -.4em)}
+/* 281 — case hover: diagonal suave com o tom do contorno */
+.pc{--pc-grad:linear-gradient(135deg,color-mix(in srgb,var(--thumb-hue) 24%,transparent) 0%,color-mix(in srgb,var(--thumb-hue) 9%,transparent) 55%,transparent 100%)}
+.pc:focus-within::before{background-image:var(--pc-grad)!important}
+@media (hover:hover){.pc:hover::before{background-image:var(--pc-grad)!important}}
+.a11y-contrast .pc:hover::before,.a11y-contrast .pc:focus-within::before{background-image:none!important}
