@@ -11,11 +11,11 @@
   var reduce = window.mvPrefs ? window.mvPrefs.reduce() : !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var dark = !!(window.mvPrefs && window.mvPrefs.dark());
   // dark mode: navy/ink marks would vanish on the dark page, so lift dark colours toward a pale blue
-  var OLV_DK = [127, 209, 196], FRB_DK = [240, 195, 78];
+  var OLV_DK = [181, 204, 106], FRB_DK = [240, 195, 78];
   function toneArr(c) { // the colour as drawn: contrast colours swap to their dark-page versions; blues are lifted
     if (dark && c.k === "hi") return OLV_DK;
     if (dark && c.k === "act") return FRB_DK;
-    if (dark && c.dk) return c.dk; // tonal variants of teal / amarelo ouro carry their own dark-page colour
+    if (dark && c.dk) return c.dk; // tonal variants of olive / amarelo ouro carry their own dark-page colour
     if (!dark || c.raw) return c;
     var l = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255, k = l < 0.4 ? 0.78 : 0.1;
     return [c[0] + (214 - c[0]) * k, c[1] + (228 - c[1]) * k, c[2] + (240 - c[2]) * k];
@@ -131,14 +131,14 @@
 
   /* ---------------- palette & geometry ---------------- */
   var INK = [16, 39, 59], VIOLET = [11, 72, 117], LAV = [95, 143, 183], LAV2 = [175, 198, 216], SIENNA = [158, 189, 214], PEACH = [172, 198, 219], SUN = [172, 198, 219], PAPER = [250, 248, 245];
-  var OLV = [47, 138, 128], FRB = [196, 145, 15]; OLV.k = "hi"; FRB.k = "act"; // verde-água = dado em destaque · amarelo ouro = ação
-  // tonal ladders of the three base colours (dark → light); teal and amarelo ouro variants carry their dark-page colour
+  var OLV = [122, 148, 48], FRB = [196, 145, 15]; OLV.k = "hi"; FRB.k = "act"; // verde-oliva = dado em destaque · amarelo ouro = ação
+  // tonal ladders of the three base colours (dark → light); olive and amarelo ouro variants carry their dark-page colour
   function tn(c, d) { c.dk = d; return c; }
   // seven tones per base colour, from very dark to very light; each carries its own dark-page version
   function ladder(a, b, da, db) { var out = []; for (var q = 0; q < 7; q++) { var f = q / 6; out.push(tn([lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)], [lerp(da[0], db[0], f), lerp(da[1], db[1], f), lerp(da[2], db[2], f)])); } return out; }
   var SHADES = [
     ladder([11, 72, 117], [200, 218, 232], [58, 104, 146], [216, 231, 243]),
-    ladder([29, 107, 99], [207, 232, 227], [63, 150, 140], [214, 240, 235]),
+    ladder([86, 107, 22], [222, 230, 192], [104, 130, 36], [228, 238, 198]),
     ladder([150, 108, 8], [245, 228, 180], [196, 150, 40], [250, 232, 186])
   ];
   function shade(h, i) { return SHADES[h][((i * 5) % 7 + 7) % 7]; }
@@ -233,11 +233,11 @@
   var NODES = [
     sp(70, 190, 26, 26, 13, 0, INK),          // start
     sp(178, 190, 70, 92, 10, 0, SHADES[0][3]),  // screen A · light blue
-    sp(305, 190, 70, 92, 10, 0, SHADES[1][4]),  // screen B · pale teal
+    sp(305, 190, 70, 92, 10, 0, SHADES[1][4]),  // screen B · pale olive
     sp(432, 190, 46, 46, 4, 45, FRB),   // decision · amarelo ouro: the point where the person acts
     sp(560, 190, 70, 92, 10, 0, SHADES[0][2]),  // screen C · mid blue
     sp(432, 382, 70, 92, 10, 0, SHADES[2][5]),  // help screen · pale amarelo ouro (the detour)
-    sp(560, 382, 26, 26, 13, 0, OLV)          // end · the result, in verde-água
+    sp(560, 382, 26, 26, 13, 0, OLV)          // end · the result, in verde-oliva
   ];
   var PATHS = [
     [[83, 190], [143, 190]], [[213, 190], [270, 190]], [[340, 190], [399, 190]], [[465, 190], [525, 190]],
@@ -274,7 +274,7 @@
       else {
         var j2 = dot++, back = j2 % 4 === 3, f = ((j2 * 0.61803) + (reduce ? 0 : NOW / 1000 * 0.055)) % 1;
         var p = back ? along(BACK, f) : along(MAIN, f);
-        out[i] = sp(p[0], p[1], 6, 6, 3, 0, back ? SHADES[2][1 + j2 % 4] : SHADES[j2 % 3 === 1 ? 1 : 0][(j2 * 2) % 5], 1); // people moving through: blue and teal tones forward, amarelo ouro on the way back
+        out[i] = sp(p[0], p[1], 6, 6, 3, 0, back ? SHADES[2][1 + j2 % 4] : SHADES[j2 % 3 === 1 ? 1 : 0][(j2 * 2) % 5], 1); // people moving through: blue and olive tones forward, amarelo ouro on the way back
       }
     });
     return out;
@@ -443,7 +443,7 @@
   var WF = [0.46, 0.12, 0.08, 0.06, 0.05];
   // dark mode: a ladder of distinct blues (light enough that tone() barely shifts them): base · four improvements, each a step lighter · total
   var WF_BASE_DK = [52, 88, 122]; WF_BASE_DK.raw = true; // first bar: deepest blue of the ladder (kept as is, not lifted by tone())
-  var WF_TOT = OLV, WF_TOT_DK = OLV; // total = dado em destaque (verde-água)
+  var WF_TOT = OLV, WF_TOT_DK = OLV; // total = dado em destaque (verde-oliva)
   var WF_DK = [WF_BASE_DK, [95, 143, 183], [118, 160, 198], [140, 179, 213], [163, 199, 229], WF_TOT_DK];                         // D: baseline + four improvements
   var FUN_W = [1, 0.72, 0.52, 0.38, 0.28];
   var GAUGE = [0.85, 0.7, 0.58];
