@@ -11,7 +11,7 @@
 @keyframes hx-dot{0%{opacity:0;transform:translateY(-1.5em) scale(.4)}45%{opacity:1;transform:none}75%{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(3)}}
 @keyframes hx-ink{0%{-webkit-text-fill-color:transparent}to{-webkit-text-fill-color:currentColor}}
 @keyframes hx-px{0%,to{opacity:0}30%,60%{opacity:.9}}
-@keyframes cb-tint{0%,to{--cb-c:#1a3550}33%{--cb-c:#3a2442}66%{--cb-c:#203a2c}}
+@keyframes cb-tint{0%,to{--cb-c:#1a3550}33%{--cb-c:#3d3420}66%{--cb-c:#1a3a3a}}
 @font-face{font-family:"Poppins";src:url(../fonts/poppins-400.woff)format("woff");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Poppins";src:url(../fonts/poppins-400-italic.woff)format("woff");font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:"Poppins";src:url(../fonts/poppins-500.woff)format("woff");font-weight:500;font-style:normal;font-display:swap}
@@ -1523,8 +1523,8 @@ html.viewer-open{overflow:hidden}
 @media (max-width:760px){
   .srail .shot__exp{top:8px}
 }
-:root{--pos-bg:#e4f3ea;--pos-fg:#1f6b3c;--pos:#2b7a4f;--pos-soft:#a9d8bb;--warn-bg:#fbf1dc;--warn-fg:#85570a;--warn:#c98a12;--neg-bg:#fbe6e4;--neg-fg:#a8322a;--neg:#c8473d;--neg-soft:#eba59e;--c-no:#a8322a}
-:root[data-theme=dark]{--pos-bg:rgba(76, 175, 116, .16);--pos-fg:#86d4a6;--pos:#5fbf86;--pos-soft:#2f6b4a;--warn-bg:rgba(226, 170, 60, .16);--warn-fg:#f0c36b;--warn:#e0a63a;--neg-bg:rgba(232, 104, 94, .16);--neg-fg:#f2a29b;--neg:#e8776d;--neg-soft:#8f3b34;--c-no:#f2a29b}
+:root{--pos-bg:#d5ebe7;--pos-fg:#1d6b63;--pos:#237a71;--pos-soft:#9fd1c9;--warn-bg:#dde8f1;--warn-fg:#0b4875;--warn:#5f8fb7;--neg-bg:#f7ebcc;--neg-fg:#7d5a00;--neg:#c4910f;--neg-soft:#ecd08a;--c-no:#7d5a00}
+:root[data-theme=dark]{--pos-bg:rgba(127, 209, 196, .16);--pos-fg:#9ee3d7;--pos:#5fc2b5;--pos-soft:#2a5f59;--warn-bg:rgba(122, 166, 204, .16);--warn-fg:#9cc2e2;--warn:#7aa6cc;--neg-bg:rgba(240, 195, 78, .16);--neg-fg:#f0c34e;--neg:#d9a520;--neg-soft:#6b5420;--c-no:#f0c34e}
 .diverge__yes .diverge__bar{background:var(--pos);color:#fff}
 :root[data-theme=dark] .diverge__yes .diverge__bar{color:#0e1c29}
 .diverge__row.is-weak .diverge__yes .diverge__bar{background:var(--pos-soft);color:var(--ink)}
@@ -2554,3 +2554,14 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:min(40px,c
 .about-hero__lead,.v2 .about-hero__lead{max-width:576px!important;margin:0 0 16px!important;font-size:16px!important;line-height:24px!important;color:var(--ink-2)!important}
 .about-hero__prose{margin-top:0!important;max-width:576px!important}
 .about-hero__prose p{margin:0 0 16px!important}
+
+/* 265 · menu contraído (rolagem): fundo translúcido com desfoque */
+html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html .pill-header.is-undock .pill-nav{background:color-mix(in srgb,var(--menu-bg) 72%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(1.2)!important;backdrop-filter:blur(16px) saturate(1.2)!important}
+
+/* 266 · contorno do bloco de case em hover: 1px */
+.pc::before{border-width:1px!important}
+
+/* 267 · paleta de 3 cores: estados (sim = verde-água, parcial = azul, não/atrito = amarelo ouro) com texto legível */
+.case3 .figure .stack100__seg--3{color:var(--ink)}
+:root[data-theme=dark] .diverge .diverge__yes .diverge__bar,:root[data-theme=dark] .diverge__yes .diverge__bar,:root[data-theme=dark] .case3 .figure .stack100__seg--1{color:#0e1c29!important}
+:root[data-theme=dark] .case3 .figure .stack100__seg--3{color:#0e1c29}

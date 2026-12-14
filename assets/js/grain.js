@@ -16,7 +16,8 @@
   // the grain's own colour field: a few shades of the page colour, blended smoothly across the screen (always darker than the page)
   var CW = 32, CH = 18, ck = document.createElement("canvas"); ck.width = CW; ck.height = CH;
   var cg = ck.getContext("2d"), cd = cg.createImageData(CW, CH);
-  var SHADES = { light: [[202, 191, 178], [186, 193, 204], [210, 200, 178], [180, 200, 196]], dark: [[40, 64, 90], [30, 74, 108], [70, 62, 40], [30, 72, 70]] };
+  // monochrome: a single shade of the page colour (light: a touch darker than the paper; dark: a touch lighter than the navy)
+  var SHADES = { light: [[206, 199, 190], [206, 199, 190], [206, 199, 190], [206, 199, 190]], dark: [[32, 56, 80], [32, 56, 80], [32, 56, 80], [32, 56, 80]] };
 
   function rng(s) { return function () { s |= 0; s = s + 0x6d2b79f5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   var R = rng(11), PERM = new Uint8Array(512), VAL = new Float32Array(256);
@@ -96,7 +97,7 @@
     // recolour the grain with the smooth shade field (source-atop keeps the grain's shape and only changes its colour)
     var SH = SHADES[isDark() ? "dark" : "light"], cdd = cd.data;
     for (y = 0; y < CH; y++) for (x = 0; x < CW; x++) {
-      var q = (y * CW + x) * 4, u = fbm(x / 9 + 3.1, y / 9 + 7.7, t / 22000) * 3, k0 = Math.min(2, Math.floor(u)), f = fade(u - k0), A0 = SH[k0], A1 = SH[k0 + 1];
+      var q = (y * CW + x) * 4, u = Math.max(0, Math.min(2.999, (fbm(x / 9 + 3.1, y / 9 + 7.7, t / 22000) - 0.22) / 0.56 * 3)), k0 = Math.min(2, Math.floor(u)), f = fade(u - k0), A0 = SH[k0], A1 = SH[k0 + 1];
       cdd[q] = lerp(A0[0], A1[0], f); cdd[q + 1] = lerp(A0[1], A1[1], f); cdd[q + 2] = lerp(A0[2], A1[2], f); cdd[q + 3] = 255;
     }
     cg.putImageData(cd, 0, 0);
