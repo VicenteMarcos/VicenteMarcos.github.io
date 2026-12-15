@@ -1842,8 +1842,8 @@ a:not(.btn):not(.hx__cta):not(.pc__more):not(.cb-act):not(.pill-nav__logo):not([
 .pc{--pc-grad:linear-gradient(135deg,color-mix(in srgb,var(--thumb-hue) 28%,transparent) 0%,color-mix(in srgb,var(--thumb-hue) 11%,transparent) 55%,color-mix(in srgb,var(--thumb-hue) 3%,transparent) 100%);--pc-grad:linear-gradient(135deg,color-mix(in srgb,var(--thumb-hue) 20%,transparent) 0%,color-mix(in srgb,var(--thumb-hue) 8%,transparent) 55%,color-mix(in srgb,var(--thumb-hue) 2%,transparent) 100%);--pc-grad:linear-gradient(135deg,color-mix(in srgb,var(--thumb-hue) 34%,transparent) 0%,color-mix(in srgb,var(--thumb-hue) 14%,transparent) 28%,color-mix(in srgb,var(--thumb-hue) 8%,transparent) 55%,color-mix(in srgb,var(--thumb-hue) 2%,transparent) 100%);--pc-grad:linear-gradient(135deg,color-mix(in srgb,var(--thumb-hue) 27%,transparent) 0%,color-mix(in srgb,var(--thumb-hue) 11%,transparent) 28%,color-mix(in srgb,var(--thumb-hue) 8%,transparent) 55%,color-mix(in srgb,var(--thumb-hue) 2%,transparent) 100%)}
 .pc .pc__title a:not(#_){text-decoration-color:var(--thumb-hue)!important}
 @media (hover:none){:root .pc:hover::before{box-shadow:none!important}}
-:root .pc:focus-within::before,:root .pc:hover::before{box-shadow:-8px -8px 24px -12px rgba(64,76,88,.15),0 0 28px -6px rgba(64,76,88,.14),0 0 6px -2px rgba(64,76,88,.05)!important}
-:root[data-theme=dark] .pc:focus-within::before,:root[data-theme=dark] .pc:hover::before{box-shadow:-8px -8px 24px -12px rgba(0,8,16,.42),0 0 28px -6px rgba(0,8,16,.38),0 0 6px -2px rgba(0,8,16,.17)!important}
+:root .pc:focus-within::before,:root .pc:hover::before{box-shadow:-8px -8px 24px -12px rgba(64,76,88,.09),0 0 28px -6px rgba(64,76,88,.08),0 0 6px -2px rgba(64,76,88,.03)!important}
+:root[data-theme=dark] .pc:focus-within::before,:root[data-theme=dark] .pc:hover::before{box-shadow:-8px -8px 24px -12px rgba(0,8,16,.26),0 0 28px -6px rgba(0,8,16,.24),0 0 6px -2px rgba(0,8,16,.1)!important}
 :root.a11y-contrast .pc:focus-within::before,:root.a11y-contrast .pc:hover::before{box-shadow:none!important}
 @media (hover:none){:root .pc:hover::before{box-shadow:none!important}}
 :root{--ic-on-page:rgba(11,72,117,.16)}
@@ -1905,3 +1905,5 @@ html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html
 /* 278 · barra de leitura do case com fonte menor: número e título da etapa em 13px */
 .case3__mtxt{font-size:13px!important}
 .case3__mtxt b{font-size:13px!important}
+/* 279 · número da etapa no mesmo tamanho visual do título: mesma família (Lato), 13px, negrito */
+.case3__mtxt b{font-family:var(--sans,Lato),Lato,system-ui,sans-serif!important;font-size:13px!important;font-weight:700!important;letter-spacing:0!important}
