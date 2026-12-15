@@ -831,10 +831,11 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
     if (off()) { [name, bio, blk].forEach(function (e) { e && (e.style.filter = e.style.opacity = e.style.scale = ""); }); return; }
     var vh = innerHeight, bt = (bio || blk).getBoundingClientRect().top;
     [name].forEach(function (el) { var r = el.getBoundingClientRect(), kn = cl((r.bottom - bt + 160) / (r.height + 200)) * cl(scrollY / 140); set(el, kn); if (kn > 0.01) el.style.opacity = Math.max(0, 1 - kn * 2.2).toFixed(3); /* nome some mais rápido: some de vez com pouco menos da metade do desfoque */ /* começa a desfocar quando o bloco se aproxima (160px antes) e termina ao cobrir */ });
-    if (bio) { var bt2 = bio.getBoundingClientRect().top, p = cl(scrollY / Math.max(1, bt2 + scrollY - vh * 0.02)); /* texto: cresce até um pico no meio do caminho e volta ao tamanho normal antes de desfocar */
+    var nav = document.querySelector(".pill-nav"), mb = nav ? nav.getBoundingClientRect().bottom : 80, FD = 80; /* o texto some por completo antes de alcançar o menu */
+    if (bio) { var bt2 = bio.getBoundingClientRect().top, p = cl(scrollY / Math.max(1, bt2 + scrollY - mb - FD)); /* cresce e volta ao normal antes de começar a sumir */ /* texto: cresce até um pico no meio do caminho e volta ao tamanho normal antes de desfocar */
       var bw = bio.offsetWidth || 1, cap = Math.max(0, Math.min(0.06, (document.documentElement.clientWidth - 48) / bw - 1)); /* pico de no máximo 6%, sem passar da margem de 24px */
-      set(bio, cl((0.02 - bt2 / vh) / 0.35), Math.sin(Math.PI * p) * cap / 0.25); }
-    var s1 = bio ? Math.max(0, bio.getBoundingClientRect().top + scrollY - vh * 0.02) : 0; /* o bloco frase + hero só começa a crescer depois que o texto volta ao tamanho normal */
+      var kb = cl((mb + FD - bt2) / FD); set(bio, kb, Math.sin(Math.PI * p) * cap / 0.25); if (kb > 0.01) bio.style.opacity = (1 - kb).toFixed(3); }
+    var s1 = bio ? Math.max(0, bio.getBoundingClientRect().top + scrollY - mb - FD) : 0; /* o bloco frase + hero só começa a crescer depois que o texto volta ao tamanho normal */
     var t = blk.getBoundingClientRect().top / vh; set(blk, cl((0.02 - t) / 0.35), cl((scrollY - s1) / (vh * 0.6)));
   }
   [name, bio, blk].forEach(function (el) { if (el) el.style.willChange = "filter, opacity, scale"; });
