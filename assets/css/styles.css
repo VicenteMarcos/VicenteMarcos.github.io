@@ -1899,3 +1899,13 @@ html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html
 #contato,#projetos{translate:0 calc(var(--hx-rise,0px)*(1 - var(--hx-p,0)))}
 #projetos{z-index:3}
 @media (min-width:761px){html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:round(down,min(44px,calc((100vw - 48px)/23.6)),4px)!important}html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down,min(48px,calc((100vw - 48px)/18.2)),4px)!important}}
+/* 294 · menu contraído abraça o conteúdo (como auto layout): largura = conteúdo + respiro igual dos dois lados; itens no tamanho do próprio texto, espaçamento fixo entre eles */
+.pill-header.is-scrolled .pill-nav{justify-content:flex-start!important;gap:8px!important;padding:8px!important}
+.pill-header.is-scrolled .pill-nav__list{flex:none!important;gap:0!important}
+.pill-header.is-scrolled .pill-nav__list li{flex:none!important}
+.pill-header.is-scrolled .pill-nav__list .pill-nav__item{width:auto!important;padding:0 16px!important}
+.pill-header.is-scrolled .pill-nav .lang-switch{margin-left:12px!important}
+.pill-header.is-scrolled .pill-nav .lang-switch::before{left:-10px}
+@media (max-width:760px){.pill-header.is-scrolled .pill-nav{width:max-content!important;max-width:calc(100% - 24px)!important;gap:4px!important;padding:4px!important}.pill-header.is-scrolled .pill-nav__list .pill-nav__item{padding:0 12px!important}.pill-header.is-scrolled .pill-nav .lang-switch{margin-left:8px!important}.pill-header.is-scrolled .pill-nav .lang-switch::before{left:-6px}}
+@media (max-width:360px){.pill-header.is-scrolled .pill-nav{gap:0!important}.pill-header.is-scrolled .pill-nav__list .pill-nav__item{padding:0 8px!important}.pill-header.is-scrolled .pill-nav .lang-switch{margin-left:6px!important}.pill-header.is-scrolled .pill-nav .lang-switch::before{left:-3px}}
+@media (max-width:340px){.pill-header.is-scrolled .pill-nav__list .pill-nav__item{padding:0 6px!important}.pill-header.is-scrolled .pill-nav .lang-switch{margin-left:4px!important}.pill-header.is-scrolled .pill-nav{padding-right:4px!important}}
