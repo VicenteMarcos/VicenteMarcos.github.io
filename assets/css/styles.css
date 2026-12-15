@@ -1758,8 +1758,8 @@ a{color:var(--acc2)}
 .pill-nav__logo:hover .pill-nav__brand{text-decoration-color:var(--acc2-line)}
 .progress,.steps__dots i.is-on,.stp__dot.is-on::before{background:var(--acc2-fill)!important}
 .case3__track--ruler a.is-on .case3__tl,.case3__track--ruler a.is-on::before{background:var(--acc2-fill)!important;color:var(--on-acc2)!important}
-body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(90% 85%at 5%0,rgba(122,166,204,.36),transparent 72%),radial-gradient(80% 80%at 100% 30%,rgba(217,165,32,.22),transparent 72%),radial-gradient(95% 75%at 35% 115%,rgba(122,148,48,.22),transparent 72%)}
-:root[data-theme=dark] body::before{background:radial-gradient(90% 85%at 5%0,rgba(61,106,143,.58),transparent 72%),radial-gradient(80% 80%at 100% 30%,rgba(217,165,32,.16),transparent 72%),radial-gradient(95% 75%at 35% 115%,rgba(122,148,48,.2),transparent 72%)}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(90% 85%at 5%0,rgba(122,166,204,.48),transparent 72%),radial-gradient(80% 80%at 100% 30%,rgba(217,165,32,.3),transparent 72%),radial-gradient(95% 75%at 35% 115%,rgba(122,148,48,.3),transparent 72%)}
+:root[data-theme=dark] body::before{background:radial-gradient(90% 85%at 5%0,rgba(61,106,143,.74),transparent 72%),radial-gradient(80% 80%at 100% 30%,rgba(217,165,32,.22),transparent 72%),radial-gradient(95% 75%at 35% 115%,rgba(122,148,48,.27),transparent 72%)}
 :root.a11y-contrast body::before{display:none}
 .hx__mono{background:#c5d8ea!important;color:#0b4875!important}
 :root[data-theme=dark] .hx__mono{background:#1e3a55!important;color:#bcd7ee!important}
@@ -1852,13 +1852,6 @@ a:not(.btn):not(.hx__cta):not(.pc__more):not(.cb-act):not(.pill-nav__logo):not([
 .pc:focus-within .pc__ic,.pc:hover .pc__ic,:root[data-theme=dark] .pc:focus-within .pc__ic,:root[data-theme=dark] .pc:hover .pc__ic{background:var(--act-soft)!important}
 @media (hover:none){.pc:hover .pc__ic{background:var(--ic-on-page)!important}}
 #projetos::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--thumb-line)}
-/* 264 · foco no topo: degradês escuros nas bordas (laterais, alto e cantos) conduzem o olhar ao centro, ao nome, ao texto e ao hero; somem antes de "Cases" */
-:root{--fo-a:rgba(16,39,59,.11);--fo-b:rgba(16,39,59,.07)}
-:root[data-theme=dark]{--fo-a:rgba(2,8,14,.5);--fo-b:rgba(2,8,14,.32)}
-.hx::before{content:"";position:absolute;left:0;right:0;top:-84px;bottom:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(70% 80% at 50% 42%,transparent 38%,var(--fo-a) 100%),linear-gradient(90deg,var(--fo-b) 0,transparent 24%,transparent 76%,var(--fo-b) 100%),linear-gradient(var(--fo-b),transparent 30%);
-  -webkit-mask-image:linear-gradient(#000 55%,transparent 100%);mask-image:linear-gradient(#000 55%,transparent 100%)}
-:root.a11y-contrast .hx::before{display:none}
 #projetos-title{font-size:36px!important;line-height:44px!important}
 @media (max-width:760px){#projetos-title{font-size:24px!important;line-height:28px!important}}
 /* 265 · mais respiro em volta da divisória de "Cases": 80px do hero à linha e da linha ao título no computador, 48px no celular */
@@ -1894,3 +1887,10 @@ html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html
 /* 271 · ícones direto sobre o fundo ainda mais marcados: azul a 24% no claro e azul-claro a 32% no escuro */
 :root{--ic-on-page:rgba(11,72,117,.24)!important}
 :root[data-theme=dark]{--ic-on-page:rgba(156,194,226,.32)!important}
+/* 272 · claro: ícones direto sobre o fundo com fundo mais claro que a página (quase branco, levemente azulado) e contorno azul fino para contrastar */
+:root:not([data-theme=dark]){--ic-on-page:#f6f9fc!important}
+:root:not([data-theme=dark]) .pc:not(:hover):not(:focus-within) .pc__ic,:root:not([data-theme=dark]) .tools__ic{box-shadow:inset 0 0 0 1px rgba(11,72,117,.28)}
+@media (hover:none){:root:not([data-theme=dark]) .pc .pc__ic{box-shadow:inset 0 0 0 1px rgba(11,72,117,.28)}}
+/* 273 · claro: ícones sobre o fundo em azul-claro sólido (#d6e3ef), sem contorno */
+:root:not([data-theme=dark]){--ic-on-page:#d6e3ef!important}
+:root:not([data-theme=dark]) .pc .pc__ic,:root:not([data-theme=dark]) .tools__ic{box-shadow:none!important}
