@@ -1899,4 +1899,9 @@ html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html
 @media (max-width:760px){.hx__bio{line-height:21px!important}}
 /* 276 · barra de leitura do case no celular: fundo translúcido (50% da cor do menu, com desfoque) de borda a borda da tela, sumindo suavemente nas laterais até ficar totalmente transparente */
 .case3__track--mobile{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.case3__track--mobile::before{content:"";position:absolute;top:0;bottom:0;left:calc((100% - 100vw)/2);right:calc((100% - 100vw)/2);z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--menu-bg) 50%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 48px,#000 calc(100% - 48px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 48px,#000 calc(100% - 48px),transparent 100%)}
+.case3__track--mobile::before{content:"";position:absolute;top:0;bottom:0;left:calc((100% - 100vw)/2);right:calc((100% - 100vw)/2);z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--menu-bg) 50%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%)}
+/* 277 · número da etapa na barra de leitura do case (ex.: 03/05) mais visível: Poppins seminegrito, sem itálico, um pouco maior, algarismos de mesma largura */
+.case3__mtxt b{font-style:normal!important;font-weight:600!important;font-size:15px!important;letter-spacing:.02em;font-variant-numeric:tabular-nums;margin-right:6px!important}
+/* 278 · barra de leitura do case com fonte menor: número e título da etapa em 13px */
+.case3__mtxt{font-size:13px!important}
+.case3__mtxt b{font-size:13px!important}
