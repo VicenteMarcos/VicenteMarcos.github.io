@@ -839,8 +839,16 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
     /* frase "Transformo…": mesmo comportamento do texto (cresce e volta ao normal, depois some antes do menu), mas dentro do bloco com o hero; começa quando o texto termina de diminuir */
     var s2 = s1, s3 = s1;
     if (tag) { var tt = tag.getBoundingClientRect().top, e2 = Math.max(s1 + 1, tt + scrollY - mb - FD), pt = cl((scrollY - s1) / (e2 - s1));
-      var lft = 1e9, rgt = -1e9; [].forEach.call(tag.querySelectorAll('.hx__l'), function (l) { var rg = document.createRange(); rg.selectNodeContents(l); [].forEach.call(rg.getClientRects(), function (q) { if (q.width) { lft = Math.min(lft, q.left); rgt = Math.max(rgt, q.right); } }); });
-      var tw = rgt > lft ? (rgt - lft) / (parseFloat(tag.style.scale) || 1) : (tag.offsetWidth || 1), /* largura das linhas de texto, não da caixa */ tcap = Math.max(0, Math.min(0.03, (document.documentElement.clientWidth - 48) / tw - 1)), tcx = 0;
+      /* largura máxima da frase: cada linha medida pelo texto, e na linha da palavra que muda soma-se a diferença até a palavra mais longa da lista (com a caixa que a envolve) */
+      var sc0 = parseFloat(tag.style.scale) || 1, wd = tag.querySelector(".hx__word"), wi = wd && wd.querySelector(".hx__word-in"), extra = 0, tw = 0;
+      if (wi) { var pr = document.createElement("span"), wcs = getComputedStyle(wi); pr.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font:" + wcs.font + ";letter-spacing:" + wcs.letterSpacing;
+        document.body.appendChild(pr); pr.textContent = wi.textContent; var curW = pr.getBoundingClientRect().width, maxW = curW;
+        (wd.getAttribute("data-words") || "").split(",").forEach(function (x) { pr.textContent = x; maxW = Math.max(maxW, pr.getBoundingClientRect().width); }); pr.remove(); extra = maxW - curW; }
+      [].forEach.call(tag.querySelectorAll(".hx__l"), function (l) { var rg = document.createRange(), L = 1e9, Rr = -1e9; rg.selectNodeContents(l); [].forEach.call(rg.getClientRects(), function (q) { if (q.width) { L = Math.min(L, q.left); Rr = Math.max(Rr, q.right); } });
+        if (Rr > L) tw = Math.max(tw, (Rr - L) / sc0 + (wd && l.contains(wd) ? extra : 0)); });
+      var ctn = document.querySelector("#projetos .container") || document.querySelector(".container"), util = document.documentElement.clientWidth - 48;
+      if (ctn) { var ccs = getComputedStyle(ctn); util = ctn.clientWidth - parseFloat(ccs.paddingLeft) - parseFloat(ccs.paddingRight); }
+      var tcap = tw ? Math.max(0, Math.min(0.03, util / tw - 1)) : 0; /* pico de até 3%, sem passar da área útil mesmo com a palavra mais longa */
       var kt = cl((mb + FD - tt) / FD); set(tag, kt, Math.sin(Math.PI * pt) * tcap / 0.25); if (kt > 0.01) tag.style.opacity = (1 - kt).toFixed(3); s2 = s1 + (e2 - s1) * 0.5; /* hero começa a crescer no pico da frase, bem antes de ela sumir */ s3 = e2; }
     /* hero: começa a crescer no pico da frase; desfoca ao sair pelo alto */
     if (stg) { var sr = stg.getBoundingClientRect(), t = sr.top / vh; set(stg, cl((0.02 - t) / 0.35), cl((scrollY - s2) / (vh * 0.6)) * 2.6); /* hero cresce até +65% */

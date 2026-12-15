@@ -330,7 +330,7 @@ mark{background:linear-gradient(transparent 55%,var(--lavender) 55%,var(--lavend
 .case3__track li+li,.hx__rail li+li,.pill-nav__list li+li{margin-top:0}
 .pill-nav__item{display:inline-flex;min-height:44px;padding:0 20px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:var(--t-16);white-space:nowrap;transition:background-color .15s var(--ease)}
 .pill-nav .lang-switch,.pill-nav__item:hover,.pill-nav__item[aria-current=page]{background:var(--paper-2)}
-.hx__tagline em{letter-spacing:-.01em;font-family:var(--serif);font-style:italic;font-weight:400}
+.hx__tagline em{letter-spacing:-.01em;font-family:var(--serif);font-style:italic;font-weight:400;color:var(--acc2)!important}
 .pill-nav .lang-switch{border:0;margin-left:4px}
 .pill-nav .lang-switch__item{min-height:36px}
 .v2 .progress{top:0;z-index:70}
@@ -645,7 +645,7 @@ svg circle.ix{transition:opacity .2s var(--ease),r .2s var(--ease)}
 .hx__name{font-size:var(--t-80);margin-bottom:var(--sp-32)}
 .hx__nm{font-family:var(--serif);letter-spacing:-.025em;color:var(--ultramarine)}
 .hx__info{display:block}
-.hx__bio{font-size:var(--t-18);line-height:1.6;color:var(--ink-2);--lh:1.6}
+.hx__bio{font-size:var(--t-18);color:var(--ink-2);--lh:1.6}
 .hx__info>.hx__links{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-top:var(--sp-28)}
 .hx__cta{gap:8px;border-radius:999px;background:var(--ultramarine);text-decoration:none;transition:background .2s ease}
 .hx__cta:hover{background:var(--ink)}
@@ -795,7 +795,8 @@ body:has(.case3__track--dots) .progress,body:has(.case3__track--ruler) .progress
 .case3__track--dots a.is-on{color:var(--ink);font-weight:700}
 .case3__track--dots a:hover{color:var(--ink)}
 .case3__track--dots .case3__tl{position:static;transform:none;opacity:1;padding:0;background:0 0;color:inherit;font-size:inherit;font-weight:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;pointer-events:none}
-.case3__mtxt b,.case3__track--dots .case3__tn{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--ultramarine);margin-right:4px}
+.case3__mtxt b,.case3__track--dots .case3__tn{font-family:var(--serif);color:var(--ultramarine)}
+.case3__track--dots .case3__tn{font-style:italic;font-weight:400;margin-right:4px}
 .case3__track--dots a:focus-visible{outline:2px solid var(--ultramarine);outline-offset:2px;border-radius:8px}
 [data-theme=dark] .case3__track{background:rgba(14,28,41,.94)}
 @media (max-width:760px){.case3__track--dots ol{display:grid;overflow:visible}.case3__track--dots li{flex:initial;min-width:0}.case3__track--dots .case3__tl{position:absolute;top:34px;left:50%;transform:translateX(-50%);opacity:0;max-width:none;transition:opacity .2s;right:auto}.case3__track--dots li:first-child .case3__tl{left:0;transform:none}.case3__track--dots li:last-child .case3__tl{left:auto;transform:none}.case3__track--dots a.is-on .case3__tl{opacity:1}.case3__track--dots li:last-child .case3__tl{right:0}.case3__track--dots a,.case3__track--dots li{position:static}.case3__track--dots .case3__tl,.case3__track--dots li:first-child .case3__tl,.case3__track--dots li:last-child .case3__tl{left:0;right:0;top:36px;transform:none;text-align:center}}
@@ -1169,7 +1170,9 @@ html.viewer-open{overflow:hidden}
 .about-hero__title,h1:not(.hx__name){font-size:80px;line-height:72px}
 .notfound h1,main>h1{font-size:80px}
 .section-head h2,.step__side h2{font-size:48px!important;line-height:48px!important}
-.case3__sub,.pc__title,.service h3{font-size:32px!important;line-height:36px!important;font-weight:700!important}
+.case3__sub{font-size:32px!important;line-height:36px!important}
+.case3__sub,.pc__title,.service h3{font-weight:700!important}
+.service h3{font-size:32px!important;line-height:36px!important}
 .case3 .rec h3,.finding h3,.jrail__h,.tl__title{font-size:24px!important;line-height:28px!important;font-weight:700!important}
 @media (max-width:760px){.about-hero__title,.notfound h1,h1:not(.hx__name){font-size:48px;line-height:48px}.section-head h2,.step__side h2{font-size:36px!important;line-height:40px!important}.case3__sub,.pc__title,.service h3{font-size:24px!important;line-height:28px!important}.case3 .rec h3,.finding h3,.jrail__h,.tl__title{font-size:20px!important;line-height:24px!important}}
 .figure,.project-card__media,.table-wrap,aside.note,button.shot{border-radius:var(--r-md)}
@@ -1187,8 +1190,7 @@ html.viewer-open{overflow:hidden}
 .a11y-contrast .contact-band .pattern{display:none}
 .hx__head{text-align:center}
 .hx__head .hx__name{margin-left:auto;margin-right:auto}
-.hx__bio,.hx__info{margin:0 auto}
-.hx__info{max-width:64ch}
+.hx__info{margin:0 auto;max-width:64ch}
 .hx__bio{max-width:48ch}
 .hx__info>.hx__links{justify-content:center}
 :root[data-theme=dark] .portrait--cst .portrait__img{box-shadow:0 0 0 6px #e8e1d9,0 0 0 7px rgba(232,225,217,.5),0 26px 50px -30px rgba(0,0,0,.6)}
@@ -1624,7 +1626,7 @@ html[lang^=en] .why__s::before{content:"Source: "}
 @media (max-width:760px){.pill-header .pill-nav{background:var(--menu-bg)!important}}
 .pc::before{content:"";position:absolute;z-index:-1;border:2px solid transparent;background:0 0;box-shadow:none;pointer-events:none;transition:border-color .25s var(--ease),background-color .25s var(--ease),box-shadow .3s var(--ease)}
 .pc:focus-within::before,.pc:hover::before{border-color:var(--thumb-hue);background:color-mix(in srgb,var(--card) 60%,transparent);box-shadow:0 20px 40px -20px rgba(120,100,80,.32),0 4px 8px -4px rgba(120,100,80,.12)}
-:root[data-theme=dark] .pc:focus-within::before,:root[data-theme=dark] .pc:hover::before{background:color-mix(in srgb,var(--card) 50%,transparent)}
+:root[data-theme=dark] .pc:focus-within::before,:root[data-theme=dark] .pc:hover::before{background:color-mix(in srgb,var(--card) 50%,transparent);background:color-mix(in srgb,var(--card-hi) 85%,transparent)}
 .pc{cursor:pointer;isolation:isolate}
 .pc .pc__title a::after{content:"";position:absolute;z-index:0}
 .pc .pc__more{position:relative;z-index:1}
@@ -1636,7 +1638,6 @@ html[lang^=en] .why__s::before{content:"Source: "}
 .pc .pc__title a::after,.pc::before{inset:-40px}
 @media (min-width:761px) and (max-width:1135px){.pc .pc__title a::after,.pc::before{inset:-40px -16px}}
 @media (max-width:760px){.pc .pc__title a::after,.pc::before{inset:-24px -16px}}
-:root[data-theme=dark] .pc:focus-within::before,:root[data-theme=dark] .pc:hover::before{background:color-mix(in srgb,var(--card-hi) 85%,transparent)}
 .case-h1{--case-hue:#5f8fb7;--case-ink:#0b4875;--case-on:#fff}
 .case-h2{--case-hue:#b8860b;--case-ink:#d9a520;--case-on:#10273b}
 .case-h3{--case-hue:#566b16;--case-ink:var(--hi);--case-on:#fff}
@@ -1693,8 +1694,7 @@ html[lang^=en] .why__s::before{content:"Source: "}
 .case3 .case3__cover,.case3 .case3__cover img,.pc .is-lx,.pc__media,.project-card__media,.project-card__media img{border-radius:24px!important}
 @media (max-width:760px){.case3 .case3__cover,.case3 .case3__cover img,.pc .is-lx,.pc__media,.project-card__media,.project-card__media img{border-radius:16px!important}}
 .pill-header.is-scrolled .pill-nav{padding:11px 23px!important}
-@media (max-width:760px){.pill-header .pill-nav,.pill-header.is-scrolled .pill-nav{padding:7px 23px!important}}
-@media (max-width:760px){.section:has(.project-grid){padding-bottom:94px!important}}
+@media (max-width:760px){.pill-header .pill-nav,.pill-header.is-scrolled .pill-nav{padding:7px 23px!important}.section:has(.project-grid){padding-bottom:94px!important}}
 @media (min-width:761px){.pill-header:not(.is-scrolled) .pill-nav .lang-switch::before{display:none!important;content:none!important}}
 .pill-header.is-scrolled .pill-nav .lang-switch::before{display:block!important;content:""!important}
 @media (max-width:760px){.pill-nav .lang-switch::before{display:block!important;content:""!important;left:-8px!important}}
@@ -1720,8 +1720,6 @@ html[lang^=en] .why__s::before{content:"Source: "}
 :root[data-theme=dark] .pc:focus-within .project-card__media,:root[data-theme=dark] .pc:hover .project-card__media{border-color:color-mix(in srgb,var(--thumb-border) 91%,var(--ink))!important;box-shadow:0 16px 32px -16px rgba(0,6,12,.6),0 3px 6px -3px rgba(0,6,12,.32)!important}
 .hx__old{font-weight:400;font-style:italic;color:color-mix(in srgb,var(--ink) 40%,var(--paper));text-decoration:line-through;text-decoration-thickness:.08em;text-decoration-skip-ink:none}
 .hx__tagline,.v2 .hx__tagline{white-space:nowrap;max-width:none!important;line-height:1.2!important;width:max-content!important;position:relative;left:50%;transform:translateX(-50%)}
-html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:round(down,min(40px,calc((100vw - 48px)/22.9)),4px)!important}
-html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down,min(40px,calc((100vw - 48px)/15.8)),4px)!important}
 .hx__tagline .hx__l{white-space:nowrap}
 @media (max-width:760px){.hx__tagline,.v2 .hx__tagline{white-space:normal!important;width:auto!important;left:auto;transform:none;text-align:center;line-height:1.25!important}.hx__tagline .hx__l{display:block}html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:round(down,min(28px,calc((100vw - 48px)/14.3)),4px)!important}html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down,min(28px,calc((100vw - 48px)/11)),4px)!important}}
 @media (min-width:761px){.pc .pc__title a::after,.pc::before{top:-80px!important;bottom:-80px!important}.project-grid>li+li{margin-top:80px!important;padding-top:80px!important}.project-grid{margin-top:82px!important}.project-grid>li .pc .pc__title a::after,.project-grid>li .pc::before{top:-41px!important;bottom:-40px!important}.project-grid>li .pc .pc__title a::after,.project-grid>li .pc::before,.project-grid>li:first-child .pc .pc__title a::after,.project-grid>li:first-child .pc::before{top:-81px!important;bottom:-80px!important}}
@@ -1743,7 +1741,6 @@ html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html
 .case3 .figure .stack100__seg--3{color:var(--ink)}
 :root[data-theme=dark] .case3 .figure .stack100__seg--1,:root[data-theme=dark] .diverge .diverge__yes .diverge__bar,:root[data-theme=dark] .diverge__yes .diverge__bar{color:#0e1c29!important}
 :root[data-theme=dark] .case3 .figure .stack100__seg--3{color:#0e1c29}
-.hx__tagline em{color:var(--acc2)!important}
 .hx__old{text-decoration-color:var(--acc2-line)!important}
 a{color:var(--acc2)}
 .pc__more{border-color:var(--acc2)!important;color:var(--acc2)!important}
@@ -1852,90 +1849,53 @@ a:not(.btn):not(.hx__cta):not(.pc__more):not(.cb-act):not(.pill-nav__logo):not([
 .pc:focus-within .pc__ic,.pc:hover .pc__ic,:root[data-theme=dark] .pc:focus-within .pc__ic,:root[data-theme=dark] .pc:hover .pc__ic{background:var(--act-soft)!important}
 @media (hover:none){.pc:hover .pc__ic{background:var(--ic-on-page)!important}}
 #projetos::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--thumb-line)}
-#projetos-title{font-size:36px!important;line-height:44px!important}
 @media (max-width:760px){#projetos-title{font-size:24px!important;line-height:28px!important}}
-/* 265 · mais respiro em volta da divisória de "Cases": 80px do hero à linha e da linha ao título no computador, 48px no celular */
 .hx{padding-bottom:76px!important}
-#projetos.section{padding-top:64px!important}
 @media (max-width:760px){.hx{padding-bottom:44px!important}#projetos.section{padding-top:48px!important}}
-/* 266 · "Cases" mais perto da divisória (48px no computador, 32px no celular) e títulos dos cases um degrau abaixo de "Cases" */
 #projetos.section{padding-top:32px!important}
-.pc__title{font-size:28px!important;line-height:36px!important}
 @media (max-width:760px){#projetos.section{padding-top:32px!important}.pc__title{font-size:20px!important;line-height:26px!important}}
-/* 267 · mais respiro entre "Cases" e o contorno de hover do primeiro case: 32px no computador, 24px no celular */
 @media (min-width:761px){.project-grid{margin-top:59px!important}}
 @media (max-width:760px){.project-grid{margin-top:15px!important}}
-/* 268 · tamanhos maiores mantendo a hierarquia: frase 48 → "Cases" 42 → títulos dos cases 34 no computador; 28 → 26 → 22 no celular */
 html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:round(down,min(48px,calc((100vw - 48px)/22.9)),4px)!important;line-height:1.2!important}
 html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down,min(48px,calc((100vw - 48px)/15.8)),4px)!important;line-height:1.2!important}
 #projetos-title{font-size:40px!important;line-height:50px!important}
 .pc__title{font-size:32px!important;line-height:42px!important}
-@media (max-width:760px){
-  html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline,html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down,min(28px,calc((100vw - 48px)/12.2)),4px)!important}
-  #projetos-title{font-size:28px!important;line-height:32px!important}
-  .pc__title{font-size:24px!important;line-height:28px!important}
-}
-/* 269 · menu contraído mais translúcido: 50% da cor do menu (antes 72%), com o mesmo desfoque */
+@media (max-width:760px){html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline,html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:round(down,min(28px,calc((100vw - 48px)/12.2)),4px)!important}#projetos-title{font-size:28px!important;line-height:32px!important}.pc__title{font-size:24px!important;line-height:28px!important}}
 html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html .pill-header.is-undock .pill-nav{background:color-mix(in srgb,var(--menu-bg) 50%,transparent)!important}
-/* 270 · celular: nada passa da margem de 24px. A frase do topo encolhe para caber a palavra mais longa ("interfaces") e, se ainda faltar espaço, quebra a linha; títulos dos cases encolhem com a tela; números decorativos dos achados alinham na margem */
-@media (max-width:760px){
-  html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:round(down,min(28px,calc((100vw - 48px)/13.6)),4px)!important}
-  .hx__tagline .hx__l{white-space:normal!important}
-  .case3__head h1{font-size:round(down,min(48px,calc((100vw - 48px)/6.9)),4px)!important;line-height:1.16!important}
-  .case3 .finding__num{left:0!important}
-}
-/* 271 · ícones direto sobre o fundo ainda mais marcados: azul a 24% no claro e azul-claro a 32% no escuro */
+@media (max-width:760px){html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:round(down,min(28px,calc((100vw - 48px)/13.6)),4px)!important}.hx__tagline .hx__l{white-space:normal!important}.case3__head h1{font-size:round(down,min(48px,calc((100vw - 48px)/6.9)),4px)!important;line-height:1.16!important}.case3 .finding__num{left:0!important}}
 :root{--ic-on-page:rgba(11,72,117,.24)!important}
 :root[data-theme=dark]{--ic-on-page:rgba(156,194,226,.32)!important}
-/* 272 · claro: ícones direto sobre o fundo com fundo mais claro que a página (quase branco, levemente azulado) e contorno azul fino para contrastar */
-:root:not([data-theme=dark]){--ic-on-page:#f6f9fc!important}
+:root:not([data-theme=dark]){--ic-on-page:#f6f9fc!important;--ic-on-page:#d6e3ef!important}
 :root:not([data-theme=dark]) .pc:not(:hover):not(:focus-within) .pc__ic,:root:not([data-theme=dark]) .tools__ic{box-shadow:inset 0 0 0 1px rgba(11,72,117,.28)}
 @media (hover:none){:root:not([data-theme=dark]) .pc .pc__ic{box-shadow:inset 0 0 0 1px rgba(11,72,117,.28)}}
-/* 273 · claro: ícones sobre o fundo em azul-claro sólido (#d6e3ef), sem contorno */
-:root:not([data-theme=dark]){--ic-on-page:#d6e3ef!important}
 :root:not([data-theme=dark]) .pc .pc__ic,:root:not([data-theme=dark]) .tools__ic{box-shadow:none!important}
-/* 275 · frase de apresentação (bio do topo) com entrelinha menor: 24px no computador (antes 28) e 21px no celular (antes 24) */
-.hx__bio{line-height:24px!important}
 @media (max-width:760px){.hx__bio{line-height:21px!important}}
-/* 276 · barra de leitura do case no celular: fundo translúcido (50% da cor do menu, com desfoque) de borda a borda da tela, sumindo suavemente nas laterais até ficar totalmente transparente */
-.case3__track--mobile{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.case3__track--mobile{background:0 0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .case3__track--mobile::before{content:"";position:absolute;top:0;bottom:0;left:calc((100% - 100vw)/2);right:calc((100% - 100vw)/2);z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--menu-bg) 50%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%)}
-/* 277 · número da etapa na barra de leitura do case (ex.: 03/05) mais visível: Poppins seminegrito, sem itálico, um pouco maior, algarismos de mesma largura */
-.case3__mtxt b{font-style:normal!important;font-weight:600!important;font-size:16px!important;letter-spacing:.02em;font-variant-numeric:tabular-nums;margin-right:6px!important}
-/* 278 · barra de leitura do case com fonte menor: número e título da etapa em 13px */
-.case3__mtxt{font-size:12px!important}
-.case3__mtxt b{font-size:12px!important}
-/* 279 · número da etapa no mesmo tamanho visual do título: mesma família (Lato), 13px, negrito */
-.case3__mtxt b{font-family:var(--sans,Lato),Lato,system-ui,sans-serif!important;font-size:12px!important;font-weight:700!important;letter-spacing:0!important}
-/* 281 · texto do topo (bio): 19/27px no computador e 16/23px no celular */
+.case3__mtxt b{font-style:normal!important;font-variant-numeric:tabular-nums;margin-right:6px!important;font-family:var(--sans,Lato),Lato,system-ui,sans-serif!important;font-weight:700!important;letter-spacing:0!important}
+.case3__mtxt,.case3__mtxt b{font-size:12px!important}
 .hx__bio{font-size:20px!important;line-height:27px!important}
 @media (max-width:760px){.hx__bio{font-size:16px!important;line-height:23px!important}}
-/* 283 · topo em blocos: nome e bio ficam presos logo abaixo do menu; o bloco frase "Transformo…" + hero sobe por cima deles */
 .hx__head{display:contents}
-.hx__name{position:sticky;top:112px;z-index:1}
-.hx__bio{position:sticky;top:calc(112px + var(--hx-nh,96px));z-index:1;margin:0 auto 20px!important}
-.hx__block{position:relative;z-index:2;transform-origin:50% 0}
+.hx__bio,.hx__name{position:sticky;z-index:1}
+.hx__name{top:112px}
+.hx__bio{top:calc(112px + var(--hx-nh,96px));margin:0 auto 20px!important}
+.hx__block{position:relative;z-index:2;transform-origin:50%0}
 .hx__block .hx__tagline{margin:0 0 32px!important}
 @media (max-width:760px){.hx__name{top:96px}.hx__bio{top:calc(96px + var(--hx-nh,80px));margin-bottom:14px!important}.hx__block .hx__tagline{margin-bottom:8px!important}}
-@media (prefers-reduced-motion:reduce){.hx__name,.hx__bio{position:relative;top:auto}}
-.a11y-motion .hx__name,.a11y-motion .hx__bio{position:relative;top:auto}
-
-/* 284 · o texto (bio) é um elemento separado, com o mesmo comportamento do bloco frase + hero: sobe nítido por cima do nome e cresce */
-.hx__bio.hx__piece{position:relative;top:auto;z-index:2;transform-origin:50% 0;margin:0 auto 96px!important}
+@media (prefers-reduced-motion:reduce){.hx__bio,.hx__name{position:relative;top:auto}}
+.a11y-motion .hx__bio,.a11y-motion .hx__name,.hx__bio.hx__piece{position:relative;top:auto}
+.hx__bio.hx__piece{z-index:2;transform-origin:50%0;margin:0 auto 96px!important}
 @media (max-width:760px){.hx__bio.hx__piece{margin-bottom:48px!important;max-width:calc((100vw - 48px)/1.1)}}
-/* 285 · mais espaço entre blocos diferentes do topo: nome→texto 64px (celular 40px); texto→frase 96px (celular 48px) */
 .hx__head .hx__name{margin-bottom:40px!important}
 @media (max-width:760px){.hx__head .hx__name{margin-bottom:24px!important}}
-/* 286 · nome maior: 104px no computador (limitado à largura), 60px no celular; entrelinha 1 no computador e 0,94 no celular */
 @media (min-width:761px){.hx__name{font-size:round(down,min(104px,calc((100vw - 64px)/12.6)),4px)!important;line-height:1!important}}
 @media (max-width:760px){.hx__name{font-size:round(down,min(60px,calc((100vw - 48px)/5.69)),4px)!important;line-height:.94!important}}
-/* 287 · tipografia em múltiplos de 4px em todo o site (valores fluidos arredondados para baixo em passos de 4px); texto do topo centralizado */
 .hx__bio{text-align:center}
-/* 288 · entrelinha do nome menor (a regra global de entrelinha fica numa camada e vence; por isso a exceção fica na mesma camada) */
 @layer lh-rule{.hx__name,.hx__name *{line-height:1!important}@media (max-width:760px){.hx__name,.hx__name *{line-height:.94!important}}}
-/* 289 · frase e hero continuam no mesmo bloco, mas cada um com seu efeito: a frase cresce/diminui e some antes do menu; o hero cresce depois */
-.hx__block .hx__tagline{transform-origin:50% 0}.hx__block .hx__stage{transform-origin:50% 100%}
-/* 290 · Cases sobe rápido com o desaparecer do hero: a seção começa recuada para cima no layout (margem negativa) e deslocada para baixo na tela; o deslocamento some na rolagem, então Cases e o contato andam mais rápido que a página nesse trecho */
+.hx__block .hx__tagline{transform-origin:50%0}
+.hx__block .hx__stage{transform-origin:50% 100%}
 #projetos{margin-top:calc(-1*var(--hx-rise,0px))}
-#projetos,#contato{translate:0 calc(var(--hx-rise,0px)*(1 - var(--hx-p,0)))}
+#contato,#projetos{translate:0 calc(var(--hx-rise,0px)*(1 - var(--hx-p,0)))}
 #projetos{z-index:3}
+@media (min-width:761px){html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:round(down,min(44px,calc((100vw - 48px)/23.6)),4px)!important}html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down,min(48px,calc((100vw - 48px)/18.2)),4px)!important}}
