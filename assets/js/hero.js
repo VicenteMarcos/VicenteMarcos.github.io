@@ -23,6 +23,7 @@
   // instead of transparency, data marks fade by moving their colour toward the page background (always fully opaque)
   function toBg(c, w) { var t = toneArr(c), b = dark ? [14, 28, 41] : [243, 239, 234], o = [lerp(t[0], b[0], w), lerp(t[1], b[1], w), lerp(t[2], b[2], w)]; o.raw = true; return o; }
   var PT_FADE = 0.6; // data points never move more than 60% toward the page colour, so every point stays minimally visible
+  function desat(o, k) { var g = 0.299 * o[0] + 0.587 * o[1] + 0.114 * o[2], d = [lerp(o[0], g, k), lerp(o[1], g, k), lerp(o[2], g, k)]; d.raw = true; return d; }
   function tone(c) { var t = toneArr(c); return "rgb(" + Math.round(t[0]) + "," + Math.round(t[1]) + "," + Math.round(t[2]) + ")"; }
 
 
@@ -388,6 +389,8 @@
     if (reduce) return 1; var P = POP[j]; return 0.1 + 0.9 * (0.5 + 0.5 * Math.sin(NOW / (1700 * P.fx) + P.ph * 3));
   }
   function swirlV(x, y, cx, cy, str, core) { var dx = x - cx, dy = y - cy, d2 = dx * dx + dy * dy + core * core; return [-dy / d2 * str, dx / d2 * str]; }
+  var FAST = {}; // the two racers: medium-to-large points, picked once
+  (function () { var c = []; for (var i = 0; i < N; i++) if (POP[i].size >= 3) c.push(i); c.sort(function (a, b) { return POP[b].fu - POP[a].fu; }); c.slice(0, 2).forEach(function (i) { FAST[i] = 1; }); })();
   var flowTick = 0;
   function flowStep(now) {
     var dt = flowLast ? Math.min(0.05, (now - flowLast) / 1000) : 0; flowLast = now; flowTick++;
@@ -407,6 +410,7 @@
       var spd = Math.hypot(vx, vy), cap = 140 + 300 * flee; if (spd > cap) { vx *= cap / spd; vy *= cap / spd; }
       FVX[j] = vx; FVY[j] = vy;
       var P1 = POP[j], spf = 0.35 + 1.3 * (0.5 + 0.5 * Math.sin(now / (2600 * P1.fy) + P1.ph * 1.7)); // each point speeds up and slows down on its own rhythm
+      if (FAST[j]) spf = 6.5; // two points race at a constant, very high speed along their whole path: the chaos
       x += vx * dt * spf; y += vy * dt * spf;
       var jump = false;
       LF[j] -= dt;
@@ -1083,7 +1087,7 @@
       if (tp && tp.length > 6) { // the smaller the point right now, the shorter (and thinner) its trail
         var szf = clamp(POP[tq].size * sizeF(tq) / 5, 0.2, 1), keep = Math.max(4, Math.round(tp.length / 2 * Math.min(1, szf * 1.8))) * 2; // whole recorded path for mid and large points: longer tails
         tp = tp.slice(tp.length - keep);
-        trails[tq].setAttribute("stroke-width", Math.min(1.8, 0.8 + POP[tq].sv * szf * 0.5).toFixed(2)); // thinner tails: at most 1.8px
+        trails[tq].setAttribute("stroke-width", clamp(POP[tq].size * sizeF(tq) * 0.32, 0.5, 2).toFixed(2)); // tail width follows the point: bigger point, thicker (and longer) tail
       }
       if (tp && tp.length > 6) { // a smooth curve through the samples: each sample is a control point, the midpoints are on the curve
         dd = "M" + tp[0].toFixed(1) + " " + tp[1].toFixed(1);
@@ -1096,7 +1100,7 @@
       trails[tq].setAttribute("d", dd);
       var gq = trGrad[tq], kq = K[tq] == null ? 1 : K[tq];
       // the trail is always a step closer to the background than its point, even at the tip (point: 1 - 0.85k / 1 - 0.8k)
-      var tcol = tone(toBg(POP[tq].c, Math.min(0.58, 1 - (tq < N ? 0.85 : 0.8) * kq * 0.42))); /* never closer than 58% to the page colour: trails keep their contrast in both themes */
+      var tcol = tone(desat(toBg(POP[tq].c, Math.min(0.58, 1 - (tq < N ? 0.85 : 0.8) * kq * 0.42)), 0.45)); /* tails are less saturated than their points */ /* never closer than 58% to the page colour: trails keep their contrast in both themes */
       if (tp && tp.length > 6) { gq[0].setAttribute("x1", tp[0].toFixed(1)); gq[0].setAttribute("y1", tp[1].toFixed(1)); gq[0].setAttribute("x2", tp[tp.length - 2].toFixed(1)); gq[0].setAttribute("y2", tp[tp.length - 1].toFixed(1)); }
       if (gq[1].getAttribute("stop-color") !== tcol) { gq[1].setAttribute("stop-color", tcol); gq[2].setAttribute("stop-color", tcol); }
       trails[tq].setAttribute("stroke-opacity", clamp(kq * 1.25, 0, 1).toFixed(2)); /* a trail appears and goes by opacity, not by sinking into the background */
