@@ -1882,3 +1882,12 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:min(48px,c
   #projetos-title{font-size:26px!important;line-height:32px!important}
   .pc__title{font-size:22px!important;line-height:28px!important}
 }
+/* 269 · menu contraído mais translúcido: 50% da cor do menu (antes 72%), com o mesmo desfoque */
+html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html .pill-header.is-undock .pill-nav{background:color-mix(in srgb,var(--menu-bg) 50%,transparent)!important}
+/* 270 · celular: nada passa da margem de 24px. A frase do topo encolhe para caber a palavra mais longa ("interfaces") e, se ainda faltar espaço, quebra a linha; títulos dos cases encolhem com a tela; números decorativos dos achados alinham na margem */
+@media (max-width:760px){
+  html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:min(28px,calc((100vw - 48px)/13.6))!important}
+  .hx__tagline .hx__l{white-space:normal!important}
+  .case3__head h1{font-size:min(48px,calc((100vw - 48px)/6.9))!important;line-height:1.16!important}
+  .case3 .finding__num{left:0!important}
+}
