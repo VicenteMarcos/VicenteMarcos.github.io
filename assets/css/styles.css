@@ -1935,3 +1935,7 @@ html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html
 @layer lh-rule{.hx__name,.hx__name *{line-height:1!important}@media (max-width:760px){.hx__name,.hx__name *{line-height:.94!important}}}
 /* 289 · frase e hero continuam no mesmo bloco, mas cada um com seu efeito: a frase cresce/diminui e some antes do menu; o hero cresce depois */
 .hx__block .hx__tagline{transform-origin:50% 0}.hx__block .hx__stage{transform-origin:50% 100%}
+/* 290 · Cases sobe rápido com o desaparecer do hero: a seção começa recuada para cima no layout (margem negativa) e deslocada para baixo na tela; o deslocamento some na rolagem, então Cases e o contato andam mais rápido que a página nesse trecho */
+#projetos{margin-top:calc(-1*var(--hx-rise,0px))}
+#projetos,#contato{translate:0 calc(var(--hx-rise,0px)*(1 - var(--hx-p,0)))}
+#projetos{z-index:3}
