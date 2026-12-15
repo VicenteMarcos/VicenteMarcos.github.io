@@ -834,7 +834,8 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
     if (bio) { var bt2 = bio.getBoundingClientRect().top, p = cl(scrollY / Math.max(1, bt2 + scrollY - vh * 0.02)); /* texto: cresce até um pico no meio do caminho e volta ao tamanho normal antes de desfocar */
       var bw = bio.offsetWidth || 1, cap = Math.max(0, Math.min(0.06, (document.documentElement.clientWidth - 48) / bw - 1)); /* pico de no máximo 6%, sem passar da margem de 24px */
       set(bio, cl((0.02 - bt2 / vh) / 0.35), Math.sin(Math.PI * p) * cap / 0.25); }
-    var t = blk.getBoundingClientRect().top / vh; set(blk, cl((0.02 - t) / 0.35), cl(scrollY / (vh * 0.9)));
+    var s1 = bio ? Math.max(0, bio.getBoundingClientRect().top + scrollY - vh * 0.02) : 0; /* o bloco frase + hero só começa a crescer depois que o texto volta ao tamanho normal */
+    var t = blk.getBoundingClientRect().top / vh; set(blk, cl((0.02 - t) / 0.35), cl((scrollY - s1) / (vh * 0.6)));
   }
   [name, bio, blk].forEach(function (el) { if (el) el.style.willChange = "filter, opacity, scale"; });
   addEventListener("scroll", function () { requestAnimationFrame(upd); }, { passive: true }); addEventListener("resize", upd); addEventListener("load", upd);
