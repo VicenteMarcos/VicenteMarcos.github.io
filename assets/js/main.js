@@ -841,9 +841,10 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
     if (tag) { var tt = tag.getBoundingClientRect().top, e2 = Math.max(s1 + 1, tt + scrollY - mb - FD), pt = cl((scrollY - s1) / (e2 - s1));
       var lft = 1e9, rgt = -1e9; [].forEach.call(tag.querySelectorAll('.hx__l'), function (l) { var rg = document.createRange(); rg.selectNodeContents(l); [].forEach.call(rg.getClientRects(), function (q) { if (q.width) { lft = Math.min(lft, q.left); rgt = Math.max(rgt, q.right); } }); });
       var tw = rgt > lft ? (rgt - lft) / (parseFloat(tag.style.scale) || 1) : (tag.offsetWidth || 1), /* largura das linhas de texto, não da caixa */ tcap = Math.max(0, Math.min(0.03, (document.documentElement.clientWidth - 48) / tw - 1)), tcx = 0;
-      var kt = cl((mb + FD - tt) / FD); set(tag, kt, Math.sin(Math.PI * pt) * tcap / 0.25); if (kt > 0.01) tag.style.opacity = (1 - kt).toFixed(3); s2 = e2; }
-    /* hero: só cresce depois que a frase volta ao tamanho normal; desfoca ao sair pelo alto */
-    if (stg) { var t = stg.getBoundingClientRect().top / vh; set(stg, cl((0.02 - t) / 0.35), cl((scrollY - s2) / (vh * 0.6)) * 1.6); /* hero cresce até +40% */ }
+      var kt = cl((mb + FD - tt) / FD); set(tag, kt, Math.sin(Math.PI * pt) * tcap / 0.25); if (kt > 0.01) tag.style.opacity = (1 - kt).toFixed(3); s2 = s1 + (e2 - s1) * 0.5; /* hero começa a crescer no pico da frase, bem antes de ela sumir */ }
+    /* hero: começa a crescer no pico da frase; desfoca ao sair pelo alto */
+    if (stg) { var sr = stg.getBoundingClientRect(), t = sr.top / vh; set(stg, cl((0.02 - t) / 0.35), cl((scrollY - s2) / (vh * 0.6)) * 2.6); /* hero cresce até +65% */
+      /* cresce a partir da base: a distância até a divisória de "Cases" fica sempre a mesma */ }
   }
   [name, bio, tag, stg].forEach(function (el) { if (el) el.style.willChange = "filter, opacity, scale"; });
   addEventListener("scroll", function () { requestAnimationFrame(upd); }, { passive: true }); addEventListener("resize", upd); addEventListener("load", upd);

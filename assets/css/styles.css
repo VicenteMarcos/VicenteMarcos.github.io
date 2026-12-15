@@ -1934,4 +1934,4 @@ html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html
 /* 288 · entrelinha do nome menor (a regra global de entrelinha fica numa camada e vence; por isso a exceção fica na mesma camada) */
 @layer lh-rule{.hx__name,.hx__name *{line-height:1!important}@media (max-width:760px){.hx__name,.hx__name *{line-height:.94!important}}}
 /* 289 · frase e hero continuam no mesmo bloco, mas cada um com seu efeito: a frase cresce/diminui e some antes do menu; o hero cresce depois */
-.hx__block .hx__tagline,.hx__block .hx__stage{transform-origin:50% 0}
+.hx__block .hx__tagline{transform-origin:50% 0}.hx__block .hx__stage{transform-origin:50% 100%}
