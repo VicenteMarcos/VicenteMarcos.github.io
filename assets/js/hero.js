@@ -600,12 +600,13 @@
     var bg = dark ? [14, 28, 41] : [243, 239, 234], l = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
     var chroma = Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]);
     if ((!dark && l > 0.86) || (dark && l < 0.3 && chroma < 56) || Math.abs(c[0] - bg[0]) + Math.abs(c[1] - bg[1]) + Math.abs(c[2] - bg[2]) < 40) return v; /* panels and page-coloured marks stay flat */
-    var key = Math.round(c[0] / 3) + "_" + Math.round(c[1] / 3) + "_" + Math.round(c[2] / 3);
+    var key = (dark ? "d" : "l") + Math.round(c[0] / 3) + "_" + Math.round(c[1] / 3) + "_" + Math.round(c[2] / 3);
     if (fxCache[key]) return fxCache[key];
     if (!fxDefs) { fxDefs = document.createElementNS(NS, "defs"); svg.insertBefore(fxDefs, svg.firstChild); }
     var g = document.createElementNS(NS, "linearGradient"), id = fxUid + (fxN++);
     setA.call(g, "id", id); setA.call(g, "x1", "0"); setA.call(g, "y1", "0"); setA.call(g, "x2", "0.6"); setA.call(g, "y2", "1");
-    [[0, fxMix(c, [255, 255, 255], 0.28)], [0.47, fxMix(c, [255, 255, 255], 0.09)], [0.53, c], [1, fxMix(c, [0, 0, 0], 0.07)]].forEach(function (s) {
+    (dark ? [[0, fxMix(c, [255, 255, 255], 0.4)], [0.47, fxMix(c, [255, 255, 255], 0.14)], [0.53, c], [1, fxMix(c, [0, 0, 0], 0.14)]] /* no dark o reflexo precisa de mais contraste para aparecer */
+      : [[0, fxMix(c, [255, 255, 255], 0.28)], [0.47, fxMix(c, [255, 255, 255], 0.09)], [0.53, c], [1, fxMix(c, [0, 0, 0], 0.07)]]).forEach(function (s) {
       var st = document.createElementNS(NS, "stop"); setA.call(st, "offset", s[0]); setA.call(st, "stop-color", fxRgb(s[1])); g.appendChild(st);
     });
     fxDefs.appendChild(g);
@@ -635,7 +636,7 @@
     var R = svg.getBoundingClientRect(); if (!R.width) return;
     if (mvKw !== R.width) { mvKw = R.width; mvK = (svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width ? svg.viewBox.baseVal.width : R.width) / R.width; }
     var k = mvK; /* px de tela → unidades do SVG */
-    var sh = dark ? "0,8,16" : "64,76,88", sha = dark ? 0.3 : 0.12, hia = dark ? 0.12 : 0.25, rects = [];
+    var sh = dark ? "0,6,12" : "64,76,88", sha = dark ? 0.45 : 0.12, hia = dark ? 0.22 : 0.25, rects = [];
     if (++mvTick % 120 === 0) fxEls = fxEls.filter(function (x) { return x.isConnected; }); /* limpa formas removidas de vez em quando */
     list = fxEls;
     for (i = 0; i < list.length; i++) rects.push(list[i].getBoundingClientRect()); /* lê tudo antes de escrever */

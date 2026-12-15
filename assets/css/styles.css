@@ -2698,3 +2698,11 @@ html .pill-header .pill-nav__item:not([aria-current]):hover,html .pill-header:no
 /* 288 — blocos de case: stroke bem sutil no tom do case (sem relevo: mesma cor nos quatro lados) */
 .pc::before{border-width:1px!important}
 .pc:hover::before,.pc:focus-within::before,:root[data-theme=dark] .pc:hover::before,:root[data-theme=dark] .pc:focus-within::before{border-color:color-mix(in srgb,var(--thumb-hue) 26%,transparent)!important}
+/* 289 — blocos de case: sombra sutil no hover */
+:root .pc:hover::before,:root .pc:focus-within::before{box-shadow:0 12px 28px -16px rgba(64,76,88,.22),0 2px 6px -3px rgba(64,76,88,.08)!important}
+:root[data-theme=dark] .pc:hover::before,:root[data-theme=dark] .pc:focus-within::before{box-shadow:0 12px 28px -16px rgba(0,8,16,.55),0 2px 6px -3px rgba(0,8,16,.25)!important}
+:root.a11y-contrast .pc:hover::before,:root.a11y-contrast .pc:focus-within::before{box-shadow:none!important}
+@media (hover:none){:root .pc:hover::before{box-shadow:none!important}}
+/* 290 — case ouro: degradê mais forte para se destacar do fundo bege */
+.project-grid>li:nth-child(3n+2) .pc{--pc-grad:linear-gradient(135deg,color-mix(in srgb,#c4910f 50%,transparent) 0%,color-mix(in srgb,#c4910f 24%,transparent) 55%,color-mix(in srgb,#c4910f 8%,transparent) 100%)}
+:root[data-theme=dark] .project-grid>li:nth-child(3n+2) .pc{--pc-grad:linear-gradient(135deg,color-mix(in srgb,#f0c34e 42%,transparent) 0%,color-mix(in srgb,#f0c34e 18%,transparent) 55%,color-mix(in srgb,#f0c34e 5%,transparent) 100%)}
