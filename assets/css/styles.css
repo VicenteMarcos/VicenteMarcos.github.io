@@ -1852,3 +1852,23 @@ a:not(.btn):not(.hx__cta):not(.pc__more):not(.cb-act):not(.pill-nav__logo):not([
 .pc:focus-within .pc__ic,.pc:hover .pc__ic,:root[data-theme=dark] .pc:focus-within .pc__ic,:root[data-theme=dark] .pc:hover .pc__ic{background:var(--act-soft)!important}
 @media (hover:none){.pc:hover .pc__ic{background:var(--ic-on-page)!important}}
 #projetos::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--thumb-line)}
+/* 264 · foco no topo: degradês escuros nas bordas (laterais, alto e cantos) conduzem o olhar ao centro, ao nome, ao texto e ao hero; somem antes de "Cases" */
+:root{--fo-a:rgba(16,39,59,.11);--fo-b:rgba(16,39,59,.07)}
+:root[data-theme=dark]{--fo-a:rgba(2,8,14,.5);--fo-b:rgba(2,8,14,.32)}
+.hx::before{content:"";position:absolute;left:0;right:0;top:-84px;bottom:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(70% 80% at 50% 42%,transparent 38%,var(--fo-a) 100%),linear-gradient(90deg,var(--fo-b) 0,transparent 24%,transparent 76%,var(--fo-b) 100%),linear-gradient(var(--fo-b),transparent 30%);
+  -webkit-mask-image:linear-gradient(#000 55%,transparent 100%);mask-image:linear-gradient(#000 55%,transparent 100%)}
+:root.a11y-contrast .hx::before{display:none}
+#projetos-title{font-size:36px!important;line-height:44px!important}
+@media (max-width:760px){#projetos-title{font-size:24px!important;line-height:28px!important}}
+/* 265 · mais respiro em volta da divisória de "Cases": 80px do hero à linha e da linha ao título no computador, 48px no celular */
+.hx{padding-bottom:76px!important}
+#projetos.section{padding-top:64px!important}
+@media (max-width:760px){.hx{padding-bottom:44px!important}#projetos.section{padding-top:48px!important}}
+/* 266 · "Cases" mais perto da divisória (48px no computador, 32px no celular) e títulos dos cases um degrau abaixo de "Cases" */
+#projetos.section{padding-top:32px!important}
+.pc__title{font-size:28px!important;line-height:36px!important}
+@media (max-width:760px){#projetos.section{padding-top:32px!important}.pc__title{font-size:20px!important;line-height:26px!important}}
+/* 267 · mais respiro entre "Cases" e o contorno de hover do primeiro case: 32px no computador, 24px no celular */
+@media (min-width:761px){.project-grid{margin-top:59px!important}}
+@media (max-width:760px){.project-grid{margin-top:15px!important}}
