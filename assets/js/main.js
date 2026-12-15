@@ -230,7 +230,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
   function widthOf(w) {
     var probe = inner.cloneNode(false); probe.textContent = w; probe.className = "hx__word-in";
     probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap";
-    box.appendChild(probe); var px = probe.getBoundingClientRect().width; box.removeChild(probe);
+    box.appendChild(probe); var bw = box.offsetWidth, sc = bw ? box.getBoundingClientRect().width / bw : 1, px = probe.getBoundingClientRect().width / (sc || 1); box.removeChild(probe); /* mede sem a escala da rolagem: a frase pode estar ampliada ou reduzida quando a palavra troca */
     var cs = getComputedStyle(box); return px + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
   }
   function fit(w) { box.style.width = widthOf(w || inner.textContent) + "px"; }
