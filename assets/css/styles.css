@@ -1915,17 +1915,17 @@ html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html
 .hx__name{position:sticky;top:112px;z-index:1}
 .hx__bio{position:sticky;top:calc(112px + var(--hx-nh,96px));z-index:1;margin:0 auto 20px!important}
 .hx__block{position:relative;z-index:2;transform-origin:50% 0}
-.hx__block .hx__tagline{margin:0 0 var(--sp-56)!important}
-@media (max-width:760px){.hx__name{top:96px}.hx__bio{top:calc(96px + var(--hx-nh,80px));margin-bottom:14px!important}.hx__block .hx__tagline{margin-bottom:16px!important}}
+.hx__block .hx__tagline{margin:0 0 32px!important}
+@media (max-width:760px){.hx__name{top:96px}.hx__bio{top:calc(96px + var(--hx-nh,80px));margin-bottom:14px!important}.hx__block .hx__tagline{margin-bottom:8px!important}}
 @media (prefers-reduced-motion:reduce){.hx__name,.hx__bio{position:relative;top:auto}}
 .a11y-motion .hx__name,.a11y-motion .hx__bio{position:relative;top:auto}
 
 /* 284 · o texto (bio) é um elemento separado, com o mesmo comportamento do bloco frase + hero: sobe nítido por cima do nome e cresce */
 .hx__bio.hx__piece{position:relative;top:auto;z-index:2;transform-origin:50% 0;margin:0 auto 96px!important}
-@media (max-width:760px){.hx__bio.hx__piece{margin-bottom:48px!important;max-width:calc((100vw - 48px)/1.06)}}
+@media (max-width:760px){.hx__bio.hx__piece{margin-bottom:48px!important;max-width:calc((100vw - 48px)/1.1)}}
 /* 285 · mais espaço entre blocos diferentes do topo: nome→texto 64px (celular 40px); texto→frase 96px (celular 48px) */
-.hx__head .hx__name{margin-bottom:64px!important}
-@media (max-width:760px){.hx__head .hx__name{margin-bottom:40px!important}}
+.hx__head .hx__name{margin-bottom:40px!important}
+@media (max-width:760px){.hx__head .hx__name{margin-bottom:24px!important}}
 /* 286 · nome maior: 104px no computador (limitado à largura), 60px no celular; entrelinha 1 no computador e 0,94 no celular */
 @media (min-width:761px){.hx__name{font-size:round(down,min(104px,calc((100vw - 64px)/12.6)),4px)!important;line-height:1!important}}
 @media (max-width:760px){.hx__name{font-size:round(down,min(60px,calc((100vw - 48px)/5.69)),4px)!important;line-height:.94!important}}
@@ -1933,3 +1933,5 @@ html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html
 .hx__bio{text-align:center}
 /* 288 · entrelinha do nome menor (a regra global de entrelinha fica numa camada e vence; por isso a exceção fica na mesma camada) */
 @layer lh-rule{.hx__name,.hx__name *{line-height:1!important}@media (max-width:760px){.hx__name,.hx__name *{line-height:.94!important}}}
+/* 289 · frase e hero continuam no mesmo bloco, mas cada um com seu efeito: a frase cresce/diminui e some antes do menu; o hero cresce depois */
+.hx__block .hx__tagline,.hx__block .hx__stage{transform-origin:50% 0}

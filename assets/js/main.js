@@ -819,7 +819,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
 
 /* ===== Topo em blocos (referência: kenjilambert.com): o nome fica preso; o texto e o bloco frase + hero sobem por cima dele, cada um como elemento separado, nítido, e cresce. O que é coberto desfoca, esmaece e diminui; o bloco só desfoca ao sair pelo alto ===== */
 (function () {
-  var name = document.querySelector(".hx__name"), bio = document.querySelector(".hx__bio"), blk = document.querySelector(".hx__block"); if (!name || !blk) return;
+  var name = document.querySelector(".hx__name"), bio = document.querySelector(".hx__bio"), blk = document.querySelector(".hx__block"), tag = blk && blk.querySelector(".hx__tagline"), stg = blk && blk.querySelector(".hx__stage"); if (!name || !blk) return;
   var R = document.documentElement;
   function off() { return R.classList.contains("a11y-motion") || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
   function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -828,17 +828,24 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
     var sc = (grow || 0) * 0.25 - k * 0.14; el.style.scale = Math.abs(sc) > 0.002 ? (1 + sc).toFixed(4) : ""; }
   function upd() {
     R.style.setProperty("--hx-nh", Math.round(name.getBoundingClientRect().height / (parseFloat(name.style.scale) || 1) + 8) + "px");
-    if (off()) { [name, bio, blk].forEach(function (e) { e && (e.style.filter = e.style.opacity = e.style.scale = ""); }); return; }
+    if (off()) { [name, bio, blk, tag, stg].forEach(function (e) { e && (e.style.filter = e.style.opacity = e.style.scale = ""); }); return; }
     var vh = innerHeight, bt = (bio || blk).getBoundingClientRect().top;
     [name].forEach(function (el) { var r = el.getBoundingClientRect(), kn = cl((r.bottom - bt + 160) / (r.height + 200)) * cl(scrollY / 140); set(el, kn); if (kn > 0.01) el.style.opacity = Math.max(0, 1 - kn * 2.2).toFixed(3); /* nome some mais rápido: some de vez com pouco menos da metade do desfoque */ /* começa a desfocar quando o bloco se aproxima (160px antes) e termina ao cobrir */ });
-    var nav = document.querySelector(".pill-nav"), mb = nav ? nav.getBoundingClientRect().bottom : 80, FD = 80; /* o texto some por completo antes de alcançar o menu */
+    var nav = document.querySelector(".pill-nav"), mb = nav ? nav.getBoundingClientRect().bottom : 80, FD = 40; /* o texto some por completo antes de alcançar o menu */
     if (bio) { var bt2 = bio.getBoundingClientRect().top, p = cl(scrollY / Math.max(1, bt2 + scrollY - mb - FD)); /* cresce e volta ao normal antes de começar a sumir */ /* texto: cresce até um pico no meio do caminho e volta ao tamanho normal antes de desfocar */
-      var bw = bio.offsetWidth || 1, cap = Math.max(0, Math.min(0.06, (document.documentElement.clientWidth - 48) / bw - 1)); /* pico de no máximo 6%, sem passar da margem de 24px */
+      var bw = bio.offsetWidth || 1, cap = Math.max(0, Math.min(0.1, (document.documentElement.clientWidth - 48) / bw - 1)); /* pico de no máximo 6%, sem passar da margem de 24px */
       var kb = cl((mb + FD - bt2) / FD); set(bio, kb, Math.sin(Math.PI * p) * cap / 0.25); if (kb > 0.01) bio.style.opacity = (1 - kb).toFixed(3); }
-    var s1 = bio ? Math.max(0, bio.getBoundingClientRect().top + scrollY - mb - FD) : 0; /* o bloco frase + hero só começa a crescer depois que o texto volta ao tamanho normal */
-    var t = blk.getBoundingClientRect().top / vh; set(blk, cl((0.02 - t) / 0.35), cl((scrollY - s1) / (vh * 0.6)));
+    var s1 = bio ? Math.max(0, bio.getBoundingClientRect().top + scrollY - mb - FD) : 0;
+    /* frase "Transformo…": mesmo comportamento do texto (cresce e volta ao normal, depois some antes do menu), mas dentro do bloco com o hero; começa quando o texto termina de diminuir */
+    var s2 = s1;
+    if (tag) { var tt = tag.getBoundingClientRect().top, e2 = Math.max(s1 + 1, tt + scrollY - mb - FD), pt = cl((scrollY - s1) / (e2 - s1));
+      var lft = 1e9, rgt = -1e9; [].forEach.call(tag.querySelectorAll('.hx__l'), function (l) { var rg = document.createRange(); rg.selectNodeContents(l); [].forEach.call(rg.getClientRects(), function (q) { if (q.width) { lft = Math.min(lft, q.left); rgt = Math.max(rgt, q.right); } }); });
+      var tw = rgt > lft ? (rgt - lft) / (parseFloat(tag.style.scale) || 1) : (tag.offsetWidth || 1), /* largura das linhas de texto, não da caixa */ tcap = Math.max(0, Math.min(0.03, (document.documentElement.clientWidth - 48) / tw - 1)), tcx = 0;
+      var kt = cl((mb + FD - tt) / FD); set(tag, kt, Math.sin(Math.PI * pt) * tcap / 0.25); if (kt > 0.01) tag.style.opacity = (1 - kt).toFixed(3); s2 = e2; }
+    /* hero: só cresce depois que a frase volta ao tamanho normal; desfoca ao sair pelo alto */
+    if (stg) { var t = stg.getBoundingClientRect().top / vh; set(stg, cl((0.02 - t) / 0.35), cl((scrollY - s2) / (vh * 0.6))); }
   }
-  [name, bio, blk].forEach(function (el) { if (el) el.style.willChange = "filter, opacity, scale"; });
+  [name, bio, tag, stg].forEach(function (el) { if (el) el.style.willChange = "filter, opacity, scale"; });
   addEventListener("scroll", function () { requestAnimationFrame(upd); }, { passive: true }); addEventListener("resize", upd); addEventListener("load", upd);
   new MutationObserver(upd).observe(R, { attributes: true, attributeFilter: ["class"] }); upd();
 })();
