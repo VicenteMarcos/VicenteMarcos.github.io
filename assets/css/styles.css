@@ -1894,3 +1894,6 @@ html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html
 /* 273 · claro: ícones sobre o fundo em azul-claro sólido (#d6e3ef), sem contorno */
 :root:not([data-theme=dark]){--ic-on-page:#d6e3ef!important}
 :root:not([data-theme=dark]) .pc .pc__ic,:root:not([data-theme=dark]) .tools__ic{box-shadow:none!important}
+/* 275 · frase de apresentação (bio do topo) com entrelinha menor: 24px no computador (antes 28) e 21px no celular (antes 24) */
+.hx__bio{line-height:24px!important}
+@media (max-width:760px){.hx__bio{line-height:21px!important}}

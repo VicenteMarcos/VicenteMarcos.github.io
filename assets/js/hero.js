@@ -417,7 +417,8 @@
       }
       FX[j] = x; FY[j] = y;
       var tr = TRL[j]; if (jump) tr.length = 0; if (flowTick % 3 === 0 || !tr.length) tr.push(x, y); // a sample every third frame: longer trails, lighter paths
-      var mx = (j < N ? 40 : 20) * 2; // trail length in samples (a sample every third frame) while (tr.length > mx) tr.splice(0, 2);
+      var mx = (j < N ? 140 : 70) * 2; // trail length in samples (a sample every third frame): long tails
+      while (tr.length > mx) tr.splice(0, 2);
     }
   }
   function ringPos(j) {
@@ -707,7 +708,7 @@
     var tg = el("linearGradient", { id: trUid + tj, gradientUnits: "userSpaceOnUse" }, trDefs);
     var s0 = el("stop", { offset: "0", "stop-opacity": "0" }, tg), s1 = el("stop", { offset: "1", "stop-opacity": "1" }, tg);
     trGrad.push([tg, s0, s1]);
-    trails.push(el("path", { "class": "hx-trail", fill: "none", "stroke-width": (1 + POP[tj].sv).toFixed(2), "vector-effect": "non-scaling-stroke", stroke: "url(#" + trUid + tj + ")" }, trG));
+    trails.push(el("path", { "class": "hx-trail", fill: "none", "stroke-width": Math.min(1.8, 0.8 + POP[tj].sv * 0.5).toFixed(2), "vector-effect": "non-scaling-stroke", stroke: "url(#" + trUid + tj + ")" }, trG));
   }
   var u0 = under[1];
   // axes: strongest at the origin, fading toward their ends
@@ -1080,9 +1081,9 @@
     if (ops[0] > 0.01) for (var tq = 0; tq < N + AMB; tq++) {
       var tp = TRL[tq], dd = "";
       if (tp && tp.length > 6) { // the smaller the point right now, the shorter (and thinner) its trail
-        var szf = clamp(POP[tq].size * sizeF(tq) / 7, 0.08, 1), keep = Math.max(4, Math.round(tp.length / 2 * szf)) * 2;
+        var szf = clamp(POP[tq].size * sizeF(tq) / 5, 0.2, 1), keep = Math.max(4, Math.round(tp.length / 2 * Math.min(1, szf * 1.8))) * 2; // whole recorded path for mid and large points: longer tails
         tp = tp.slice(tp.length - keep);
-        trails[tq].setAttribute("stroke-width", (1 + POP[tq].sv * szf).toFixed(2));
+        trails[tq].setAttribute("stroke-width", Math.min(1.8, 0.8 + POP[tq].sv * szf * 0.5).toFixed(2)); // thinner tails: at most 1.8px
       }
       if (tp && tp.length > 6) { // a smooth curve through the samples: each sample is a control point, the midpoints are on the curve
         dd = "M" + tp[0].toFixed(1) + " " + tp[1].toFixed(1);
