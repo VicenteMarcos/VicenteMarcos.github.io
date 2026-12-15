@@ -830,7 +830,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
     R.style.setProperty("--hx-nh", Math.round(name.getBoundingClientRect().height / (parseFloat(name.style.scale) || 1) + 8) + "px");
     if (off()) { [name, bio, blk].forEach(function (e) { e && (e.style.filter = e.style.opacity = e.style.scale = ""); }); return; }
     var vh = innerHeight, bt = (bio || blk).getBoundingClientRect().top;
-    [name].forEach(function (el) { var r = el.getBoundingClientRect(); set(el, cl((r.bottom - bt + 160) / (r.height + 200)) * cl(scrollY / 140)); /* começa a desfocar quando o bloco se aproxima (160px antes) e termina ao cobrir */ });
+    [name].forEach(function (el) { var r = el.getBoundingClientRect(), kn = cl((r.bottom - bt + 160) / (r.height + 200)) * cl(scrollY / 140); set(el, kn); if (kn > 0.01) el.style.opacity = Math.max(0, 1 - kn * 2.2).toFixed(3); /* nome some mais rápido: some de vez com pouco menos da metade do desfoque */ /* começa a desfocar quando o bloco se aproxima (160px antes) e termina ao cobrir */ });
     if (bio) { var bt2 = bio.getBoundingClientRect().top, p = cl(scrollY / Math.max(1, bt2 + scrollY - vh * 0.02)); /* texto: cresce até um pico no meio do caminho e volta ao tamanho normal antes de desfocar */
       var bw = bio.offsetWidth || 1, cap = Math.max(0, Math.min(0.06, (document.documentElement.clientWidth - 48) / bw - 1)); /* pico de no máximo 6%, sem passar da margem de 24px */
       set(bio, cl((0.02 - bt2 / vh) / 0.35), Math.sin(Math.PI * p) * cap / 0.25); }
