@@ -1872,3 +1872,13 @@ a:not(.btn):not(.hx__cta):not(.pc__more):not(.cb-act):not(.pill-nav__logo):not([
 /* 267 · mais respiro entre "Cases" e o contorno de hover do primeiro case: 32px no computador, 24px no celular */
 @media (min-width:761px){.project-grid{margin-top:59px!important}}
 @media (max-width:760px){.project-grid{margin-top:15px!important}}
+/* 268 · tamanhos maiores mantendo a hierarquia: frase 48 → "Cases" 42 → títulos dos cases 34 no computador; 28 → 26 → 22 no celular */
+html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:min(48px,calc((100vw - 48px)/22.9))!important;line-height:1.2!important}
+html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:min(48px,calc((100vw - 48px)/15.8))!important;line-height:1.2!important}
+#projetos-title{font-size:42px!important;line-height:50px!important}
+.pc__title{font-size:34px!important;line-height:42px!important}
+@media (max-width:760px){
+  html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline,html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:min(28px,calc((100vw - 48px)/12.2))!important}
+  #projetos-title{font-size:26px!important;line-height:32px!important}
+  .pc__title{font-size:22px!important;line-height:28px!important}
+}
