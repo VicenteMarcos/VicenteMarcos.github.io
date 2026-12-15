@@ -2714,3 +2714,23 @@ html .pill-header .pill-nav__item:not([aria-current]):hover,html .pill-header:no
 .pc{--pc-grad:linear-gradient(135deg,color-mix(in srgb,var(--thumb-hue) 20%,transparent) 0%,color-mix(in srgb,var(--thumb-hue) 8%,transparent) 55%,color-mix(in srgb,var(--thumb-hue) 2%,transparent) 100%)}
 .project-grid>li:nth-child(3n+2) .pc{--pc-grad:linear-gradient(135deg,color-mix(in srgb,#c4910f 30%,transparent) 0%,color-mix(in srgb,#c4910f 13%,transparent) 55%,color-mix(in srgb,#c4910f 3%,transparent) 100%)}
 :root[data-theme=dark] .project-grid>li:nth-child(3n+2) .pc{--pc-grad:linear-gradient(135deg,color-mix(in srgb,#f0c34e 23%,transparent) 0%,color-mix(in srgb,#f0c34e 9%,transparent) 55%,color-mix(in srgb,#f0c34e 2%,transparent) 100%)}
+/* 293 — canto superior esquerdo dos degradês mais intenso (o resto do bloco continua sutil) */
+.pc{--pc-grad:linear-gradient(135deg,color-mix(in srgb,var(--thumb-hue) 34%,transparent) 0%,color-mix(in srgb,var(--thumb-hue) 14%,transparent) 28%,color-mix(in srgb,var(--thumb-hue) 8%,transparent) 55%,color-mix(in srgb,var(--thumb-hue) 2%,transparent) 100%)}
+.project-grid>li:nth-child(3n+2) .pc{--pc-grad:linear-gradient(135deg,color-mix(in srgb,#c4910f 46%,transparent) 0%,color-mix(in srgb,#c4910f 20%,transparent) 28%,color-mix(in srgb,#c4910f 13%,transparent) 55%,color-mix(in srgb,#c4910f 3%,transparent) 100%)}
+:root[data-theme=dark] .project-grid>li:nth-child(3n+2) .pc{--pc-grad:linear-gradient(135deg,color-mix(in srgb,#f0c34e 36%,transparent) 0%,color-mix(in srgb,#f0c34e 15%,transparent) 28%,color-mix(in srgb,#f0c34e 9%,transparent) 55%,color-mix(in srgb,#f0c34e 2%,transparent) 100%)}
+/* 294 — canto superior esquerdo: meio-termo entre 292 e 293 */
+.pc{--pc-grad:linear-gradient(135deg,color-mix(in srgb,var(--thumb-hue) 27%,transparent) 0%,color-mix(in srgb,var(--thumb-hue) 11%,transparent) 28%,color-mix(in srgb,var(--thumb-hue) 8%,transparent) 55%,color-mix(in srgb,var(--thumb-hue) 2%,transparent) 100%)}
+.project-grid>li:nth-child(3n+2) .pc{--pc-grad:linear-gradient(135deg,color-mix(in srgb,#c4910f 38%,transparent) 0%,color-mix(in srgb,#c4910f 17%,transparent) 28%,color-mix(in srgb,#c4910f 13%,transparent) 55%,color-mix(in srgb,#c4910f 3%,transparent) 100%)}
+:root[data-theme=dark] .project-grid>li:nth-child(3n+2) .pc{--pc-grad:linear-gradient(135deg,color-mix(in srgb,#f0c34e 29%,transparent) 0%,color-mix(in srgb,#f0c34e 12%,transparent) 28%,color-mix(in srgb,#f0c34e 9%,transparent) 55%,color-mix(in srgb,#f0c34e 2%,transparent) 100%)}
+/* 295 — sublinhado do título de cada case na cor do próprio case */
+.pc .pc__title a:not(#_){text-decoration-color:var(--thumb-hue)!important}
+/* 296 — sombra do hover centralizada (sem deslocamento vertical ou horizontal) */
+:root .pc:hover::before,:root .pc:focus-within::before{box-shadow:0 0 28px -6px rgba(64,76,88,.2),0 0 6px -2px rgba(64,76,88,.08)!important}
+:root[data-theme=dark] .pc:hover::before,:root[data-theme=dark] .pc:focus-within::before{box-shadow:0 0 28px -6px rgba(0,8,16,.55),0 0 6px -2px rgba(0,8,16,.25)!important}
+:root.a11y-contrast .pc:hover::before,:root.a11y-contrast .pc:focus-within::before{box-shadow:none!important}
+@media (hover:none){:root .pc:hover::before{box-shadow:none!important}}
+/* 297 — sombra do hover centralizada, um pouco mais escura no canto superior esquerdo */
+:root .pc:hover::before,:root .pc:focus-within::before{box-shadow:-8px -8px 24px -12px rgba(64,76,88,.22),0 0 28px -6px rgba(64,76,88,.2),0 0 6px -2px rgba(64,76,88,.08)!important}
+:root[data-theme=dark] .pc:hover::before,:root[data-theme=dark] .pc:focus-within::before{box-shadow:-8px -8px 24px -12px rgba(0,8,16,.6),0 0 28px -6px rgba(0,8,16,.55),0 0 6px -2px rgba(0,8,16,.25)!important}
+:root.a11y-contrast .pc:hover::before,:root.a11y-contrast .pc:focus-within::before{box-shadow:none!important}
+@media (hover:none){:root .pc:hover::before{box-shadow:none!important}}

@@ -319,6 +319,14 @@
     }
     return out;
   })();
+  /* tamanho dos pontos só na fase Caos: três faixas com cauda longa — 10% pequenos, 80% médios e 10% grandes;
+     entre os grandes, poucos chegam um pouco mais longe (até ~11) */
+  function CZ(P) {
+    var s = P.size, u = P.su;
+    if (u < 0.1) return s;                                   /* pequenos */
+    if (u < 0.9) return s * 1.35 + 0.6;                       /* médios */
+    var tl = (u - 0.9) / 0.1; return s * 1.2 + 0.8 + 2.2 * Math.pow(tl, 2.5); /* grandes, com cauda longa */
+  }
   var introP = reduce ? 1 : 0, introT0 = 0;
   // "chaos": raw data scattered over the whole canvas, drifting on its own
   /* Chaos spread ("A", the default): the field bleeds past the page's useful width (fading smoothly outside the column) and has no clean top or bottom edge;
@@ -430,7 +438,7 @@
   function layoutRing() {
     var out = [];
     for (var j = 0; j < N; j++) {
-      var q = ringPos(j, NOW), z = POP[j].size * (0.2 + 0.8 * ease(introP)) * sizeF(j), sh = data[j].th; // same shape the point keeps in (b) Dados
+      var q = ringPos(j, NOW), z = CZ(POP[j]) * (0.2 + 0.8 * ease(introP)) * sizeF(j), sh = data[j].th; // same shape the point keeps in (b) Dados
       out.push(shape(q[0], q[1], z, sh, toBg(POP[j].c, 1 - 0.85 * (K[j] == null ? 1 : K[j])), 1, spinOf(j)));
     }
     return out;
@@ -1060,7 +1068,7 @@
         o2[0] += (ddx / dds * mm - o2[0]) * 0.12; o2[1] += (ddy / dds * mm - o2[1]) * 0.12;
       } else { o2[0] *= 0.9; o2[1] *= 0.9; }
       var c2 = amb[q];
-      var zz = lerp(P.size * sizeF(N + q), P.size * 0.55, fe) * (0.2 + 0.8 * ease(introP)), sq = shape(ax + o2[0], ay + o2[1], zz, P.sh, P.c, 1, spinOf(N + q) * (1 - fe));
+      var zz = lerp(CZ(P) * sizeF(N + q), P.size * 0.55, fe) * (0.2 + 0.8 * ease(introP)), sq = shape(ax + o2[0], ay + o2[1], zz, P.sh, P.c, 1, spinOf(N + q) * (1 - fe));
       c2.setAttribute("x", (sq.cx - sq.w / 2).toFixed(1)); c2.setAttribute("y", (sq.cy - sq.h / 2).toFixed(1));
       c2.setAttribute("width", sq.w.toFixed(1)); c2.setAttribute("height", sq.h.toFixed(1)); c2.setAttribute("rx", sq.r.toFixed(1));
       c2.setAttribute("transform", sq.rot ? "rotate(" + sq.rot.toFixed(1) + " " + sq.cx.toFixed(1) + " " + sq.cy.toFixed(1) + ")" : "");
