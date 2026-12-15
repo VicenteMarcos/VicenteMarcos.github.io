@@ -1926,3 +1926,6 @@ html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html
 /* 285 · mais espaço entre blocos diferentes do topo: nome→texto 64px (celular 40px); texto→frase 96px (celular 48px) */
 .hx__head .hx__name{margin-bottom:64px!important}
 @media (max-width:760px){.hx__head .hx__name{margin-bottom:40px!important}}
+/* 286 · nome maior: 104px no computador (limitado à largura), 60px no celular */
+@media (min-width:761px){.hx__name{font-size:min(104px,calc((100vw - 64px)/12.6))!important;line-height:1.1!important}}
+@media (max-width:760px){.hx__name{font-size:min(60px,calc((100vw - 48px)/5.7))!important;line-height:1.08!important}}
