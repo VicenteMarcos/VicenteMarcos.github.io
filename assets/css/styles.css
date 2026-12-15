@@ -2730,7 +2730,7 @@ html .pill-header .pill-nav__item:not([aria-current]):hover,html .pill-header:no
 :root.a11y-contrast .pc:hover::before,:root.a11y-contrast .pc:focus-within::before{box-shadow:none!important}
 @media (hover:none){:root .pc:hover::before{box-shadow:none!important}}
 /* 297 — sombra do hover centralizada, um pouco mais escura no canto superior esquerdo */
-:root .pc:hover::before,:root .pc:focus-within::before{box-shadow:-8px -8px 24px -12px rgba(64,76,88,.22),0 0 28px -6px rgba(64,76,88,.2),0 0 6px -2px rgba(64,76,88,.08)!important}
-:root[data-theme=dark] .pc:hover::before,:root[data-theme=dark] .pc:focus-within::before{box-shadow:-8px -8px 24px -12px rgba(0,8,16,.6),0 0 28px -6px rgba(0,8,16,.55),0 0 6px -2px rgba(0,8,16,.25)!important}
+:root .pc:hover::before,:root .pc:focus-within::before{box-shadow:-8px -8px 24px -12px rgba(64,76,88,.15),0 0 28px -6px rgba(64,76,88,.14),0 0 6px -2px rgba(64,76,88,.05)!important}
+:root[data-theme=dark] .pc:hover::before,:root[data-theme=dark] .pc:focus-within::before{box-shadow:-8px -8px 24px -12px rgba(0,8,16,.42),0 0 28px -6px rgba(0,8,16,.38),0 0 6px -2px rgba(0,8,16,.17)!important}
 :root.a11y-contrast .pc:hover::before,:root.a11y-contrast .pc:focus-within::before{box-shadow:none!important}
 @media (hover:none){:root .pc:hover::before{box-shadow:none!important}}
