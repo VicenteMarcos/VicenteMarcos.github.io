@@ -320,7 +320,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
     hdr.classList.add("pill-measure", "is-scrolled");
     nav.style.setProperty("--pill-w", "max-content");
     var w = nav.getBoundingClientRect().width;
-    nav.style.setProperty("--pill-w", Math.ceil(w / 4) * 4 + "px");
+    nav.style.setProperty("--pill-w", Math.ceil(w) + "px");
     if (!was) hdr.classList.remove("is-scrolled");
     void nav.offsetWidth;
     hdr.classList.remove("pill-measure");
