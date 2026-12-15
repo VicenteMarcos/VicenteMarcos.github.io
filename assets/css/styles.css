@@ -1897,3 +1897,6 @@ html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html
 /* 275 · frase de apresentação (bio do topo) com entrelinha menor: 24px no computador (antes 28) e 21px no celular (antes 24) */
 .hx__bio{line-height:24px!important}
 @media (max-width:760px){.hx__bio{line-height:21px!important}}
+/* 276 · barra de leitura do case no celular: fundo translúcido (50% da cor do menu, com desfoque) de borda a borda da tela, sumindo suavemente nas laterais até ficar totalmente transparente */
+.case3__track--mobile{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.case3__track--mobile::before{content:"";position:absolute;top:0;bottom:0;left:calc((100% - 100vw)/2);right:calc((100% - 100vw)/2);z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--menu-bg) 50%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 48px,#000 calc(100% - 48px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 48px,#000 calc(100% - 48px),transparent 100%)}
