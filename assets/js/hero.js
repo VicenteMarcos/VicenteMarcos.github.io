@@ -587,8 +587,76 @@
   var readout = host.querySelector(".hx__readout");
   if (!svg) return;
 
+  /* Reflexo inclinado: em vez de cor chapada, cada forma recebe um degradê acetinado da própria cor
+     (mais clara em cima, corte de reflexo na diagonal, um pouco mais escura na base). Textos e linhas ficam lisos. */
+  var fxDefs = null, fxCache = {}, fxN = 0, fxUid = "hxsat" + Math.floor(Math.random() * 1e6), FX_SKIP = { text: 1, tspan: 1, line: 1, polyline: 1, stop: 1 };
+  var setA = Element.prototype.setAttribute;
+  function fxMix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  function fxRgb(c) { return "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")"; }
+  function fxFill(v) {
+    if (typeof v !== "string" || document.documentElement.classList.contains("a11y-contrast")) return v;
+    var m = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(v), c;
+    if (m) c = [+m[1], +m[2], +m[3]]; else { m = /^#([0-9a-f]{6})$/i.exec(v); if (!m) return v; var x = parseInt(m[1], 16); c = [x >> 16, (x >> 8) & 255, x & 255]; }
+    var bg = dark ? [14, 28, 41] : [243, 239, 234], l = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+    var chroma = Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]);
+    if ((!dark && l > 0.86) || (dark && l < 0.3 && chroma < 56) || Math.abs(c[0] - bg[0]) + Math.abs(c[1] - bg[1]) + Math.abs(c[2] - bg[2]) < 40) return v; /* panels and page-coloured marks stay flat */
+    var key = Math.round(c[0] / 3) + "_" + Math.round(c[1] / 3) + "_" + Math.round(c[2] / 3);
+    if (fxCache[key]) return fxCache[key];
+    if (!fxDefs) { fxDefs = document.createElementNS(NS, "defs"); svg.insertBefore(fxDefs, svg.firstChild); }
+    var g = document.createElementNS(NS, "linearGradient"), id = fxUid + (fxN++);
+    setA.call(g, "id", id); setA.call(g, "x1", "0"); setA.call(g, "y1", "0"); setA.call(g, "x2", "0.6"); setA.call(g, "y2", "1");
+    [[0, fxMix(c, [255, 255, 255], 0.28)], [0.47, fxMix(c, [255, 255, 255], 0.09)], [0.53, c], [1, fxMix(c, [0, 0, 0], 0.07)]].forEach(function (s) {
+      var st = document.createElementNS(NS, "stop"); setA.call(st, "offset", s[0]); setA.call(st, "stop-color", fxRgb(s[1])); g.appendChild(st);
+    });
+    fxDefs.appendChild(g);
+    return (fxCache[key] = "url(#" + id + ")");
+  }
+  var fxEls = [];
+  function fxSet(n, v) {
+    if (n !== "fill" || FX_SKIP[this.localName]) return setA.call(this, n, v);
+    if (!this._fxT) { this._fxT = 1; fxEls.push(this); }
+    this._raw = v;
+    var out = this._small ? v : fxFill(v); this._sat = out !== v; /* pontos pequenos ficam lisos, sem reflexo nem efeitos */
+    return setA.call(this, n, out);
+  }
+
+  /* Movimento: luz, sombra e opacidade de cada forma reagem à sua velocidade, recalculadas a cada quadro.
+     A sombra fica para trás do deslocamento e se alonga com a velocidade, a frente ganha um brilho fino
+     e a opacidade cai um pouco; parada, a sombra assenta logo abaixo da forma. */
+  var mvMeta = new WeakMap(), mvOff = false, mvK = 1, mvKw = 0, mvTick = 0;
+  function mvF(v) { return (Math.round(v * 10) / 10).toFixed(1); }
+  function fxMotion() {
+    var list = fxEls, i, e;
+    if (document.documentElement.classList.contains("a11y-contrast")) {
+      if (!mvOff) { for (i = 0; i < list.length; i++) { list[i].style.filter = ""; list[i]._mv = ""; } mvOff = true; }
+      return;
+    }
+    mvOff = false;
+    var R = svg.getBoundingClientRect(); if (!R.width) return;
+    if (mvKw !== R.width) { mvKw = R.width; mvK = (svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width ? svg.viewBox.baseVal.width : R.width) / R.width; }
+    var k = mvK; /* px de tela → unidades do SVG */
+    var sh = dark ? "0,8,16" : "64,76,88", sha = dark ? 0.3 : 0.12, hia = dark ? 0.12 : 0.25, rects = [];
+    if (++mvTick % 120 === 0) fxEls = fxEls.filter(function (x) { return x.isConnected; }); /* limpa formas removidas de vez em quando */
+    list = fxEls;
+    for (i = 0; i < list.length; i++) rects.push(list[i].getBoundingClientRect()); /* lê tudo antes de escrever */
+    for (i = 0; i < list.length; i++) {
+      e = list[i]; var r = rects[i], m = mvMeta.get(e), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var small = Math.max(r.width, r.height) < 14;
+      if (small !== !!e._small) { e._small = small; if (e._raw != null) { var o = small ? e._raw : fxFill(e._raw); e._sat = o !== e._raw; setA.call(e, "fill", o); } }
+      if (small || !e._sat || !r.width) { if (e._mv) { e.style.filter = ""; e._mv = ""; } if (m) mvMeta.delete(e); continue; }
+      if (!m) { m = { x: cx, y: cy, vx: 0, vy: 0 }; mvMeta.set(e, m); }
+      if (reduce) { m.vx = m.vy = 0; } else { m.vx = m.vx * 0.8 + (cx - m.x) * 0.2; m.vy = m.vy * 0.8 + (cy - m.y) * 0.2; }
+      m.x = cx; m.y = cy;
+      var v = Math.sqrt(m.vx * m.vx + m.vy * m.vy), vs = Math.min(1, v / 8), mx = v ? m.vx / v : 0, my = v ? m.vy / v : 0;
+      var fl = (vs > 0.02 ? "brightness(" + (1 + 0.03 * vs).toFixed(3) + ") opacity(" + (1 - 0.08 * vs).toFixed(3) + ") drop-shadow(" + mvF(mx * vs * k) + "px " + mvF(my * vs * k) + "px 0 rgba(255,255,255," + (hia * vs).toFixed(3) + ")) " : "") +
+        "drop-shadow(" + mvF(-mx * 3 * vs * k) + "px " + mvF((1 - my * 3 * vs) * k) + "px " + mvF((1.5 + 2 * vs) * k) + "px rgba(" + sh + "," + (sha * (1 - 0.35 * vs)).toFixed(3) + "))"; /* no pico de velocidade a sombra fica mais clara, não mais forte */
+      if (e._mv !== fl) { e.style.filter = fl; e._mv = fl; }
+    }
+  }
+
   function el(name, attrs, parent) {
     var e = document.createElementNS(NS, name);
+    e.setAttribute = fxSet;
     for (var k in attrs) e.setAttribute(k, attrs[k]);
     if (parent) parent.appendChild(e);
     return e;
@@ -1102,6 +1170,7 @@
       tip.setAttribute("opacity", 1);
     } else tip.setAttribute("opacity", 0);
 
+    fxMotion();
     if (visible) requestAnimationFrame(render); else running = false;
   }
 

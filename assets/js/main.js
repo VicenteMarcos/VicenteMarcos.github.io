@@ -219,7 +219,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
   eq();
 })();
 
-/* Hero tagline: the highlighted word cycles caos → dados → síntese → fluxo, each with its own entrance
+/* Hero tagline: the highlighted word follows the hero phase (caos → dados → síntese → fluxos → interfaces → decisões), each with its own entrance
    (caos shuffles, dados decodes from digits, síntese locks in syllable by syllable, fluxo chains letter by letter); still on "dados" with reduced motion */
 (function () {
   var box = document.querySelector(".hx__word");
@@ -273,7 +273,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
   function play(w) {
     if (timer) { clearInterval(timer); timer = null; }
     var chars = w.split(""), mid = (chars.length - 1) / 2;
-    var kind = { caos: "caos", chaos: "caos", "síntese": "syn", synthesis: "syn", fluxo: "flow", fluxos: "flow", flow: "flow" }[w] || "";
+    var kind = { caos: "caos", chaos: "caos", "síntese": "syn", synthesis: "syn", fluxo: "flow", fluxos: "flow", flow: "flow", flows: "flow" }[w] || "";
     inner.className = "hx__word-in " + (kind ? "m-" + kind : "w-" + slug(w));
     inner.innerHTML = chars.map(function (ch, k) {
       var rx = ((k * 53) % 7 - 3) * 0.22, ry = ((k * 31) % 5 - 2) * 0.28, rr = ((k * 47) % 9 - 4) * 9;
@@ -292,17 +292,22 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
       }, 55);
     }
   }
-  setInterval(function () {
-    if (reduced() || document.hidden) { var rest = words[1] || words[0]; if (inner.textContent !== rest) { inner.className = "hx__word-in"; inner.textContent = rest; fit(); } return; }
-    i = (i + 1) % words.length;
-    var next = words[i];
+  /* a palavra acompanha a fase do hero: caos → dados → síntese → fluxos → interfaces → decisões */
+  var rail = document.querySelector(".hx__rail"), shown = inner.textContent.trim(), swapT = null;
+  function show(next) {
+    if (next === shown) return;
+    shown = next; clearTimeout(swapT);
+    if (reduced() || document.hidden) { if (timer) { clearInterval(timer); timer = null; } inner.className = "hx__word-in"; inner.textContent = next; fit(); return; }
     inner.classList.add("is-out");
-    setTimeout(function () {
-      fit(next);
-      inner.classList.remove("is-out");
-      play(next);
-    }, 260);
-  }, 2800);
+    swapT = setTimeout(function () { fit(next); inner.classList.remove("is-out"); play(next); }, 260);
+  }
+  function sync() {
+    var on = rail && rail.querySelector(".hx__ph.is-on");
+    var k = on ? +on.getAttribute("data-step") : 1;
+    if (words[k]) show(words[k]);
+  }
+  if (rail && window.MutationObserver) new MutationObserver(sync).observe(rail, { subtree: true, attributes: true, attributeFilter: ["class"] });
+  sync();
 })();
 
 /* Menu: measure the capsule's natural width so the bar can animate between the flat top bar and the capsule */
@@ -754,7 +759,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
     function build() {
       if (built) return; built = true;
       var box = document.createElement("span"); box.className = "lx"; box.setAttribute("aria-hidden", "true");
-      bg = document.createElement("img"); bg.className = "lx__bg lx__bg--theme"; bg.alt = ""; bg.setAttribute("data-plate", base); bg.src = base + "-plate" + (document.documentElement.getAttribute("data-theme") === "dark" ? "-dark" : "") + ".webp" + "?v=c9"; box.appendChild(bg);
+      bg = document.createElement("img"); bg.className = "lx__bg lx__bg--theme"; bg.alt = ""; bg.setAttribute("data-plate", base); bg.src = base + "-plate" + (document.documentElement.getAttribute("data-theme") === "dark" ? "-dark" : "") + ".webp" + "?v=c11"; box.appendChild(bg);
       L[key].forEach(function (d) {
         var ly = document.createElement("span"), im = document.createElement("img");
         ly.className = "lx__ly" + (/^v2-/.test(d[4]) ? " lx__ly--baked" : ""); ly.dataset.r = d[5];
@@ -806,7 +811,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
       if (m) { var want = "thumb-" + m[1] + (dk ? "-dark" : "") + ".webp"; if (m[0] !== want) im.setAttribute("src", src.replace(m[0], want)); }
     });
     document.querySelectorAll("img[data-layer]").forEach(function (li) { var want = li.getAttribute("data-layer") + (dk ? "-dark" : "") + ".webp"; if (li.getAttribute("src") !== want) li.setAttribute("src", want); });
-    document.querySelectorAll("img.lx__bg--theme").forEach(function (bg) { var want = bg.getAttribute("data-plate") + "-plate" + (dk ? "-dark" : "") + ".webp" + "?v=c9"; if (bg.getAttribute("src") !== want) bg.setAttribute("src", want); });
+    document.querySelectorAll("img.lx__bg--theme").forEach(function (bg) { var want = bg.getAttribute("data-plate") + "-plate" + (dk ? "-dark" : "") + ".webp" + "?v=c11"; if (bg.getAttribute("src") !== want) bg.setAttribute("src", want); });
   }
   apply();
   if (window.MutationObserver) new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ["data-theme"] });

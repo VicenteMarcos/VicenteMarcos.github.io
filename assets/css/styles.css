@@ -1661,10 +1661,10 @@ html.viewer-open{overflow:hidden}
 .case3 .figure .stack100__seg--4{background:#e6e8eb;color:var(--ink)}
 :root[data-theme=dark] .case3 .figure .stack100__seg--1{color:#0e1c29}
 :root[data-theme=dark] .case3 .figure .stack100__seg--2{background:#4a5866;color:var(--ink)}
-:root[data-theme=dark] .case3 .figure .stack100__seg--3{color:#0e1c29}
+
 :root[data-theme=dark] .case3 .figure .stack100__seg--4{background:#2e3d4c;color:var(--ink)}
 .case3 .figure .legend__swatch.stack100__seg--1,.case3 .figure .legend__swatch.stack100__seg--2,.case3 .figure .legend__swatch.stack100__seg--3,.case3 .figure .legend__swatch.stack100__seg--4{display:inline-block;padding:0}
-.about-hero__grid{align-items:center}
+
 .about-hero__title,.v2 .about-hero__title{font-size:48px!important;--lh:1.08;max-width:18ch}
 .about-hero__lead{--lh:1.65}
 @media (max-width:760px){
@@ -2347,7 +2347,7 @@ html[lang^=en] .why__s::before{content:"Source: "}
 .project-grid .pc{column-gap:40px}
 
 /* 236b · contorno da foto mais claro */
-.portrait__img{box-shadow:0 0 0 6px var(--card),0 0 0 7px color-mix(in srgb,var(--thumb-line) 45%,var(--card)),0 20px 40px -20px rgba(120,100,80,.32)!important}
+
 :root[data-theme=dark] .portrait__img{box-shadow:0 0 0 6px var(--card-hi),0 0 0 7px color-mix(in srgb,var(--thumb-line) 45%,var(--card-hi)),0 20px 40px -20px rgba(0,6,12,.7)!important}
 :root[data-theme=dark] .portrait__img{box-shadow:0 0 0 6px color-mix(in srgb,var(--ink) 18%,var(--card-hi)),0 0 0 7px color-mix(in srgb,var(--ink) 26%,var(--card-hi)),0 20px 40px -20px rgba(0,6,12,.7)!important}
 
@@ -2461,8 +2461,8 @@ main>section,main>.section,.project-grid>li,.case3 .step,.section-head{border-co
 .hx__tagline,.v2 .hx__tagline{white-space:nowrap}
 /* a frase cabe numa linha: a fonte acompanha a largura da tela (máx. 40px) */
 .hx__tagline,.v2 .hx__tagline{max-width:none!important;line-height:1.2!important}
-html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:min(40px,calc((100vw - 48px) / 21.2))!important}
-html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:min(40px,calc((100vw - 48px) / 15.4))!important}
+html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:min(40px,calc((100vw - 48px) / 22.9))!important}
+html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:min(40px,calc((100vw - 48px) / 15.8))!important}
 .hx__tagline,.v2 .hx__tagline{width:max-content!important;position:relative;left:50%;transform:translateX(-50%)}
 
 /* 254 · tagline: uma linha no computador, duas linhas no celular ("Transformo X em" / "design resultados.") */
@@ -2470,8 +2470,8 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:min(40px,c
 @media (max-width:760px){
   .hx__tagline,.v2 .hx__tagline{white-space:normal!important;width:auto!important;left:auto;transform:none;text-align:center;line-height:1.25!important}
   .hx__tagline .hx__l{display:block}
-  html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:min(26px,calc((100vw - 48px) / 12.9))!important}
-  html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:min(26px,calc((100vw - 48px) / 10.6))!important}
+  html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:min(26px,calc((100vw - 48px) / 14.3))!important}
+  html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:min(26px,calc((100vw - 48px) / 11))!important}
 }
 
 /* 255 · hover do case: 80px de respiro vertical (computador); a lista abre espaço para não encostar nas divisórias nem no título */
@@ -2595,7 +2595,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;ba
 :root[data-theme=dark] .hx__mono{background:#1e3a55!important;color:#bcd7ee!important}
 
 /* 272 · selo com inicial para organizações sem logo (Compassiva) */
-.tl__badge--letter{display:grid!important;place-items:center;font:700 16px/1 var(--display,"Poppins"),sans-serif;color:var(--paper)}
 
 /* 273 · "Por onde passei": experiências anteriores ao UX em cinza, mesmos tamanhos e estrutura */
 .tl--river .tl__item--sec,.tl.is-live .tl__item--sec{opacity:1!important}
@@ -2682,3 +2681,20 @@ html .pill-header .pill-nav__item:not([aria-current]):hover,html .pill-header:no
 .pc:focus-within::before{background-image:var(--pc-grad)!important}
 @media (hover:hover){.pc:hover::before{background-image:var(--pc-grad)!important}}
 .a11y-contrast .pc:hover::before,.a11y-contrast .pc:focus-within::before{background-image:none!important}
+/* 282 — thumbnails sem borda (também no hover/foco) */
+.project-card__media,.v2 .project-card__media,.pc .project-card__media,.pc:hover .project-card__media,.pc:focus-within .project-card__media,:root[data-theme=dark] .pc:hover .project-card__media,:root[data-theme=dark] .pc:focus-within .project-card__media{border:0!important}
+/* 283 — hover dos cases sem contorno (fica só o degradê) */
+.pc:hover::before,.pc:focus-within::before,:root[data-theme=dark] .pc:hover::before,:root[data-theme=dark] .pc:focus-within::before{border-color:transparent!important}
+/* 284 — blocos de case sem relevo (sem sombra no hover/foco) */
+.pc::before,.pc:hover::before,.pc:focus-within::before,:root[data-theme=dark] .pc:hover::before,:root[data-theme=dark] .pc:focus-within::before{box-shadow:none!important}
+/* 285 — blocos de case: só o degradê, sem borda/relevo (o degradê não se repete sob a borda) */
+.pc::before{background-origin:border-box!important;background-clip:border-box!important;background-repeat:no-repeat!important;outline:0!important}
+.pc:hover::before,.pc:focus-within::before{border-color:transparent!important;box-shadow:none!important}
+/* 286 — degradê dos blocos de case mais intenso */
+.pc{--pc-grad:linear-gradient(135deg,color-mix(in srgb,var(--thumb-hue) 36%,transparent) 0%,color-mix(in srgb,var(--thumb-hue) 15%,transparent) 55%,color-mix(in srgb,var(--thumb-hue) 4%,transparent) 100%)}
+/* 287 — sombras do hero mais sutis */
+.hx-q-box{filter:drop-shadow(0 2px 6px rgba(64,76,88,.08))!important}
+:root[data-theme=dark] .hx-q-box{filter:drop-shadow(0 2px 5px rgba(0,8,16,.18))!important}
+/* 288 — blocos de case: stroke bem sutil no tom do case (sem relevo: mesma cor nos quatro lados) */
+.pc::before{border-width:1px!important}
+.pc:hover::before,.pc:focus-within::before,:root[data-theme=dark] .pc:hover::before,:root[data-theme=dark] .pc:focus-within::before{border-color:color-mix(in srgb,var(--thumb-hue) 26%,transparent)!important}
