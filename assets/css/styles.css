@@ -1907,3 +1907,22 @@ html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html
 .case3__mtxt b{font-size:13px!important}
 /* 279 · número da etapa no mesmo tamanho visual do título: mesma família (Lato), 13px, negrito */
 .case3__mtxt b{font-family:var(--sans,Lato),Lato,system-ui,sans-serif!important;font-size:13px!important;font-weight:700!important;letter-spacing:0!important}
+/* 281 · frase de apresentação (bio do topo) maior: 21/28px no computador (antes 18/24) e 18/24px no celular (antes 16/21) */
+.hx__bio{font-size:21px!important;line-height:28px!important}
+@media (max-width:760px){.hx__bio{font-size:18px!important;line-height:24px!important}}
+/* 283 · topo em blocos: nome e bio ficam presos logo abaixo do menu; o bloco frase "Transformo…" + hero sobe por cima deles */
+.hx__head{display:contents}
+.hx__name{position:sticky;top:112px;z-index:1}
+.hx__bio{position:sticky;top:calc(112px + var(--hx-nh,96px));z-index:1;margin:0 auto 20px!important}
+.hx__block{position:relative;z-index:2;transform-origin:50% 0}
+.hx__block .hx__tagline{margin:0 0 var(--sp-56)!important}
+@media (max-width:760px){.hx__name{top:96px}.hx__bio{top:calc(96px + var(--hx-nh,80px));margin-bottom:14px!important}.hx__block .hx__tagline{margin-bottom:16px!important}}
+@media (prefers-reduced-motion:reduce){.hx__name,.hx__bio{position:relative;top:auto}}
+.a11y-motion .hx__name,.a11y-motion .hx__bio{position:relative;top:auto}
+
+/* 284 · o texto (bio) é um elemento separado, com o mesmo comportamento do bloco frase + hero: sobe nítido por cima do nome e cresce */
+.hx__bio.hx__piece{position:relative;top:auto;z-index:2;transform-origin:50% 0;margin:0 auto 96px!important}
+@media (max-width:760px){.hx__bio.hx__piece{margin-bottom:48px!important;max-width:calc((100vw - 48px)/1.06)}}
+/* 285 · mais espaço entre blocos diferentes do topo: nome→texto 64px (celular 40px); texto→frase 96px (celular 48px) */
+.hx__head .hx__name{margin-bottom:64px!important}
+@media (max-width:760px){.hx__head .hx__name{margin-bottom:40px!important}}
