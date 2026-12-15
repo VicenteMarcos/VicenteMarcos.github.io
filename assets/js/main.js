@@ -820,7 +820,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
 /* ===== Topo em blocos (referência: kenjilambert.com): o nome fica preso; o texto e o bloco frase + hero sobem por cima dele, cada um como elemento separado, nítido, e cresce. O que é coberto desfoca, esmaece e diminui; o bloco só desfoca ao sair pelo alto ===== */
 (function () {
   var name = document.querySelector(".hx__name"), bio = document.querySelector(".hx__bio"), blk = document.querySelector(".hx__block"), tag = blk && blk.querySelector(".hx__tagline"), stg = blk && blk.querySelector(".hx__stage"); if (!name || !blk) return;
-  var R = document.documentElement, SN = { a: 0, b: 0 };
+  var R = document.documentElement;
   function off() { return R.classList.contains("a11y-motion") || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }
   function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function set(el, k, grow) { if (!el) return;
@@ -847,20 +847,14 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
       /* cresce a partir da base: a distância até a divisória de "Cases" fica sempre a mesma */
       /* Cases sobe rápido para o topo enquanto o hero desaparece: o conteúdo abaixo do topo começa deslocado para baixo (--hx-rise) e esse deslocamento é recolhido entre o fim da frase e meia tela depois */
       var rise = Math.round(Math.min(stg.offsetHeight * 0.6, vh * 0.45)), cur0 = parseFloat(getComputedStyle(R).getPropertyValue("--hx-rise")) || 0, hp0 = parseFloat(getComputedStyle(R).getPropertyValue("--hx-p")) || 0;
-      /* ponto de encaixe: título "Cases" logo abaixo do menu, já com o deslocamento recolhido */
+      /* fim da subida: título "Cases" a 48px (celular 32px) do menu, já com o deslocamento recolhido */
       var pj = document.getElementById("projetos"), pt2 = pj && (pj.querySelector("#projetos-title") || pj), snapY = 0;
-      if (pt2) snapY = Math.round(pt2.getBoundingClientRect().top + scrollY - cur0 * (1 - hp0) - mb - (innerWidth <= 760 ? 32 : 48)); /* título encaixa a 48px (celular 32px) do menu */
-      var hp = cl((scrollY - s3) / Math.max(40, snapY - s3)); SN.a = s3; SN.b = snapY;
+      if (pt2) snapY = Math.round(pt2.getBoundingClientRect().top + scrollY - cur0 * (1 - hp0) - mb - (innerWidth <= 760 ? 32 : 48));
+      var hp = cl((scrollY - s3) / Math.max(40, snapY - s3));
       R.style.setProperty("--hx-rise", rise + "px"); R.style.setProperty("--hx-p", hp.toFixed(4));
       if (hp > 0.005) { stg.style.opacity = Math.max(0, 1 - hp * 2).toFixed(3); } }
   }
   [name, bio, tag, stg].forEach(function (el) { if (el) el.style.willChange = "filter, opacity, scale"; });
   addEventListener("scroll", function () { requestAnimationFrame(upd); }, { passive: true }); addEventListener("resize", upd); addEventListener("load", upd);
-  /* encaixe: se a rolagem parar no meio da passagem hero → Cases, completa o movimento (para baixo: Cases no topo; para cima: volta ao hero) */
-  var lastY = scrollY, dir = 1, idle = 0, auto = false;
-  addEventListener("scroll", function () { var y = scrollY; if (y !== lastY) dir = y > lastY ? 1 : -1; lastY = y; clearTimeout(idle);
-    if (auto) { idle = setTimeout(function () { auto = false; upd(); var t = dir > 0 ? SN.b : SN.a; if (Math.abs(scrollY - t) > 2 && Math.abs(scrollY - t) < 80) { auto = true; window.scrollTo({ top: t, behavior: "smooth" }); } }, 450); return; } /* corrige o alvo se o menu mudou de tamanho durante o encaixe */
-    idle = setTimeout(function () { if (off() || !(SN.b > SN.a)) return; var y2 = scrollY;
-      if (y2 > SN.a + 2 && y2 < SN.b - 2) { auto = true; window.scrollTo({ top: dir > 0 ? SN.b : SN.a, behavior: "smooth" }); } }, 140); }, { passive: true });
   new MutationObserver(upd).observe(R, { attributes: true, attributeFilter: ["class"] }); upd();
 })();
