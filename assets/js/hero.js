@@ -1087,7 +1087,7 @@
       if (tp && tp.length > 6) { // the smaller the point right now, the shorter (and thinner) its trail
         var szf = clamp(POP[tq].size * sizeF(tq) / 5, 0.2, 1), keep = Math.max(4, Math.round(tp.length / 2 * Math.min(1, szf * 1.8))) * 2; // whole recorded path for mid and large points: longer tails
         tp = tp.slice(tp.length - keep);
-        trails[tq].setAttribute("stroke-width", clamp(POP[tq].size * sizeF(tq) * 0.22, 0.12, 1.2).toFixed(2)); // tail width follows the point: bigger point, thicker (and longer) tail
+        trails[tq].setAttribute("stroke-width", clamp(POP[tq].size * sizeF(tq) * 0.15, 0.1, 0.8).toFixed(2)); // tail width follows the point: bigger point, thicker (and longer) tail
       }
       if (tp && tp.length > 6) { // a smooth curve through the samples: each sample is a control point, the midpoints are on the curve
         dd = "M" + tp[0].toFixed(1) + " " + tp[1].toFixed(1);
