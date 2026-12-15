@@ -712,7 +712,7 @@
     var tg = el("linearGradient", { id: trUid + tj, gradientUnits: "userSpaceOnUse" }, trDefs);
     var s0 = el("stop", { offset: "0", "stop-opacity": "0" }, tg), s1 = el("stop", { offset: "1", "stop-opacity": "1" }, tg);
     trGrad.push([tg, s0, s1]);
-    trails.push(el("path", { "class": "hx-trail", fill: "none", "stroke-width": Math.min(1.8, 0.8 + POP[tj].sv * 0.5).toFixed(2), "vector-effect": "non-scaling-stroke", stroke: "url(#" + trUid + tj + ")" }, trG));
+    trails.push(el("path", { "class": "hx-trail", fill: "none", "stroke-width": Math.min(1.8, 0.8 + POP[tj].sv * 0.5).toFixed(2), "vector-effect": "non-scaling-stroke", "stroke-dasharray": "5 4", stroke: "url(#" + trUid + tj + ")" }, trG)); // dashed tails (Proposta 54, opção 3)
   }
   var u0 = under[1];
   // axes: strongest at the origin, fading toward their ends
@@ -1087,7 +1087,7 @@
       if (tp && tp.length > 6) { // the smaller the point right now, the shorter (and thinner) its trail
         var szf = clamp(POP[tq].size * sizeF(tq) / 5, 0.2, 1), keep = Math.max(4, Math.round(tp.length / 2 * Math.min(1, szf * 1.8))) * 2; // whole recorded path for mid and large points: longer tails
         tp = tp.slice(tp.length - keep);
-        trails[tq].setAttribute("stroke-width", clamp(POP[tq].size * sizeF(tq) * 0.32, 0.5, 2).toFixed(2)); // tail width follows the point: bigger point, thicker (and longer) tail
+        trails[tq].setAttribute("stroke-width", clamp(POP[tq].size * sizeF(tq) * 0.22, 0.12, 1.2).toFixed(2)); // tail width follows the point: bigger point, thicker (and longer) tail
       }
       if (tp && tp.length > 6) { // a smooth curve through the samples: each sample is a control point, the midpoints are on the curve
         dd = "M" + tp[0].toFixed(1) + " " + tp[1].toFixed(1);
@@ -1100,7 +1100,7 @@
       trails[tq].setAttribute("d", dd);
       var gq = trGrad[tq], kq = K[tq] == null ? 1 : K[tq];
       // the trail is always a step closer to the background than its point, even at the tip (point: 1 - 0.85k / 1 - 0.8k)
-      var tcol = tone(desat(toBg(POP[tq].c, Math.min(0.58, 1 - (tq < N ? 0.85 : 0.8) * kq * 0.42)), 0.45)); /* tails are less saturated than their points */ /* never closer than 58% to the page colour: trails keep their contrast in both themes */
+      var tcol = tone(desat(toBg(POP[tq].c, Math.min(0.58, 1 - (tq < N ? 0.85 : 0.8) * kq * 0.42)), 0.75)); /* tails are much less saturated than their points */ /* never closer than 58% to the page colour: trails keep their contrast in both themes */
       if (tp && tp.length > 6) { gq[0].setAttribute("x1", tp[0].toFixed(1)); gq[0].setAttribute("y1", tp[1].toFixed(1)); gq[0].setAttribute("x2", tp[tp.length - 2].toFixed(1)); gq[0].setAttribute("y2", tp[tp.length - 1].toFixed(1)); }
       if (gq[1].getAttribute("stop-color") !== tcol) { gq[1].setAttribute("stop-color", tcol); gq[2].setAttribute("stop-color", tcol); }
       trails[tq].setAttribute("stroke-opacity", clamp(kq * 1.25, 0, 1).toFixed(2)); /* a trail appears and goes by opacity, not by sinking into the background */
