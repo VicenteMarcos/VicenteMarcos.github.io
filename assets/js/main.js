@@ -759,7 +759,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
     function build() {
       if (built) return; built = true;
       var box = document.createElement("span"); box.className = "lx"; box.setAttribute("aria-hidden", "true");
-      bg = document.createElement("img"); bg.className = "lx__bg lx__bg--theme"; bg.alt = ""; bg.setAttribute("data-plate", base); bg.src = base + "-plate" + (document.documentElement.getAttribute("data-theme") === "dark" ? "-dark" : "") + ".webp" + "?v=c14"; box.appendChild(bg);
+      bg = document.createElement("img"); bg.className = "lx__bg lx__bg--theme"; bg.alt = ""; bg.setAttribute("data-plate", base); bg.src = base + "-plate" + (document.documentElement.getAttribute("data-theme") === "dark" ? "-dark" : "") + ".webp" + "?v=c15"; box.appendChild(bg);
       L[key].forEach(function (d) {
         var ly = document.createElement("span"), im = document.createElement("img");
         ly.className = "lx__ly" + (/^v2-/.test(d[4]) ? " lx__ly--baked" : ""); ly.dataset.r = d[5];
@@ -811,7 +811,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
       if (m) { var want = "thumb-" + m[1] + (dk ? "-dark" : "") + ".webp"; if (m[0] !== want) im.setAttribute("src", src.replace(m[0], want)); }
     });
     document.querySelectorAll("img[data-layer]").forEach(function (li) { var want = li.getAttribute("data-layer") + (dk ? "-dark" : "") + ".webp"; if (li.getAttribute("src") !== want) li.setAttribute("src", want); });
-    document.querySelectorAll("img.lx__bg--theme").forEach(function (bg) { var want = bg.getAttribute("data-plate") + "-plate" + (dk ? "-dark" : "") + ".webp" + "?v=c14"; if (bg.getAttribute("src") !== want) bg.setAttribute("src", want); });
+    document.querySelectorAll("img.lx__bg--theme").forEach(function (bg) { var want = bg.getAttribute("data-plate") + "-plate" + (dk ? "-dark" : "") + ".webp" + "?v=c15"; if (bg.getAttribute("src") !== want) bg.setAttribute("src", want); });
   }
   apply();
   if (window.MutationObserver) new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ["data-theme"] });

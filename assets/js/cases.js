@@ -1,0 +1,69 @@
+/* Página inicial · Cases: título e divisória ficam fixos sob o menu e os blocos de case rolam por baixo.
+   Ao chegar ao título, cada case dissolve, perde o foco e recua. Com "Pausar animações" ou prefers-reduced-motion,
+   o título continua fixo e o case só é cortado, sem efeito. */
+(function () {
+  "use strict";
+  var R = document.documentElement, S = document.getElementById("projetos"); if (!S) return;
+  var head = S.querySelector(".section-head"), G = S.querySelector(".project-grid"); if (!head || !G) return;
+  var P = [].slice.call(G.querySelectorAll(".pc")), tag = document.querySelector(".hx__tagline");
+  var mq = matchMedia("(prefers-reduced-motion: reduce)"), phone = false, still = false, queued = false;
+  var st = document.createElement("style");
+  st.textContent =
+    "#projetos.section{padding-top:0!important;overflow-x:clip}#projetos::before{display:none}" +
+    "#projetos .section-head{position:sticky;top:88px;z-index:3;margin:0!important;padding:28px 0 20px!important;opacity:1!important;transform:none!important;pointer-events:none}" +
+    "#projetos .section-head::before{content:\"\"!important;display:block!important;position:absolute!important;top:0;left:calc(50% - 50vw);width:100vw;height:1px;background:var(--thumb-line)!important;transform:none!important;opacity:1!important}" +
+    "#projetos #projetos-title{font-size:var(--cases-fs,44px)!important;line-height:1.1!important;margin:0}" +
+    /* a área da lista cresce para a máscara não cortar o cartão que aparece ao passar o mouse */
+    "#projetos .project-grid{margin:88px -60px -60px!important;padding:0 60px 60px}#projetos .pc{transition:none}#projetos .pc a{scroll-margin:260px 0 80px}" +
+    "@media (max-width:760px){#projetos .section-head{top:80px;padding:16px 0 12px!important}#projetos .project-grid{margin:44px -24px -40px!important;padding:0 24px 40px}}";
+  document.head.appendChild(st);
+
+  function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function ease(x) { x = cl(x); return x * x * (3 - 2 * x); }
+  function set(e, o) { for (var k in o) if (e.style[k] !== o[k]) e.style[k] = o[k]; }
+
+  function setup() {
+    phone = innerWidth <= 760; still = R.classList.contains("a11y-motion") || mq.matches;
+    /* "Cases" é sempre um pouco menor que a frase de apresentação ("Transformo dados em resultados") */
+    var t = tag && parseFloat(getComputedStyle(tag).fontSize); if (t) R.style.setProperty("--cases-fs", Math.floor(t * 0.92) + "px");
+    draw();
+  }
+
+  function draw() {
+    queued = false;
+    var sr = S.getBoundingClientRect(); if (sr.top > innerHeight + 200 || sr.bottom < -200) return;
+    var H = head.getBoundingClientRect().bottom, gt = G.getBoundingClientRect().top, gap = phone ? 44 : 88;
+    /* cada case sobe nítido até a distância padrão do título (gap, a mesma do primeiro em repouso); os efeitos só começam ali.
+       run: quanto o case já rolou depois desse ponto · free: respiro vazio sob o título · f: até onde vai a dissolução */
+    var act = -1, info = P.map(function (p, i) {
+      var h = p.offsetHeight, top = p.parentNode.getBoundingClientRect().bottom - h, run = Math.max(0, H + gap - top);
+      if (run > 0.5) act = i;
+      return { h: h, top: top, run: run, f: Math.min(phone ? 250 : 340, gap + run * 1.6) };
+    });
+    /* dissolver: máscara só sobre o case que está saindo; o de baixo fica inteiro até chegar a vez dele */
+    var m = "none";
+    if (act >= 0) {
+      var base = H - gt, A = info[act], free = still ? 0 : Math.min(phone ? 36 : 64, A.run * 0.8), far = still ? 0 : A.f, mid = free + (far - free) * 0.42;
+      var nx = P[act + 1] ? P[act + 1].parentNode.getBoundingClientRect().top - H : 1e6;
+      var al = function (y) { return y <= free ? 0 : y < mid ? 0.5 * (y - free) / (mid - free) : y < far ? 0.5 + 0.5 * (y - mid) / (far - mid) : 1; };
+      var st2 = [[free, 0], [mid, 0.5], [far, 1]].filter(function (q) { return q[0] < nx; }); if (nx < far) st2.push([nx, al(nx)], [nx, 1]);
+      m = "linear-gradient(to bottom," + st2.map(function (q) { return "rgba(0,0,0," + q[1].toFixed(3) + ") " + (base + q[0]).toFixed(1) + "px"; }).join(",") + ")";
+    }
+    set(G, { maskImage: m, webkitMaskImage: m });
+    P.forEach(function (p, i) {
+      var c = info[i], h = c.h, o = still || c.run <= 0 ? 0 : cl((H + c.f - c.top) / (h * 0.92 + c.f)), k = phone ? o : o * (2 - o);
+      if (k < 0.002) { set(p, { filter: "", scale: "", translate: "", opacity: "", transformOrigin: "" }); return; }
+      /* o recuo começa junto com a dissolução; o desfoque vem depois, para o texto seguir legível */
+      var b = ease((o - (phone ? 0.5 : 0.28)) / (phone ? 0.42 : 0.6));
+      set(p, {
+        filter: b > 0.002 ? "blur(" + (b * 10).toFixed(2) + "px)" : "", scale: (1 - k * 0.16).toFixed(4), translate: "0 " + (o * h * (phone ? 0.04 : 0.12)).toFixed(1) + "px",
+        opacity: (1 - ease((o - (phone ? 0.5 : 0.36)) / (phone ? 0.48 : 0.6))).toFixed(3), transformOrigin: "50% " + (phone ? "100%" : "40%")
+      });
+    });
+  }
+  function ask() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
+  addEventListener("scroll", ask, { passive: true });
+  ["resize", "prefschange", "load"].forEach(function (e) { addEventListener(e, setup); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(setup);
+  setup();
+})();

@@ -1860,7 +1860,7 @@ html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:round(down
 html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down,min(48px,calc((100vw - 48px)/15.8)),4px)!important;line-height:1.2!important}
 #projetos-title{font-size:40px!important;line-height:50px!important}
 .pc__title{font-size:32px!important;line-height:42px!important}
-@media (max-width:760px){html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline,html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:round(down,min(28px,calc((100vw - 48px)/12.2)),4px)!important}#projetos-title{font-size:28px!important;line-height:32px!important}.pc__title{font-size:24px!important;line-height:28px!important}}
+@media (max-width:760px){html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline,html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:round(down,min(28px,calc((100vw - 48px)/12.2)),4px)!important}#projetos-title{font-size:28px!important;line-height:32px!important}.pc__title{font-size:20px!important;line-height:26px!important}}
 html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html .pill-header.is-undock .pill-nav{background:color-mix(in srgb,var(--menu-bg) 50%,transparent)!important}
 @media (max-width:760px){html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:round(down,min(28px,calc((100vw - 48px)/13.6)),4px)!important}.hx__tagline .hx__l{white-space:normal!important}.case3__head h1{font-size:round(down,min(48px,calc((100vw - 48px)/6.9)),4px)!important;line-height:1.16!important}.case3 .finding__num{left:0!important}}
 :root{--ic-on-page:rgba(11,72,117,.24)!important}
@@ -1903,7 +1903,7 @@ section.hx{padding-top:108px!important}
 @media (prefers-reduced-motion:reduce){.pring__ar svg{animation:none}}
 @media (max-width:760px){.pring{right:16px;bottom:16px}}
 @media (max-width:760px){.pring{width:48px;height:48px;right:16px;bottom:16px}.pring>svg{width:48px;height:48px}.pring__ar svg{width:10px;height:19px}}
-/* 300 · página inicial, computador: no estado inicial (saudação) o menu também fica translúcido, com o mesmo vidro da pílula depois de rolar */
-@media (min-width:761px){html:has(section.hx) .pill-header:not(.is-scrolled){background:color-mix(in srgb,var(--menu-bg) 50%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(1.2)!important;backdrop-filter:blur(16px) saturate(1.2)!important}}
+/* 300 · todas as páginas, computador: no estado expandido (antes de rolar) o menu também fica translúcido, com o mesmo vidro da pílula depois de rolar */
+@media (min-width:761px){html .pill-header:not(.is-scrolled){background:color-mix(in srgb,var(--menu-bg) 50%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(1.2)!important;backdrop-filter:blur(16px) saturate(1.2)!important}}
 /* 301 · o desfoque fica só na faixa do menu; a barra interna não soma outro desfoque, para o fundo ser igual em toda a largura */
-@media (min-width:761px){html:has(section.hx) .pill-header:not(.is-scrolled) .pill-nav{background:0 0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media (min-width:761px){html .pill-header:not(.is-scrolled) .pill-nav{background:0 0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
