@@ -1902,3 +1902,4 @@ section.hx{padding-top:108px!important}
 .a11y-motion .pring__ar svg{animation:none}
 @media (prefers-reduced-motion:reduce){.pring__ar svg{animation:none}}
 @media (max-width:760px){.pring{right:16px;bottom:16px}}
+@media (max-width:760px){.pring{width:48px;height:48px;right:16px;bottom:16px}.pring>svg{width:48px;height:48px}.pring__ar svg{width:10px;height:19px}}
