@@ -1874,34 +1874,15 @@ html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html
 .case3__track--mobile::before{content:"";position:absolute;top:0;bottom:0;left:calc((100% - 100vw)/2);right:calc((100% - 100vw)/2);z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--menu-bg) 50%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%)}
 .case3__mtxt b{font-style:normal!important;font-variant-numeric:tabular-nums;margin-right:6px!important;font-family:var(--sans,Lato),Lato,system-ui,sans-serif!important;font-weight:700!important;letter-spacing:0!important}
 .case3__mtxt,.case3__mtxt b{font-size:12px!important}
-.hx__bio{font-size:20px!important;line-height:27px!important}
-@media (max-width:760px){.hx__bio{font-size:16px!important;line-height:23px!important}}
-.hx__head{display:contents}
-.hx__bio,.hx__name{position:sticky;z-index:1}
-.hx__name{top:112px}
-.hx__bio{top:calc(112px + var(--hx-nh,96px));margin:0 auto 20px!important}
-.hx__block{position:relative;z-index:2;transform-origin:50%0}
-.hx__block .hx__tagline{margin:0 0 32px!important}
-@media (max-width:760px){.hx__name{top:96px}.hx__bio{top:calc(96px + var(--hx-nh,80px));margin-bottom:14px!important}.hx__block .hx__tagline{margin-bottom:8px!important}}
-@media (prefers-reduced-motion:reduce){.hx__bio,.hx__name{position:relative;top:auto}}
-.a11y-motion .hx__bio,.a11y-motion .hx__name,.hx__bio.hx__piece{position:relative;top:auto}
-.hx__bio.hx__piece{z-index:2;transform-origin:50%0;margin:0 auto 160px!important}
-@media (max-width:760px){.hx__bio.hx__piece{margin-bottom:96px!important;max-width:calc((100vw - 48px)/1.16)}}
-.hx__head .hx__name{margin-bottom:40px!important}
-@media (max-width:760px){.hx__head .hx__name{margin-bottom:24px!important}}
-@media (min-width:761px){.hx__name{font-size:round(down,min(104px,calc((100vw - 64px)/12.6)),4px)!important;line-height:1!important}}
-@media (max-width:760px){.hx__name{font-size:round(down,min(60px,calc((100vw - 48px)/5.69)),4px)!important;line-height:.94!important}}
-.hx__bio{text-align:center}
-@layer lh-rule{.hx__name,.hx__name *{line-height:1!important}@media (max-width:760px){.hx__name,.hx__name *{line-height:.94!important}}}
-.hx__block .hx__tagline{transform-origin:50%0}
-.hx__block .hx__stage{transform-origin:50% 100%}
-#projetos{margin-top:calc(-1*var(--hx-rise,0px))}
-#contato,#projetos{translate:0 calc(var(--hx-rise,0px)*(1 - var(--hx-p,0)) + var(--hx-hold,0px))}
-#projetos{z-index:3}
-@media (min-width:761px){html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:round(down,min(44px,calc((100vw - 48px)/23.6)),4px)!important}html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down,min(48px,calc((100vw - 48px)/18.2)),4px)!important}}
 /* 294 · menu contraído = auto layout: todos os itens com a mesma altura, o mesmo respiro entre eles e o mesmo respiro nas duas pontas do menu (só no computador; no celular o menu continua como antes) */
 @media (min-width:761px){.pill-header.is-scrolled .pill-nav{--mi:40px;--mg:4px;--mp:8px;--mx:16px;justify-content:flex-start!important;gap:var(--mg)!important;padding:var(--mp)!important}.pill-header.is-scrolled .pill-nav__logo{width:var(--mi);height:var(--mi);justify-content:center;gap:0!important;margin:0!important;padding:0!important}.pill-header.is-scrolled .pill-nav__list{flex:none!important;gap:var(--mg)!important;margin:0!important}.pill-header.is-scrolled .pill-nav__list li{flex:none!important}.pill-header.is-scrolled .pill-nav__list .pill-nav__item{width:auto!important;min-height:var(--mi)!important;height:var(--mi);padding:0 var(--mx)!important}.pill-header.is-scrolled .pill-nav .lang-switch{gap:var(--mg)!important;padding:0!important;margin-left:calc(var(--mx) - var(--mg))!important}.pill-header.is-scrolled .pill-nav .lang-switch::before{left:calc((var(--mx) + 1px)/-2)!important}.pill-header.is-scrolled .pill-nav .lang-switch__item{min-width:var(--mi)!important;height:var(--mi);min-height:var(--mi)!important;padding:0!important;border-radius:999px}.pill-header.is-scrolled .pill-tools{gap:var(--mg)!important;margin:0!important;padding:0!important}.pill-header.is-scrolled .pill-tools .tool-btn{width:var(--mi)!important;height:var(--mi)!important;min-width:var(--mi)!important;padding:0!important;margin:0!important}}
-/* 295 · o nome deixa de ficar preso no topo: sobe junto com a página */
-.hx__name{position:relative!important;top:auto!important}
-/* 296 · frase centralizada sem transform (a escala da rolagem deslocava o centro): margem automática dos dois lados */
-.hx__block .hx__tagline{left:auto!important;transform:none!important;margin-left:auto!important;margin-right:auto!important}
+/* 297 · distância entre o menu e a frase de apresentação = distância entre o hero e o título "Cases" (128px no computador, 80px no celular) */
+section.hx{padding-top:108px!important}
+@media (max-width:760px){section.hx{padding-top:62px!important}}
+/* 298 · topo: texto de apresentação logo abaixo do nome e todos os elementos do topo centralizados */
+.hx__info .hx__bio{margin:0 auto 24px!important;text-align:center}
+@media (max-width:760px){.hx__info .hx__bio{margin-bottom:16px!important}}
+.hx__info .hx__tagline{margin-left:auto;margin-right:auto}
+/* 299 · texto de apresentação maior (20px) e mais longe da frase de efeito (40px no computador, 32px no celular) */
+.hx__info .hx__bio{font-size:20px!important;line-height:28px!important;max-width:52ch;margin-bottom:40px!important}
+@media (max-width:760px){.hx__info .hx__bio{font-size:20px!important;line-height:28px!important;margin-bottom:32px!important}}
