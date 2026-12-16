@@ -707,7 +707,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
   function done() { root.classList.remove("hx-pre"); }
   if (!root.classList.contains("hx-pre") || (window.mvPrefs && window.mvPrefs.reduce())) { done(); return; }
   h.setAttribute("aria-label", h.textContent.replace(/\s+/g, " ").trim());
-  var i = 0;
+  var i = 0, words = [];
   function split(el) {
     Array.prototype.slice.call(el.childNodes).forEach(function (n) {
       if (n.nodeType === 1) { split(n); return; }
@@ -721,13 +721,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
         w.setAttribute("aria-hidden", "true");
         w.style.setProperty("--i", i++);
         w.textContent = t;
-        /* grade de pixels: quadradinhos que se acendem em ordem aleatória sobre a palavra e dão lugar a ela */
-        if (!/^[.,!?]$/.test(t)) {
-          var g = document.createElement("span"), cols = Math.max(2, t.length), wi = i - 1;
-          g.className = "hx-px"; g.setAttribute("aria-hidden", "true"); g.style.setProperty("--c", cols);
-          for (var q = 0; q < cols * 4; q++) { var px = document.createElement("i"); px.style.setProperty("--d", Math.round(wi * 120 + Math.random() * 500) + "ms"); g.appendChild(px); }
-          w.appendChild(g);
-        }
+        if (!/^[.,!?]$/.test(t)) words.push({ el: w, t: t, i: i - 1 });
         frag.appendChild(w);
       });
       el.replaceChild(frag, n);
@@ -735,7 +729,30 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
   }
   split(h);
   h.classList.add("hx-anim");
-  requestAnimationFrame(function () { done(); h.classList.add("is-go"); });
+  /* pixels: um canvas por palavra, com quadrados pequenos (8 linhas) que acendem ao acaso, na cor da própria palavra, e dão lugar a ela */
+  var ROWS = 8;
+  function pulse(x) { return x <= 0 || x >= 1 ? 0 : x < 0.3 ? x / 0.3 : x < 0.6 ? 1 : (1 - x) / 0.4; }
+  function build(w) {
+    var el = w.el, W = el.offsetWidth, H = el.offsetHeight, cs = getComputedStyle(el), fs = parseFloat(cs.fontSize), k = Math.min(3, (devicePixelRatio || 1) * 1.5), cv = document.createElement("canvas");
+    cv.setAttribute("aria-hidden", "true"); cv.width = Math.round(W * k); cv.height = Math.round(H * k);
+    cv.style.cssText = "position:absolute;left:0;top:0;width:" + W + "px;height:" + H + "px;pointer-events:none"; el.appendChild(cv);
+    var y0 = 0.14 * fs, c = (H - 0.26 * fs) / ROWS, n = Math.max(1, Math.round(W / c)), cw = W / n, cells = [];
+    for (var y = 0; y < ROWS; y++) for (var x = 0; x < n; x++) cells.push({ x: x * cw, y: y0 + y * c, at: w.i * 120 + Math.random() * 500 });
+    return { cv: cv, g: cv.getContext("2d"), k: k, W: W, H: H, w: cw, h: c, gap: Math.min(cw, c) * 0.1, cells: cells, end: w.i * 120 + 1500, col: cs.color };
+  }
+  function play() {
+    var L = words.map(build), t0 = 0; done(); h.classList.add("is-go");
+    requestAnimationFrame(function step(now) {
+      if (!t0) t0 = now; var t = now - t0, live = false;
+      L.forEach(function (o) {
+        var g = o.g; g.setTransform(o.k, 0, 0, o.k, 0, 0); g.clearRect(0, 0, o.W, o.H); g.fillStyle = o.col; if (t < o.end) live = true;
+        o.cells.forEach(function (c) { var v = pulse((t - c.at) / 1000) * 0.9; if (v < 0.02) return; g.globalAlpha = v; g.fillRect(c.x + o.gap / 2, c.y + o.gap / 2, o.w - o.gap, o.h - o.gap); });
+      });
+      if (live) requestAnimationFrame(step); else L.forEach(function (o) { o.cv.remove(); });
+    });
+  }
+  var go = false; function start() { if (!go) { go = true; requestAnimationFrame(play); } }
+  if (document.fonts && document.fonts.load) { document.fonts.load("700 80px Poppins").then(start, start); setTimeout(start, 400); } else start();
 })();
 
 /* ===== Thumbnails dos cases: paralaxe em camadas no hover =====
