@@ -22,6 +22,8 @@
   function ease(x) { x = cl(x); return x * x * (3 - 2 * x); }
   function set(e, o) { for (var k in o) if (e.style[k] !== o[k]) e.style[k] = o[k]; }
 
+  function soft(v) { v *= phone ? 1.8 : 2.5; return v > 0.02 ? "blur(" + v.toFixed(2) + "px)" : ""; }
+
   function setup() {
     phone = innerWidth <= 760; still = R.classList.contains("a11y-motion") || mq.matches;
     /* "Cases" é sempre um pouco menor que a frase de apresentação ("Transformo dados em resultados") */
@@ -41,9 +43,8 @@
     else if (mine) { mine = false; set(title, { opacity: "", filter: "", scale: "" }); }
     set(G, { scale: g < 0.999 ? (0.84 + 0.16 * g).toFixed(4) : "", transformOrigin: g < 0.999 ? "50% 0" : "" });
     if (g < 0.999) { set(G, { maskImage: "none", webkitMaskImage: "none" }); 
-      /* até o gatilho os cases ficam levemente desfocados; o foco volta na primeira metade do snap */
-      var b0 = (1 - ease(g / 0.5)) * (phone ? 1.8 : 2.5), bl = b0 > 0.02 ? "blur(" + b0.toFixed(2) + "px)" : "";
-      P.forEach(function (p) { set(p, { filter: bl && p.getBoundingClientRect().top < innerHeight + 60 ? bl : "", scale: "", translate: "", opacity: "", transformOrigin: "" }); }); return; }
+      /* até o gatilho os cases ficam levemente desfocados; o primeiro ganha foco na primeira metade do snap, os de baixo esperam a vez */
+      P.forEach(function (p, i) { var bl = soft(i ? 1 : 1 - ease(g / 0.5)); set(p, { filter: bl && p.getBoundingClientRect().top < innerHeight + 60 ? bl : "", scale: "", translate: "", opacity: "", transformOrigin: "" }); }); return; }
     var H = head.getBoundingClientRect().bottom, gt = G.getBoundingClientRect().top, gap = phone ? 44 : 88;
     /* cada case sobe nítido até a distância padrão do título (gap, a mesma do primeiro em repouso); os efeitos só começam ali.
        run: quanto o case já rolou depois desse ponto · free: respiro vazio sob o título · f: até onde vai a dissolução */
@@ -64,7 +65,8 @@
     set(G, { maskImage: m, webkitMaskImage: m });
     P.forEach(function (p, i) {
       var c = info[i], h = c.h, o = still || c.run <= 0 ? 0 : cl((H + c.f - c.top) / (h * 0.92 + c.f)), k = phone ? o : o * (2 - o);
-      if (k < 0.002) { set(p, { filter: "", scale: "", translate: "", opacity: "", transformOrigin: "" }); return; }
+      if (k < 0.002) { /* à espera: levemente desfocado até o case de cima começar a sair; daí ganha foco aos poucos (no celular ele só aparece mais tarde) */
+        set(p, { filter: still || !i ? "" : soft(1 - ease(phone ? (info[i - 1].run - 140) / 280 : info[i - 1].run / 180)), scale: "", translate: "", opacity: "", transformOrigin: "" }); return; }
       /* o recuo começa junto com a dissolução; o desfoque vem depois, para o texto seguir legível */
       var b = ease((o - (phone ? 0.5 : 0.28)) / (phone ? 0.42 : 0.6));
       set(p, {
