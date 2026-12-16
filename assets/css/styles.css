@@ -1886,3 +1886,19 @@ section.hx{padding-top:108px!important}
 /* 299 · texto de apresentação maior (20px no computador, 16px no celular) e mais longe da frase de efeito (40px no computador, 32px no celular) */
 .hx__info .hx__bio{font-size:20px!important;line-height:28px!important;max-width:52ch;margin-bottom:40px!important}
 @media (max-width:760px){.hx__info .hx__bio{font-size:16px!important;line-height:24px!important;margin-bottom:32px!important}}
+/* saudação em "onda de foco" (estado inicial, antes de rolar) */
+.nf-w{display:inline-block;transition:filter .4s ease-out,opacity .4s ease-out}
+@keyframes nf-wave{0%,60%,100%{filter:blur(0);opacity:1}25%{filter:blur(.08em);opacity:.6}}
+.hx__name.is-wave .nf-w{animation:nf-wave 3.6s cubic-bezier(.45,0,.55,1) infinite}
+/* anel de progresso do palco do topo */
+.pring{position:fixed;right:28px;bottom:28px;z-index:40;width:64px;height:64px;color:var(--ink);pointer-events:none;opacity:0;scale:.85;transition:opacity .5s ease,scale .5s ease}
+.pring.is-on{opacity:1;scale:1}
+.pring svg{display:block}.pring>svg{rotate:-90deg}
+.pring__0{stroke:rgba(var(--ink-rgb),.14)}
+.pring__1{stroke:var(--ultramarine);stroke-dasharray:175.93;stroke-dashoffset:calc(175.93 * (1 - var(--p,0)))}
+.pring__ar{position:absolute;inset:0;display:grid;place-items:center}
+@keyframes pring-nudge{0%,100%{translate:0 -2px}50%{translate:0 3px}}
+.pring__ar svg{animation:pring-nudge 1.4s ease-in-out infinite}
+.a11y-motion .pring__ar svg{animation:none}
+@media (prefers-reduced-motion:reduce){.pring__ar svg{animation:none}}
+@media (max-width:760px){.pring{right:16px;bottom:16px}}

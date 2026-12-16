@@ -817,3 +817,96 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
   if (window.MutationObserver) new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 })();
 
+
+/* Home · saudação em "onda de foco": no estado inicial (antes de qualquer rolagem), uma onda de desfoque percorre
+   a saudação palavra a palavra (Olá → sou → o → Marcos) e recomeça. Para assim que a rolagem começa (volta nítida,
+   suavemente); recomeça só se a página voltar ao topo. Com "Pausar animações" ou prefers-reduced-motion, fica nítida e parada. */
+(function () {
+  "use strict";
+  var h = document.querySelector(".hx__name"), root = document.documentElement;
+  if (!h) return;
+  var words = [], on = false;
+  function still() { return (window.mvPrefs && window.mvPrefs.reduce && window.mvPrefs.reduce()) || root.classList.contains("a11y-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  function split() {
+    var tw = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), nodes = [], t;
+    while ((t = tw.nextNode())) if (t.nodeValue.trim()) nodes.push(t);
+    nodes.forEach(function (nd) {
+      var fr = document.createDocumentFragment();
+      nd.nodeValue.split(/(\s+)/).forEach(function (x) { if (!x) return; if (/^\s+$/.test(x)) fr.appendChild(document.createTextNode(x)); else { var s = document.createElement("span"); s.className = "nf-w"; s.textContent = x; fr.appendChild(s); words.push(s); } });
+      nd.parentNode.replaceChild(fr, nd);
+    });
+    words.forEach(function (s, i) { s.style.animationDelay = (i * 0.28).toFixed(2) + "s"; });
+  }
+  function start() { if (on || still() || scrollY > 2) return; on = true; words.forEach(function (s) { s.style.filter = s.style.opacity = s.style.transition = ""; }); h.classList.add("is-wave"); }
+  function stop() {
+    if (!on) return; on = false;
+    /* congela onde a onda está e solta até ficar nítida, sem salto */
+    words.forEach(function (s) { var c = getComputedStyle(s); s.style.transition = "none"; s.style.filter = c.filter; s.style.opacity = c.opacity; });
+    h.classList.remove("is-wave"); void h.offsetWidth;
+    words.forEach(function (s) { s.style.transition = ""; s.style.filter = "none"; s.style.opacity = "1"; });
+  }
+  function onScroll() { if (scrollY > 2 || still()) stop(); else start(); }
+  function go() { if (!h.getAttribute("aria-label")) h.setAttribute("aria-label", h.textContent.replace(/\s+/g, " ").trim()); split(); onScroll(); addEventListener("scroll", onScroll, { passive: true }); new MutationObserver(onScroll).observe(root, { attributes: true, attributeFilter: ["class"] }); }
+  /* espera a entrada do nome (grade de pixels) terminar */
+  function wait() {
+    if (!root.classList.contains("hx-pre")) { go(); return; }
+    var mo = new MutationObserver(function () { if (!root.classList.contains("hx-pre")) { mo.disconnect(); go(); } });
+    mo.observe(root, { attributes: true, attributeFilter: ["class"] });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wait); else wait();
+})();
+
+/* Home · anel de progresso do palco: depois que o topo aparece por inteiro, a rolagem passa pelas fases do hero com
+   o topo parado; um anel no canto se fecha conforme a rolagem avança (com setas pulsando), para deixar claro que a
+   página continua andando. Aparece só nessa etapa e some quando os Cases chegam. Decorativo (aria-hidden). */
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  function init() {
+    var hx = document.querySelector("section.hx"); if (!hx) return;
+    var ring = document.createElement("div"); ring.className = "pring"; ring.setAttribute("aria-hidden", "true");
+    ring.innerHTML = '<svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke-width="3"><circle class="pring__0" cx="32" cy="32" r="28"/><circle class="pring__1" cx="32" cy="32" r="28" stroke-linecap="round"/></svg>' +
+      '<span class="pring__ar"><svg width="14" height="26" viewBox="0 0 24 44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l6 6 6-6"/><path d="M6 18l6 6 6-6"/><path d="M6 30l6 6 6-6"/></svg></span>';
+    document.body.appendChild(ring);
+    var steps = hx.querySelectorAll(".hx__ph").length || 6, UNITS = 3 + steps, U0 = 2.5, last = "";
+    function frame() {
+      var pin = document.querySelector(".sfx-pin");
+      if (pin) {
+        var span = Math.max(1, pin.offsetHeight - hx.offsetHeight), u = Math.max(0, Math.min(1, -pin.getBoundingClientRect().top / span)) * UNITS;
+        var on = u > U0 + 0.15 && u < UNITS - 0.2, p = Math.max(0, Math.min(1, (u - U0) / (UNITS - U0 - 0.5)));
+        var key = (on ? 1 : 0) + ":" + p.toFixed(3);
+        if (key !== last) { last = key; ring.classList.toggle("is-on", on); ring.style.setProperty("--p", p.toFixed(4)); }
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
+
+/* Home · topo recua e desfoca com o progresso do palco: enquanto a rolagem passa pelas fases do hero (topo parado),
+   o topo inteiro desfoca (até 4px) e encolhe (até 92%) aos poucos, junto com o anel de progresso — mostra que a página
+   continua andando. Volta ao normal se a rolagem voltar para antes das fases. Com "Pausar animações" ou reduced-motion, não muda. */
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  function still() { return (window.mvPrefs && window.mvPrefs.reduce && window.mvPrefs.reduce()) || root.classList.contains("a11y-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  function init() {
+    var hx = document.querySelector("section.hx"); if (!hx) return;
+    var steps = hx.querySelectorAll(".hx__ph").length || 6, UNITS = 3 + steps, U0 = 2.5, last = "";
+    hx.style.transformOrigin = "50% 40%";
+    function frame() {
+      var pin = document.querySelector(".sfx-pin");
+      if (pin) {
+        var span = Math.max(1, pin.offsetHeight - hx.offsetHeight), u = Math.max(0, Math.min(1, -pin.getBoundingClientRect().top / span)) * UNITS;
+        var p = still() ? 0 : Math.max(0, Math.min(1, (u - U0) / (UNITS - U0 - 0.5))), e = p * p * (3 - 2 * p), key = e.toFixed(3);
+        if (key !== last) { last = key;
+          hx.style.filter = e > 0.001 ? "blur(" + (4 * e).toFixed(2) + "px)" : "";
+          hx.style.scale = e > 0.001 ? (1 - 0.08 * e).toFixed(4) : ""; }
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
