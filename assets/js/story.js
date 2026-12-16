@@ -4,11 +4,9 @@
 (function () {
   var R = document.documentElement;
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches || R.classList.contains("a11y-motion");
-  var EN = (R.lang || "pt").indexOf("en") === 0;
   var css = ".sfx-pin{position:relative}.sfx-pin>section.hx{position:sticky}" +
     ".sfx-blk{position:relative;will-change:transform,opacity}" +
-    ".sfx-blk .hx__tagline{margin-top:0}" +
-    ".sfx-hint{position:absolute;left:50%;bottom:20px;translate:-50% 0;z-index:5;font:700 12px/1 var(--sans,Lato),sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);transition:opacity .4s;pointer-events:none}.sfx-hint.off{opacity:0}";
+    ".sfx-blk .hx__tagline{margin-top:0}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   function ready(fn) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn); else fn(); }
@@ -22,11 +20,18 @@
     stg.parentNode.insertBefore(blk, stg); blk.appendChild(tag); blk.appendChild(stg);
     /* palco */
     var pin = document.createElement("div"); pin.className = "sfx-pin"; hx.parentNode.insertBefore(pin, hx); pin.appendChild(hx);
-    var hint = document.createElement("div"); hint.className = "sfx-hint"; hint.textContent = EN ? "Scroll to follow the story" : "Role para acompanhar a história"; hx.appendChild(hint);
     /* quantas meias-telas de rolagem a história usa */
     var UNITS = 3 + STEPS;
     var per = 0;
-    function layout() { var h = hx.offsetHeight, vh = innerHeight, used = stg.offsetTop + stg.offsetHeight + 24; per = Math.round(vh * 0.5); pin.style.height = (h + per * UNITS) + "px"; hx.style.top = Math.min(0, vh - Math.min(h, used)) + "px"; }
+    /* o palco fica parado exatamente onde o topo está em repouso (mesma distância do menu);
+       só sobe se o hero não couber na tela, e nunca a ponto de o nome encostar no menu */
+    function relTop(el) { var y = 0; while (el && el !== hx) { y += el.offsetTop; el = el.offsetParent; } return y; }
+    function layout() {
+      var h = hx.offsetHeight, vh = innerHeight; per = Math.round(vh * 0.5); pin.style.height = (h + per * UNITS) + "px";
+      var rest = pin.getBoundingClientRect().top + scrollY, nav = document.querySelector(".pill-nav"), navB = nav ? nav.getBoundingClientRect().bottom : 64;
+      var bottom = relTop(stg) + stg.offsetHeight + 24, padTop = parseFloat(getComputedStyle(hx).paddingTop) || 0;
+      var t = Math.min(rest, vh - bottom); t = Math.max(t, navB + 24 - padTop); hx.style.top = Math.round(Math.min(rest, t)) + "px";
+    }
     layout(); addEventListener("resize", layout);
 
     var cl = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; }, ease = function (x) { x = cl(x); return x * x * (3 - 2 * x); };
@@ -36,12 +41,12 @@
     }
     function frame() {
       var pr = pin.getBoundingClientRect(), span = Math.max(1, pin.offsetHeight - hx.offsetHeight), u = cl(-pr.top / span) * UNITS; /* u: quantas "telas" já se passaram */
-      hint.classList.toggle("off", u > 0.3);
       var nDy = 0, tDy = 0, nOp = 1, tOp = 1, nSc = 1, bDy = 0, bSc = 1, bOp = 1, k = 0;
       { /* montagem: o nome sozinho → chega o texto → chega o bloco → o hero conta o processo */
         var a1 = ease(u - 0.5), a2 = ease(u - 1.5);
         var startN = (blk.offsetTop + blk.offsetHeight / 2) - (N.offsetTop + N.offsetHeight / 2); /* no início, o nome fica no meio do palco */
-        nDy = startN * 0.5 * (1 - a1); nSc = 1.15 - 0.15 * a1;
+        var big = Math.max(1, Math.min(innerWidth > 760 ? 1.6 : 1.15, (document.documentElement.clientWidth - 64) / Math.max(1, N.offsetWidth))); /* o nome começa maior (no computador, até 1,6×), sem nunca passar da largura da tela */
+        nDy = startN * 0.5 * (1 - a1); nSc = big - (big - 1) * a1;
         tOp = a1; tDy = 24 * (1 - a1);
         bOp = a2; bDy = 48 * (1 - a2);
         k = Math.floor(u - 2.5);
