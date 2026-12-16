@@ -21,8 +21,8 @@
     /* palco */
     var pin = document.createElement("div"); pin.className = "sfx-pin"; hx.parentNode.insertBefore(pin, hx); pin.appendChild(hx);
     /* quantas meias-telas de rolagem a história usa */
-    var UNITS = 3 + STEPS;
-    var per = 0;
+    var UNITS = 3 + STEPS, PACE = window.mvPace; /* PACE: acelera a rolagem depois da metade do anel (main.js) */
+    var per = 0, cl = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
     /* o palco fica parado exatamente onde o topo está em repouso (mesma distância do menu);
        só sobe se o hero não couber na tela, e nunca a ponto de o nome encostar no menu */
     function relTop(el) { var y = 0; while (el && el !== hx) { y += el.offsetTop; el = el.offsetParent; } return y; }
@@ -35,9 +35,25 @@
         tMin = navB0 + 24 - pad0, room = vh - gapB - (tMin + relTop(stg)) - (stg.offsetHeight - cv.offsetHeight);
         if (room < cv.offsetHeight) cv.style.height = Math.max(120, Math.floor(room)) + "px"; }
       var bottom = relTop(stg) + stg.offsetHeight + gapB, padTop = parseFloat(getComputedStyle(hx).paddingTop) || 0;
-      var t = Math.min(rest, vh - bottom); t = Math.max(t, navB + 24 - padTop); hx.style.top = Math.round(Math.min(rest, t)) + "px"; pin.style.height = (hx.offsetHeight + per * UNITS) + "px";
+      var t = Math.min(rest, vh - bottom); t = Math.max(t, navB + 24 - padTop); hx.style.top = Math.round(Math.min(rest, t)) + "px"; pin.style.height = (hx.offsetHeight + per * (PACE ? PACE.len(UNITS) : UNITS)) + "px";
     }
-    layout(); addEventListener("resize", layout);
+    /* passagem: entre o fim do palco e o gatilho do snap de Cases (título a 1/3 da tela, de baixo para cima) a página continua no ritmo
+       acelerado do fim do anel. A seção fica K px mais perto no layout; enquanto a pessoa rola, o topo sobe e os Cases chegam
+       com esse extra. No gatilho o extra zera e a rolagem volta ao normal. */
+    var CS = document.getElementById("projetos"), CB = CS && CS.querySelector(".container"), FAST = 2.5, K = 0, P0 = 0, P1 = 1;
+    function pass() {
+      if (!CB || !PACE) return; CS.style.marginTop = ""; K = 0;
+      var h2 = CS.querySelector("h2"), top = CS.getBoundingClientRect().top + scrollY, pb = pin.getBoundingClientRect().bottom + scrollY;
+      var a = top + (h2 ? h2.offsetTop : 0) - innerHeight * 2 / 3; P0 = pb - hx.offsetHeight - (parseFloat(hx.style.top) || 0);
+      var D = a - P0; if (D < 60) return; P1 = P0 + D / FAST; K = Math.round(D - D / FAST); CS.style.marginTop = -K + "px";
+    }
+    function lift() {
+      var q = K ? cl((scrollY - P0) / Math.max(1, P1 - P0)) : 1; if (PACE) PACE.lift = K * q;
+      var c = q < 1 ? "0 " + (K * (1 - q)).toFixed(1) + "px" : "", t = K && q > 0 ? "0 " + (-K * q).toFixed(1) + "px" : "";
+      if (CB && CB.style.translate !== c) CB.style.translate = c; if (hx.style.translate !== t) hx.style.translate = t;
+    }
+    function fit() { layout(); pass(); }
+    fit(); addEventListener("resize", fit); addEventListener("load", fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
     /* largura da linha mais larga do nome, sem a escala aplicada (no celular o nome ocupa duas linhas) */
     var rng = document.createRange();
@@ -45,13 +61,14 @@
       var sc = parseFloat(N.style.scale) || 1, lines = [], w = 0, tw = document.createTreeWalker(N, NodeFilter.SHOW_TEXT), t;
       while ((t = tw.nextNode())) { if (!t.nodeValue.trim()) continue; rng.selectNodeContents(t); [].forEach.call(rng.getClientRects(), function (r) { if (r.width < 1) return; var mid = (r.top + r.bottom) / 2, L = null; lines.forEach(function (l) { if (Math.abs(l.mid - mid) < r.height / 2) L = l; }); if (!L) { L = { mid: mid, a: r.left, b: r.right }; lines.push(L); } L.a = Math.min(L.a, r.left); L.b = Math.max(L.b, r.right); }); }
       lines.forEach(function (l) { w = Math.max(w, l.b - l.a); }); return (w || N.offsetWidth * sc) / sc; }
-    var cl = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; }, ease = function (x) { x = cl(x); return x * x * (3 - 2 * x); };
+    var ease = function (x) { x = cl(x); return x * x * (3 - 2 * x); };
     function css(el, o) { for (var k in o) el.style[k] = o[k]; }
     var lastStep = -1;
     function phase(k) { k = Math.max(0, Math.min(STEPS - 1, k)); if (k === lastStep) return; lastStep = k; if (chips[k]) { chips[k].click(); setTimeout(function () { if (play && !play.classList.contains("is-paused")) play.click(); }, 30); }
     }
     function frame() {
-      var pr = pin.getBoundingClientRect(), span = Math.max(1, pin.offsetHeight - hx.offsetHeight), u = cl(-pr.top / span) * UNITS; /* u: quantas "telas" já se passaram */
+      lift();
+      var pr = pin.getBoundingClientRect(), span = Math.max(1, pin.offsetHeight - hx.offsetHeight), u = PACE ? PACE.u(-pr.top / span, UNITS) : cl(-pr.top / span) * UNITS; /* u: quantas "telas" já se passaram */
       var nDy = 0, tDy = 0, nOp = 1, tOp = 1, nSc = 1, bDy = 0, bSc = 1, bOp = 1, k = 0;
       { /* montagem: o nome sozinho → chega o texto → chega o bloco → o hero conta o processo */
         var a1 = ease(u - 0.5), a2 = ease(u - 1.5);

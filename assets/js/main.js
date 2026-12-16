@@ -856,6 +856,22 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wait); else wait();
 })();
 
+/* Home · ritmo do palco: até a metade do anel de progresso, uma "tela" de rolagem vale uma etapa; dali em diante a rolagem
+   acelera aos poucos (até ~2,7× no fim). u(x): posição na história (0 a UNITS) para x de 0 a 1 do palco · len: rolagem total, em etapas. */
+window.mvPace = (function () {
+  "use strict";
+  var U0 = 2.5, T = 0.54;
+  function cut(n) { return U0 + (n - U0 - 0.5) / 2; }                 /* metade do anel */
+  function rest(n) { return (n - cut(n)) * T; }                        /* rolagem que sobra depois dela */
+  return {
+    len: function (n) { return cut(n) + rest(n); },
+    u: function (x, n) {
+      var c = cut(n), d = rest(n), s = Math.max(0, Math.min(1, x)) * (c + d); if (s <= c) return s;
+      var t = s - c, a = 2 * (n - c - d) / (d * d); return Math.min(n, c + t + a * t * t / 2);
+    }
+  };
+})();
+
 /* Home · anel de progresso do palco: depois que o topo aparece por inteiro, a rolagem passa pelas fases do hero com
    o topo parado; um anel no canto se fecha conforme a rolagem avança (com setas pulsando), para deixar claro que a
    página continua andando. Aparece só nessa etapa e some quando os Cases chegam. Decorativo (aria-hidden). */
@@ -872,7 +888,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
     function frame() {
       var pin = document.querySelector(".sfx-pin");
       if (pin) {
-        var span = Math.max(1, pin.offsetHeight - hx.offsetHeight), u = Math.max(0, Math.min(1, -pin.getBoundingClientRect().top / span)) * UNITS;
+        var span = Math.max(1, pin.offsetHeight - hx.offsetHeight), u = window.mvPace.u(-pin.getBoundingClientRect().top / span, UNITS);
         var on = u > U0 + 0.15 && u < UNITS - 0.2, p = Math.max(0, Math.min(1, (u - U0) / (UNITS - U0 - 0.5)));
         var key = (on ? 1 : 0) + ":" + p.toFixed(3);
         if (key !== last) { last = key; ring.classList.toggle("is-on", on); ring.style.setProperty("--p", p.toFixed(4)); }
@@ -898,7 +914,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
     function frame() {
       var pin = document.querySelector(".sfx-pin");
       if (pin) {
-        var span = Math.max(1, pin.offsetHeight - hx.offsetHeight), u = Math.max(0, Math.min(1, -pin.getBoundingClientRect().top / span)) * UNITS;
+        var span = Math.max(1, pin.offsetHeight - hx.offsetHeight), u = window.mvPace.u(-pin.getBoundingClientRect().top / span, UNITS);
         var p = still() ? 0 : Math.max(0, Math.min(1, (u - U0) / (UNITS - U0 - 0.5))), e = p * p * (3 - 2 * p), key = e.toFixed(3);
         if (key !== last) { last = key;
           hx.style.filter = e > 0.001 ? "blur(" + (4 * e).toFixed(2) + "px)" : "";
