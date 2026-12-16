@@ -34,6 +34,12 @@
     }
     layout(); addEventListener("resize", layout);
 
+    /* largura da linha mais larga do nome, sem a escala aplicada (no celular o nome ocupa duas linhas) */
+    var rng = document.createRange();
+    function nameW() { /* agrupa os pedaços de texto por linha (tolerância de meia linha) e mede a linha mais larga */
+      var sc = parseFloat(N.style.scale) || 1, lines = [], w = 0, tw = document.createTreeWalker(N, NodeFilter.SHOW_TEXT), t;
+      while ((t = tw.nextNode())) { if (!t.nodeValue.trim()) continue; rng.selectNodeContents(t); [].forEach.call(rng.getClientRects(), function (r) { if (r.width < 1) return; var mid = (r.top + r.bottom) / 2, L = null; lines.forEach(function (l) { if (Math.abs(l.mid - mid) < r.height / 2) L = l; }); if (!L) { L = { mid: mid, a: r.left, b: r.right }; lines.push(L); } L.a = Math.min(L.a, r.left); L.b = Math.max(L.b, r.right); }); }
+      lines.forEach(function (l) { w = Math.max(w, l.b - l.a); }); return (w || N.offsetWidth * sc) / sc; }
     var cl = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; }, ease = function (x) { x = cl(x); return x * x * (3 - 2 * x); };
     function css(el, o) { for (var k in o) el.style[k] = o[k]; }
     var lastStep = -1;
@@ -45,7 +51,7 @@
       { /* montagem: o nome sozinho → chega o texto → chega o bloco → o hero conta o processo */
         var a1 = ease(u - 0.5), a2 = ease(u - 1.5);
         var startN = (blk.offsetTop + blk.offsetHeight / 2) - (N.offsetTop + N.offsetHeight / 2); /* no início, o nome fica no meio do palco */
-        var big = Math.max(1, Math.min(innerWidth > 760 ? 1.6 : 1.15, (document.documentElement.clientWidth - 64) / Math.max(1, N.offsetWidth))); /* o nome começa maior (no computador, até 1,6×), sem nunca passar da largura da tela */
+        var big = Math.max(1, Math.min(innerWidth > 760 ? 1.6 : 1.3, (document.documentElement.clientWidth - 48) / Math.max(1, nameW()))); /* o nome começa maior (até 1,6× no computador, 1,3× no celular), sem nunca passar da largura da tela */
         nDy = startN * 0.5 * (1 - a1); nSc = big - (big - 1) * a1;
         tOp = a1; tDy = 24 * (1 - a1);
         bOp = a2; bDy = 48 * (1 - a2);
