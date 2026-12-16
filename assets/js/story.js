@@ -50,9 +50,10 @@
       var nDy = 0, tDy = 0, nOp = 1, tOp = 1, nSc = 1, bDy = 0, bSc = 1, bOp = 1, k = 0;
       { /* montagem: o nome sozinho → chega o texto → chega o bloco → o hero conta o processo */
         var a1 = ease(u - 0.5), a2 = ease(u - 1.5);
-        var startN = (blk.offsetTop + blk.offsetHeight / 2) - (N.offsetTop + N.offsetHeight / 2); /* no início, o nome fica no meio do palco */
+        var nr = N.getBoundingClientRect(), curN = parseFloat((N.style.translate || "0 0").split(" ")[1]) || 0;
+        var startN = innerHeight / 2 - ((nr.top + nr.bottom) / 2 - curN); /* no início, o nome fica no centro da tela (vertical); na horizontal ele já é centralizado */
         var big = Math.max(1, Math.min(innerWidth > 760 ? 1.6 : 1.3, (document.documentElement.clientWidth - 48) / Math.max(1, nameW()))); /* o nome começa maior (até 1,6× no computador, 1,3× no celular), sem nunca passar da largura da tela */
-        nDy = startN * 0.5 * (1 - a1); nSc = big - (big - 1) * a1;
+        nDy = startN * (1 - a1); nSc = big - (big - 1) * a1;
         tOp = a1; tDy = 24 * (1 - a1);
         bOp = a2; bDy = 48 * (1 - a2);
         k = Math.floor(u - 2.5);
