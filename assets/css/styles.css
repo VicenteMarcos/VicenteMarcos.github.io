@@ -1907,3 +1907,6 @@ section.hx{padding-top:108px!important}
 @media (min-width:761px){html .pill-header:not(.is-scrolled){background:color-mix(in srgb,var(--menu-bg) 50%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(1.2)!important;backdrop-filter:blur(16px) saturate(1.2)!important}}
 /* 301 · o desfoque fica só na faixa do menu; a barra interna não soma outro desfoque, para o fundo ser igual em toda a largura */
 @media (min-width:761px){html .pill-header:not(.is-scrolled) .pill-nav{background:0 0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+
+/* 302 · Cases: sem divisória entre os blocos (o espaçamento continua o mesmo) */
+#projetos .project-grid>li+li{border-top-color:transparent!important}
