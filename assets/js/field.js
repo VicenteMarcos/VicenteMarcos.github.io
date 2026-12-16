@@ -48,11 +48,11 @@
     var pin = document.querySelector(".sfx-pin") || hx; pin.parentNode.insertBefore(wrap, pin);
     function edge() { var PC = window.mvPace, B = Math.round(pin.getBoundingClientRect().bottom - ((PC && PC.lift) || 0)), m = B >= innerHeight + 96 ? "none" : "linear-gradient(#000 " + (B - 96) + "px,transparent " + B + "px)";
       wrap.style.webkitMaskImage = m; wrap.style.maskImage = m; wrap.style.visibility = B > 0 ? "" : "hidden";
-      /* intensidade: inteira na saudação; depois que a saudação termina de subir (u 1,5 → 3), fica sutil (35%) para não competir
+      /* intensidade: inteira na saudação; depois que a saudação termina de subir (u 1,5 → 3), fica sutil (35% no escuro, 50% no claro) para não competir
          com o topo completo; some aos poucos enquanto os Cases tomam a tela (fim do palco subindo de 100% a 30% da altura) */
       var sp = Math.max(1, pin.offsetHeight - hx.offsetHeight), x0 = -pin.getBoundingClientRect().top / sp, u = PC ? PC.u(x0, 9) : Math.max(0, Math.min(1, x0)) * 9,
         ez = function (x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); },
-        o = (1 - 0.65 * ez((u - 1.5) / 1.5)) * ez((B - innerHeight * 0.3) / (innerHeight * 0.7));
+        min = R.getAttribute("data-theme") === "dark" ? 0.35 : 0.5, o = (1 - (1 - min) * ez((u - 1.5) / 1.5)) * ez((B - innerHeight * 0.3) / (innerHeight * 0.7));
       wrap.style.opacity = o < 0.999 ? o.toFixed(3) : ""; return o > 0.001 ? B : 0; }
     var gl = cv.getContext("webgl", { antialias: false, premultipliedAlpha: false }); if (!gl) { wrap.remove(); return; }
     function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }
@@ -63,7 +63,7 @@
     function colors() { var pal = R.getAttribute("data-theme") === "dark" ? C.pal.d : C.pal.l; ["c0", "c1", "c2", "c3"].forEach(function (k, i) { gl.uniform3fv(U[k], hex(pal[i])); }); }
     gl.uniform1f(U.uScale, C.scale); gl.uniform1f(U.uWarp, C.warp); gl.uniform1f(U.uAmt, C.amt); gl.uniform1f(U.uVig, C.vig);
     gl.uniform1f(U.uStretch, C.stretch ? 1 / C.stretch : 1); gl.uniform1f(U.uSpot, C.spot || 0); gl.uniform1f(U.uMI, C.mouse);
-    colors(); new MutationObserver(function () { colors(); draw(tNow); }).observe(R, { attributes: true, attributeFilter: ["data-theme"] });
+    colors(); new MutationObserver(function () { colors(); edge(); draw(tNow); }).observe(R, { attributes: true, attributeFilter: ["data-theme"] });
     function size() { var dpr = Math.min(1.5, devicePixelRatio || 1), w = Math.round(innerWidth * dpr * 0.6), h = Math.round(innerHeight * dpr * 0.6); /* resolução reduzida: o campo é macio */
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); } gl.uniform2f(U.uR, w, h); }
     size(); addEventListener("resize", function () { size(); draw(tNow); });
