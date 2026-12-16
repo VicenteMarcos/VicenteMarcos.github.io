@@ -27,10 +27,15 @@
        só sobe se o hero não couber na tela, e nunca a ponto de o nome encostar no menu */
     function relTop(el) { var y = 0; while (el && el !== hx) { y += el.offsetTop; el = el.offsetParent; } return y; }
     function layout() {
-      var h = hx.offsetHeight, vh = innerHeight; per = Math.round(vh * 0.5); pin.style.height = (h + per * UNITS) + "px";
+      var vh = innerHeight; per = Math.round(vh * 0.5);
       var rest = pin.getBoundingClientRect().top + scrollY, nav = document.querySelector(".pill-nav"), navB = nav ? nav.getBoundingClientRect().bottom : 64;
-      var bottom = relTop(stg) + stg.offsetHeight + 24, padTop = parseFloat(getComputedStyle(hx).paddingTop) || 0;
-      var t = Math.min(rest, vh - bottom); t = Math.max(t, navB + 24 - padTop); hx.style.top = Math.round(Math.min(rest, t)) + "px";
+      /* no fim da história tudo precisa caber na tela: se o hero não couber nem com o palco no ponto mais alto, ele diminui */
+      var cv = stg.querySelector(".hx__canvas"), gapB = vh > 700 ? 24 : 16;
+      if (cv) { cv.style.height = ""; var navB0 = nav ? nav.getBoundingClientRect().bottom : 64, pad0 = parseFloat(getComputedStyle(hx).paddingTop) || 0,
+        tMin = navB0 + 24 - pad0, room = vh - gapB - (tMin + relTop(stg)) - (stg.offsetHeight - cv.offsetHeight);
+        if (room < cv.offsetHeight) cv.style.height = Math.max(120, Math.floor(room)) + "px"; }
+      var bottom = relTop(stg) + stg.offsetHeight + gapB, padTop = parseFloat(getComputedStyle(hx).paddingTop) || 0;
+      var t = Math.min(rest, vh - bottom); t = Math.max(t, navB + 24 - padTop); hx.style.top = Math.round(Math.min(rest, t)) + "px"; pin.style.height = (hx.offsetHeight + per * UNITS) + "px";
     }
     layout(); addEventListener("resize", layout);
 
