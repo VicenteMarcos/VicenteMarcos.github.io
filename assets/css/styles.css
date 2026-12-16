@@ -1922,3 +1922,5 @@ section.hx{padding-top:108px!important}
 :root:root .pc .pc__more:not(:focus-visible){background:0 0!important;text-decoration:none!important}
 :root:root .pc:is(:hover,:focus-within) .pc__more span:not(.visually-hidden),:root:root .pc:is(:hover,:focus-within) .pc__more .visually-hidden{transform:none!important}
 }
+/* 304 · risco de "design" no mesmo tom de "resultados" */
+.hx .hx__tagline .hx__old{text-decoration-color:var(--acc2)!important}
