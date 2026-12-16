@@ -4,15 +4,15 @@
 (function () {
   "use strict";
   var R = document.documentElement, S = document.getElementById("projetos"); if (!S) return;
-  var head = S.querySelector(".section-head"), G = S.querySelector(".project-grid"); if (!head || !G) return;
+  var head = S.querySelector(".section-head"), G = S.querySelector(".project-grid"), title = head && head.querySelector("h2"); if (!title || !G) return;
   var P = [].slice.call(G.querySelectorAll(".pc")), tag = document.querySelector(".hx__tagline");
-  var mq = matchMedia("(prefers-reduced-motion: reduce)"), phone = false, still = false, queued = false;
+  var mq = matchMedia("(prefers-reduced-motion: reduce)"), phone = false, still = false, queued = false, mine = false;
   var st = document.createElement("style");
   st.textContent =
     "#projetos.section{padding-top:0!important;overflow-x:clip}#projetos::before{display:none}" +
     "#projetos .section-head{position:sticky;top:88px;z-index:3;margin:0!important;padding:28px 0 20px!important;opacity:1!important;transform:none!important;pointer-events:none}" +
     "#projetos .section-head::before{content:\"\"!important;display:block!important;position:absolute!important;top:0;left:calc(50% - 50vw);width:100vw;height:1px;background:var(--thumb-line)!important;transform:none!important;opacity:1!important}" +
-    "#projetos #projetos-title{font-size:var(--cases-fs,44px)!important;line-height:1.1!important;margin:0}" +
+    "#projetos #projetos-title{font-size:var(--cases-fs,44px)!important;line-height:1.1!important;margin:0;width:max-content;transform-origin:0 50%}" +
     /* a área da lista cresce para a máscara não cortar o cartão que aparece ao passar o mouse */
     "#projetos .project-grid{margin:88px -60px -60px!important;padding:0 60px 60px}#projetos .pc{transition:none}#projetos .pc a{scroll-margin:260px 0 80px}" +
     "@media (max-width:760px){#projetos .section-head{top:80px;padding:16px 0 12px!important}#projetos .project-grid{margin:44px -24px -40px!important;padding:0 24px 40px}}";
@@ -32,6 +32,18 @@
   function draw() {
     queued = false;
     var sr = S.getBoundingClientRect(); if (sr.top > innerHeight + 200 || sr.bottom < -200) return;
+    /* chegada: os cases nascem menores e crescem até o tamanho normal, do gatilho do snap (título a 1/3 da tela,
+       de baixo para cima) até o encaixe sob o menu — acompanha a rolagem, então dura o mesmo que o snap e volta ao subir */
+    var stick = parseFloat(getComputedStyle(head).top) || 88, from = innerHeight * 2 / 3 - title.offsetTop;
+    var g = still ? 1 : cl((from - sr.top) / Math.max(1, from - stick));
+    /* a palavra "Cases" faz o inverso da saída para o contato (contato.js): surge, ganha foco e avança — mesma opacidade, desfoque e escala */
+    if (g < 0.999) { var k0 = 1 - ease(g); mine = true; set(title, { opacity: (1 - k0).toFixed(3), filter: "blur(" + (k0 * 10).toFixed(2) + "px)", scale: (1 - k0 * 0.3).toFixed(4) }); }
+    else if (mine) { mine = false; set(title, { opacity: "", filter: "", scale: "" }); }
+    set(G, { scale: g < 0.999 ? (0.84 + 0.16 * g).toFixed(4) : "", transformOrigin: g < 0.999 ? "50% 0" : "" });
+    if (g < 0.999) { set(G, { maskImage: "none", webkitMaskImage: "none" }); 
+      /* até o gatilho os cases ficam levemente desfocados; o foco volta na primeira metade do snap */
+      var b0 = (1 - ease(g / 0.5)) * (phone ? 1.8 : 2.5), bl = b0 > 0.02 ? "blur(" + b0.toFixed(2) + "px)" : "";
+      P.forEach(function (p) { set(p, { filter: bl && p.getBoundingClientRect().top < innerHeight + 60 ? bl : "", scale: "", translate: "", opacity: "", transformOrigin: "" }); }); return; }
     var H = head.getBoundingClientRect().bottom, gt = G.getBoundingClientRect().top, gap = phone ? 44 : 88;
     /* cada case sobe nítido até a distância padrão do título (gap, a mesma do primeiro em repouso); os efeitos só começam ali.
        run: quanto o case já rolou depois desse ponto · free: respiro vazio sob o título · f: até onde vai a dissolução */
@@ -62,7 +74,7 @@
     });
   }
   function ask() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
-  addEventListener("scroll", ask, { passive: true });
+  addEventListener("scroll", ask, { passive: true }); addEventListener("cases:title", draw);
   ["resize", "prefschange", "load"].forEach(function (e) { addEventListener(e, setup); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(setup);
   setup();

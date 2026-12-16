@@ -6,7 +6,7 @@
   var R = document.documentElement, S = document.getElementById("projetos"), C = document.getElementById("contato"); if (!S || !C) return;
   var head = S.querySelector(".section-head"), title = head && head.querySelector("h2"), G = S.querySelector(".project-grid"); if (!title || !G) return;
   var last = G.lastElementChild, inner = [C.querySelector(".contact-band__grid"), C.querySelector(".footer-slim")];
-  var mq = matchMedia("(prefers-reduced-motion: reduce)"), on = false, L = 0, vh = 0, vw = 0, queued = false;
+  var mq = matchMedia("(prefers-reduced-motion: reduce)"), on = false, L = 0, vh = 0, vw = 0, queued = false, mine = false; /* mine: o título está sob este efeito (na chegada, quem cuida dele é cases.js) */
   var st = document.createElement("style");
   st.textContent =
     "#contato.contact-band{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;box-sizing:border-box;padding:96px 0 0!important}" +
@@ -26,7 +26,8 @@
   function set(e, o) { for (var k in o) if (e.style[k] !== o[k]) e.style[k] = o[k]; }
   function clear() {
     R.classList.remove("ct-full");
-    [C, title].concat(inner).forEach(function (e) { set(e, { clipPath: "", translate: "", scale: "", opacity: "", filter: "", borderRadius: "", transformOrigin: "" }); });
+    (mine ? [C, title] : [C]).concat(inner).forEach(function (e) { set(e, { clipPath: "", translate: "", scale: "", opacity: "", filter: "", borderRadius: "", transformOrigin: "" }); });
+    if (mine) { mine = false; dispatchEvent(new Event("cases:title")); }
     head.style.removeProperty("--ct-line"); track.style.marginTop = ""; track.style.height = ""; space.style.height = "";
   }
 
@@ -35,7 +36,8 @@
     vh = innerHeight; vw = R.clientWidth; L = Math.round(vh * 1.1);
     var H = (parseFloat(getComputedStyle(head).top) || 88) + head.offsetHeight, ch = C.offsetHeight, early = last.offsetHeight * (vw <= 760 ? 0.3 : 0.42);
     /* a faixa começa quando o último case já sumiu; os cases ganham o espaço de rolagem que a animação ocupa */
-    var tail = G.parentNode.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom;
+    var gs = G.style.scale; G.style.scale = ""; /* mede no tamanho final, mesmo se os cases ainda estiverem crescendo */
+    var tail = G.parentNode.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom; G.style.scale = gs;
     space.style.height = Math.max(0, L + ch - H - early - tail) + "px"; track.style.height = L + ch + "px"; track.style.marginTop = -(L + ch) + "px";
     draw();
   }
@@ -46,7 +48,8 @@
     if (track.getBoundingClientRect().top > vh * 2) { set(C, { clipPath: "inset(100% 0 0 0)" }); return; }
     /* "Cases" e a divisória: dissolvem, perdem o foco e recuam */
     var k = ease(p / 0.42);
-    set(title, { opacity: k ? (1 - k).toFixed(3) : "", filter: k ? "blur(" + (k * 10).toFixed(2) + "px)" : "", scale: k ? (1 - k * 0.3).toFixed(4) : "" });
+    if (k > 0.001) { mine = true; set(title, { opacity: (1 - k).toFixed(3), filter: "blur(" + (k * 10).toFixed(2) + "px)", scale: (1 - k * 0.3).toFixed(4) }); }
+    else if (mine) { mine = false; set(title, { opacity: "", filter: "", scale: "" }); dispatchEvent(new Event("cases:title")); /* devolve o título para cases.js */ }
     head.style.setProperty("--ct-line", (1 - k).toFixed(3));
     /* a faixa abre em círculo; o conteúdo aparece quando há espaço para ele */
     var h = Math.max(vh, C.offsetHeight), q = ease((p - 0.12) / 0.83), show = ease((p - 0.5) / 0.4);
