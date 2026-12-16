@@ -1910,3 +1910,15 @@ section.hx{padding-top:108px!important}
 
 /* 302 · Cases: sem divisória entre os blocos (o espaçamento continua o mesmo) */
 #projetos .project-grid>li+li{border-top-color:transparent!important}
+/* 303 · Cases no celular (e em telas só de toque): sem estado de hover — nem ao tocar, quando o case recebe foco.
+   O foco do teclado continua marcado no próprio link. Precisa ficar por último. */
+@media (max-width:760px),(hover:none){
+:root:root .pc:is(:hover,:focus-within)::before{border-color:transparent!important;background:0 0!important;background-image:none!important;box-shadow:none!important}
+:root:root .pc:is(:hover,:focus-within) .project-card__media{box-shadow:0 8px 20px -16px rgba(120,100,80,.18)!important}
+:root:root[data-theme=dark] .pc:is(:hover,:focus-within) .project-card__media{box-shadow:0 8px 20px -16px rgba(0,6,12,.4)!important}
+:root:root .pc:is(:hover,:focus-within) .project-card__media img{transform:none!important}
+:root:root .pc .pc__title a:not(#_):not(:focus-visible){text-decoration:none!important}
+:root:root .pc:is(:hover,:focus-within) .pc__ic{background:var(--ic-on-page)!important}
+:root:root .pc .pc__more:not(:focus-visible){background:0 0!important;text-decoration:none!important}
+:root:root .pc:is(:hover,:focus-within) .pc__more span:not(.visually-hidden),:root:root .pc:is(:hover,:focus-within) .pc__more .visually-hidden{transform:none!important}
+}

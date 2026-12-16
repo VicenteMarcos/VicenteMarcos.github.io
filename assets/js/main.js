@@ -751,7 +751,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
   };
   var depth = { c: 1, l: .55, r: .7 };
   if (!window.matchMedia || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-  function off() { return document.documentElement.classList.contains("a11y-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  function off() { return innerWidth <= 760 || document.documentElement.classList.contains("a11y-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches; }
   document.querySelectorAll(".pc .project-card__media > img").forEach(function (img) {
     var m = /thumb-([a-z]+)\.webp/.exec(img.getAttribute("src") || ""); if (!m || !L[m[1]]) return;
     var key = m[1], base = img.getAttribute("src").replace(/thumb-[a-z]+\.webp.*$/, "layers/thumb-" + key);
