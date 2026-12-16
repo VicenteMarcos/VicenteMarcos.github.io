@@ -1924,3 +1924,5 @@ section.hx{padding-top:108px!important}
 }
 /* 304 · risco de "design" no mesmo tom de "resultados" */
 .hx .hx__tagline .hx__old{text-decoration-color:var(--acc2)!important}
+/* 305 · celular: fundos fixos com a altura da tela sem barras, para não esticarem quando a barra do navegador aparece ou some */
+@media (hover:none) and (pointer:coarse){.pg-grain,body::before{bottom:auto;height:100vh;height:100lvh}}

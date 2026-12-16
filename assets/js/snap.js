@@ -11,14 +11,14 @@
   function zone() {
     var head = S.querySelector(".section-head"), h2 = head && head.querySelector("h2"); if (!h2) return null;
     var top = S.getBoundingClientRect().top + scrollY, inset = h2.offsetTop; /* a: título a 1/3 da tela, de baixo para cima · b: encaixado sob o menu */
-    return { a: top + inset - innerHeight * 2 / 3, b: top - (parseFloat(getComputedStyle(head).top) || 88) };
+    return { a: top + inset - window.mvView.lg() * 2 / 3, b: top - (parseFloat(getComputedStyle(head).top) || 88) };
   }
   /* parte já em movimento (continua o gesto, sem tranco) e desacelera aos poucos até encaixar */
   function ease(x) { return 0.7 * (x * x * x - 2 * x * x + x) + x * x * (3 - 2 * x); }
   function go() {
     var z = zone(), from = scrollY, t0 = 0, touch = by === "touch"; if (!z) return;
     busy = true; stop = false; by = null;
-    if (touch) R.style.overflow = "hidden"; /* interrompe o embalo do dedo durante o trajeto */
+    if (touch) { R.style.overflow = "hidden"; setTimeout(function () { R.style.overflow = ""; }, 60); } /* um instante basta para interromper o embalo do dedo; mais que isso faz o Chrome do Android mexer na barra */
     function done() { busy = false; last = scrollY; tail = performance.now() + 900; R.style.overflow = ""; }
     requestAnimationFrame(function step(now) {
       if (!t0) t0 = now; var k = Math.min(1, (now - t0) / MS), q = zone(); if (!q || stop) { done(); if (stop) tail = 0; return; }

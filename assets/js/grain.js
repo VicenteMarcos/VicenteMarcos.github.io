@@ -43,10 +43,10 @@
 
   function size() {
     var d = 2; // always render at 2× (finer grain on 1× screens too)
-    cv.width = Math.round(window.innerWidth * d); cv.height = Math.round(window.innerHeight * d);
+    cv.width = Math.round(window.innerWidth * d); cv.height = Math.round(window.mvView.lg() * d);
     pat = null;
   }
-  size(); window.addEventListener("resize", size);
+  size(); window.mvView.on(size);
 
 
   function reduced() { return window.mvPrefs ? window.mvPrefs.reduce() : window.matchMedia("(prefers-reduced-motion: reduce)").matches; }

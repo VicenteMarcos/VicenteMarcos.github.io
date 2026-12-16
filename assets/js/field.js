@@ -39,20 +39,20 @@
   ready(function () {
     var hx = document.querySelector("section.hx"); if (!hx) return;
     var wrap = document.createElement("div"); wrap.className = "nfield"; wrap.setAttribute("aria-hidden", "true");
-    wrap.style.cssText = "position:fixed;inset:0;z-index:0;pointer-events:none";
+    wrap.style.cssText = "position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:0;pointer-events:none";
     var cv = document.createElement("canvas"); cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
     var gr = document.createElement("div");
     gr.style.cssText = "position:absolute;inset:0;mix-blend-mode:overlay;opacity:" + C.grain + ";background-image:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
     wrap.appendChild(cv); wrap.appendChild(gr);
     /* camada fixa atrás do topo; termina (com borda suave) onde o palco do topo termina, e sai junto com ele */
     var pin = document.querySelector(".sfx-pin") || hx; pin.parentNode.insertBefore(wrap, pin);
-    function edge() { var PC = window.mvPace, B = Math.round(pin.getBoundingClientRect().bottom - ((PC && PC.lift) || 0)), m = B >= innerHeight + 96 ? "none" : "linear-gradient(#000 " + (B - 96) + "px,transparent " + B + "px)";
+    function edge() { var PC = window.mvPace, B = Math.round(pin.getBoundingClientRect().bottom - ((PC && PC.lift) || 0)), m = B >= window.mvView.lg() + 96 ? "none" : "linear-gradient(#000 " + (B - 96) + "px,transparent " + B + "px)";
       wrap.style.webkitMaskImage = m; wrap.style.maskImage = m; wrap.style.visibility = B > 0 ? "" : "hidden";
       /* intensidade: inteira na saudação; depois que a saudação termina de subir (u 1,5 → 3), fica sutil (35% no escuro, 50% no claro) para não competir
          com o topo completo; some aos poucos enquanto os Cases tomam a tela (fim do palco subindo de 100% a 30% da altura) */
       var sp = Math.max(1, pin.offsetHeight - hx.offsetHeight), x0 = -pin.getBoundingClientRect().top / sp, u = PC ? PC.u(x0, 9) : Math.max(0, Math.min(1, x0)) * 9,
         ez = function (x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); },
-        min = R.getAttribute("data-theme") === "dark" ? 0.35 : 0.5, o = (1 - (1 - min) * ez((u - 1.5) / 1.5)) * ez((B - innerHeight * 0.3) / (innerHeight * 0.7));
+        min = R.getAttribute("data-theme") === "dark" ? 0.35 : 0.5, o = (1 - (1 - min) * ez((u - 1.5) / 1.5)) * ez((B - window.mvView.lg() * 0.3) / (window.mvView.lg() * 0.7));
       wrap.style.opacity = o < 0.999 ? o.toFixed(3) : ""; return o > 0.001 ? B : 0; }
     var gl = cv.getContext("webgl", { antialias: false, premultipliedAlpha: false }); if (!gl) { wrap.remove(); return; }
     function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }
@@ -64,9 +64,9 @@
     gl.uniform1f(U.uScale, C.scale); gl.uniform1f(U.uWarp, C.warp); gl.uniform1f(U.uAmt, C.amt); gl.uniform1f(U.uVig, C.vig);
     gl.uniform1f(U.uStretch, C.stretch ? 1 / C.stretch : 1); gl.uniform1f(U.uSpot, C.spot || 0); gl.uniform1f(U.uMI, C.mouse);
     colors(); new MutationObserver(function () { colors(); edge(); draw(tNow); }).observe(R, { attributes: true, attributeFilter: ["data-theme"] });
-    function size() { var dpr = Math.min(1.5, devicePixelRatio || 1), w = Math.round(innerWidth * dpr * 0.6), h = Math.round(innerHeight * dpr * 0.6); /* resolução reduzida: o campo é macio */
+    function size() { var dpr = Math.min(1.5, devicePixelRatio || 1), w = Math.round(innerWidth * dpr * 0.6), h = Math.round(window.mvView.lg() * dpr * 0.6); /* resolução reduzida: o campo é macio */
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); } gl.uniform2f(U.uR, w, h); }
-    size(); addEventListener("resize", function () { size(); draw(tNow); });
+    size(); window.mvView.on(function () { size(); draw(tNow); });
     var m = [0, 0], mt = [0, 0];
     addEventListener("pointermove", function (e) { var s = Math.min(innerWidth, innerHeight); mt = [(e.clientX - innerWidth / 2) / s, -(e.clientY - innerHeight / 2) / s]; }, { passive: true });
     var tNow = 7.3, last = performance.now(), running = false;
@@ -79,6 +79,6 @@
     }
     function kick() { if (!running && vis() && !still()) { running = true; last = performance.now(); requestAnimationFrame(loop); } }
     document.addEventListener("visibilitychange", kick); new MutationObserver(kick).observe(R, { attributes: true, attributeFilter: ["class"] });
-    draw(tNow); kick(); addEventListener("scroll", function () { edge(); kick(); }, { passive: true }); addEventListener("resize", edge);
+    draw(tNow); kick(); addEventListener("scroll", function () { edge(); kick(); }, { passive: true }); window.mvView.on(edge);
   });
 })();

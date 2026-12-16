@@ -1,3 +1,24 @@
+/* Altura de tela estável para os efeitos de rolagem. No celular, as barras do navegador (endereço em cima, sistema embaixo)
+   aparecem e somem durante a rolagem e mudam innerHeight a cada vez; se os efeitos seguissem essa mudança, a página saltaria.
+   sm: altura com as barras à vista · lg: altura com as barras escondidas · on: avisa só em mudanças de verdade (girar a tela, redimensionar). */
+window.mvView = (function () {
+  "use strict";
+  var touch = !!(window.matchMedia && matchMedia("(hover:none) and (pointer:coarse)").matches), cs = 0, cl = 0, w0 = innerWidth, h0 = innerHeight, fns = [];
+  function probe(v) {
+    var host = document.body || document.documentElement, d = document.createElement("div"), h;
+    d.style.cssText = "position:absolute;top:0;left:0;width:0;visibility:hidden;pointer-events:none;height:" + v; host.appendChild(d); h = d.offsetHeight; host.removeChild(d); return h;
+  }
+  function read() { if (!cs) { cs = probe("100svh") || innerHeight; cl = Math.max(cs, probe("100lvh") || innerHeight); } }
+  addEventListener("resize", function () {
+    if (touch && innerWidth === w0 && Math.abs(innerHeight - h0) < h0 * 0.35) return; /* só a barra do navegador ou o teclado */
+    w0 = innerWidth; h0 = innerHeight; cs = cl = 0; fns.forEach(function (f) { f(); });
+  });
+  return {
+    sm: function () { if (!touch) return innerHeight; read(); return cs; },
+    lg: function () { if (!touch) return innerHeight; read(); return cl; },
+    on: function (f) { fns.push(f); }
+  };
+})();
 /* Reader preferences: dark mode and accessibility settings.
    Loaded in <head> (not deferred) so the chosen theme and text size apply before the first paint.
    Choices are kept in this browser only (localStorage); nothing is sent anywhere. */

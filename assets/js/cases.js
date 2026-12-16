@@ -37,7 +37,7 @@
     var sr = S.getBoundingClientRect(); if (sr.top > innerHeight + 200 || sr.bottom < -200) return;
     /* chegada: os cases nascem menores e crescem até o tamanho normal, do gatilho do snap (título a 1/3 da tela,
        de baixo para cima) até o encaixe sob o menu — acompanha a rolagem, então dura o mesmo que o snap e volta ao subir */
-    var stick = parseFloat(getComputedStyle(head).top) || 88, from = innerHeight * 2 / 3 - title.offsetTop;
+    var stick = parseFloat(getComputedStyle(head).top) || 88, from = window.mvView.lg() * 2 / 3 - title.offsetTop;
     var g = still ? 1 : cl((from - sr.top) / Math.max(1, from - stick));
     /* a palavra "Cases" faz o inverso da saída para o contato (contato.js): surge, ganha foco e avança — mesma opacidade, desfoque e escala */
     if (g < 0.999) { var k0 = 1 - ease(g); mine = true; set(title, { opacity: (1 - k0).toFixed(3), filter: "blur(" + (k0 * 10).toFixed(2) + "px)", scale: (1 - k0 * 0.3).toFixed(4) }); }
@@ -79,7 +79,7 @@
   }
   function ask() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
   addEventListener("scroll", ask, { passive: true }); addEventListener("cases:title", draw);
-  ["resize", "prefschange", "load"].forEach(function (e) { addEventListener(e, setup); });
+  ["prefschange", "load"].forEach(function (e) { addEventListener(e, setup); }); window.mvView.on(setup);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(setup);
   setup();
 })();

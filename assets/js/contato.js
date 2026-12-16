@@ -9,7 +9,7 @@
   var mq = matchMedia("(prefers-reduced-motion: reduce)"), on = false, L = 0, vh = 0, vw = 0, queued = false, mine = false; /* mine: o título está sob este efeito (na chegada, quem cuida dele é cases.js) */
   var st = document.createElement("style");
   st.textContent =
-    "#contato.contact-band{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;box-sizing:border-box;padding:96px 0 0!important}" +
+    "#contato.contact-band{display:flex;flex-direction:column;min-height:100vh;min-height:100lvh;box-sizing:border-box;padding:96px 0 0!important}" +
     "#contato>.container{width:min(100% - 2.5rem,var(--container));margin-block:auto!important}#contato>.footer-slim{width:100%;flex:none;margin-top:40px!important}" +
     "@media (max-width:760px){#contato.contact-band{padding-top:88px!important}#contato>.container{width:calc(100% - 48px)}}" +
     ".ct-on #projetos.section{padding-bottom:0!important}.ct-on .ct-track{position:relative;z-index:5;pointer-events:none}.ct-on #contato{position:sticky;top:0;pointer-events:auto;will-change:clip-path}" +
@@ -33,7 +33,7 @@
 
   function setup() {
     clear(); on = !(R.classList.contains("a11y-motion") || mq.matches); R.classList.toggle("ct-on", on); if (!on) return;
-    vh = innerHeight; vw = R.clientWidth; L = Math.round(vh * 1.1);
+    vh = window.mvView.lg(); vw = R.clientWidth; L = Math.round(vh * 1.1);
     var H = (parseFloat(getComputedStyle(head).top) || 88) + head.offsetHeight, ch = C.offsetHeight, early = last.offsetHeight * (vw <= 760 ? 0.3 : 0.42);
     /* a faixa começa quando o último case já sumiu; os cases ganham o espaço de rolagem que a animação ocupa */
     var gs = G.style.scale; G.style.scale = ""; /* mede no tamanho final, mesmo se os cases ainda estiverem crescendo */
@@ -61,7 +61,7 @@
   function ask() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
   function end() { if (on) scrollTo({ top: R.scrollHeight, behavior: "instant" }); else C.scrollIntoView(); }
   addEventListener("scroll", ask, { passive: true });
-  ["resize", "prefschange", "load"].forEach(function (e) { addEventListener(e, setup); });
+  ["prefschange", "load"].forEach(function (e) { addEventListener(e, setup); }); window.mvView.on(setup);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(setup);
   new MutationObserver(setup).observe(R, { attributes: true, attributeFilter: ["data-text"] });
   /* teclado e links: chegar ao contato leva ao fim da animação */

@@ -27,7 +27,7 @@
        só sobe se o hero não couber na tela, e nunca a ponto de o nome encostar no menu */
     function relTop(el) { var y = 0; while (el && el !== hx) { y += el.offsetTop; el = el.offsetParent; } return y; }
     function layout() {
-      var vh = innerHeight; per = Math.round(vh * 0.5);
+      var vh = window.mvView.sm(); per = Math.round(vh * 0.5);
       var rest = pin.getBoundingClientRect().top + scrollY, nav = document.querySelector(".pill-nav"), navB = nav ? nav.getBoundingClientRect().bottom : 64;
       /* no fim da história tudo precisa caber na tela: se o hero não couber nem com o palco no ponto mais alto, ele diminui */
       var cv = stg.querySelector(".hx__canvas"), gapB = vh > 700 ? 24 : 16;
@@ -44,7 +44,7 @@
     function pass() {
       if (!CB || !PACE) return; CS.style.marginTop = ""; K = 0;
       var h2 = CS.querySelector("h2"), top = CS.getBoundingClientRect().top + scrollY, pb = pin.getBoundingClientRect().bottom + scrollY;
-      var a = top + (h2 ? h2.offsetTop : 0) - innerHeight * 2 / 3; P0 = pb - hx.offsetHeight - (parseFloat(hx.style.top) || 0);
+      var a = top + (h2 ? h2.offsetTop : 0) - window.mvView.lg() * 2 / 3; P0 = pb - hx.offsetHeight - (parseFloat(hx.style.top) || 0);
       var D = a - P0; if (D < 60) return; P1 = P0 + D / FAST; K = Math.round(D - D / FAST); CS.style.marginTop = -K + "px";
     }
     function lift() {
@@ -53,7 +53,7 @@
       if (CB && CB.style.translate !== c) CB.style.translate = c; if (hx.style.translate !== t) hx.style.translate = t;
     }
     function fit() { layout(); pass(); }
-    fit(); addEventListener("resize", fit); addEventListener("load", fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    fit(); window.mvView.on(fit); addEventListener("load", fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
     /* largura da linha mais larga do nome, sem a escala aplicada (no celular o nome ocupa duas linhas) */
     var rng = document.createRange();
@@ -73,7 +73,7 @@
       { /* montagem: o nome sozinho → chega o texto → chega o bloco → o hero conta o processo */
         var a1 = ease(u - 0.5), a2 = ease(u - 1.5);
         var nr = N.getBoundingClientRect(), curN = parseFloat((N.style.translate || "0 0").split(" ")[1]) || 0;
-        var startN = innerHeight / 2 - ((nr.top + nr.bottom) / 2 - curN); /* no início, o nome fica no centro da tela (vertical); na horizontal ele já é centralizado */
+        var startN = window.mvView.sm() / 2 - ((nr.top + nr.bottom) / 2 - curN); /* no início, o nome fica no centro da tela (vertical); na horizontal ele já é centralizado */
         var big = Math.max(1, Math.min(innerWidth > 760 ? 1.6 : 1.3, (document.documentElement.clientWidth - 48) / Math.max(1, nameW()))); /* o nome começa maior (até 1,6× no computador, 1,3× no celular), sem nunca passar da largura da tela */
         nDy = startN * (1 - a1); nSc = big - (big - 1) * a1;
         tOp = a1; tDy = 24 * (1 - a1);
