@@ -817,7 +817,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
   if (window.MutationObserver) new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 })();
 
-/* ===== Topo em blocos (referência: kenjilambert.com): o nome fica preso; o texto e o bloco frase + hero sobem por cima dele, cada um como elemento separado, nítido, e cresce. O que é coberto desfoca, esmaece e diminui; o bloco só desfoca ao sair pelo alto ===== */
+/* ===== Topo em blocos (referência: kenjilambert.com): nome, texto e bloco frase + hero sobem em cadeia — cada um se aproxima do de cima até uma distância mínima e passa a acompanhá-lo. O que é coberto desfoca, esmaece e diminui; o bloco só desfoca ao sair pelo alto ===== */
 (function () {
   var name = document.querySelector(".hx__name"), bio = document.querySelector(".hx__bio"), blk = document.querySelector(".hx__block"), tag = blk && blk.querySelector(".hx__tagline"), stg = blk && blk.querySelector(".hx__stage"); if (!name || !blk) return;
   var R = document.documentElement;
@@ -828,21 +828,40 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
     var sc = (grow || 0) * 0.25 - k * 0.14; el.style.scale = Math.abs(sc) > 0.002 ? (1 + sc).toFixed(4) : ""; }
   function upd() {
     R.style.setProperty("--hx-nh", Math.round(name.getBoundingClientRect().height / (parseFloat(name.style.scale) || 1) + 8) + "px");
-    if (off()) { [name, bio, blk, tag, stg].forEach(function (e) { e && (e.style.filter = e.style.opacity = e.style.scale = e.style.translate = ""); }); R.style.removeProperty("--hx-rise"); R.style.removeProperty("--hx-p"); return; }
-    var vh = innerHeight, bt = (bio || blk).getBoundingClientRect().top;
-    var nav = document.querySelector(".pill-nav"), mb = nav ? nav.getBoundingClientRect().bottom : 80, FD = 40; /* o texto some por completo antes de alcançar o menu */
-    /* nome sobe com a página (não fica mais preso) e some antes de alcançar o menu, como o texto */
-    /* nome sobe na metade da velocidade da página e some antes do menu; o texto, na velocidade normal, chega ao lugar dele à medida que ele desaparece */
-    var shf = 0, shM = 0;
-    if (name) { var nTop0 = name.offsetTop, nLay = name.getBoundingClientRect().top - (parseFloat(name.style.translate.split(" ")[1]) || 0), nb = Math.max(40, (nLay + scrollY - mb) / 0.5), kn = cl(scrollY / nb);
-      name.style.translate = scrollY > 0 ? "0 " + (Math.min(scrollY, nb) * 0.5).toFixed(1) + "px" : ""; set(name, kn); if (kn > 0.01) name.style.opacity = Math.max(0, 1 - kn * 1.15).toFixed(3); }
-    if (bio) { var bt2 = bio.getBoundingClientRect().top, p = cl(scrollY / Math.max(1, bt2 + scrollY + shf - shM - mb - FD)); /* cresce e volta ao normal antes de começar a sumir */ /* texto: cresce até um pico no meio do caminho e volta ao tamanho normal antes de desfocar */
-      var bw = bio.offsetWidth || 1, cap = Math.max(0, Math.min(0.16, (document.documentElement.clientWidth - 48) / bw - 1)); /* pico de no máximo 6%, sem passar da margem de 24px */
-      var kb = cl((mb + FD - bt2) / FD); set(bio, kb, Math.sin(Math.PI * p) * cap / 0.25); if (kb > 0.01) bio.style.opacity = (1 - kb).toFixed(3); }
-    var s1 = bio ? Math.max(0, bio.getBoundingClientRect().top + scrollY + shf - shM - mb - FD) : 0;
-    /* frase "Transformo…": mesmo comportamento do texto (cresce e volta ao normal, depois some antes do menu), mas dentro do bloco com o hero; começa quando o texto termina de diminuir */
-    var s2 = s1, s3 = s1;
-    if (tag) { var tt = tag.getBoundingClientRect().top, e2 = Math.max(s1 + 1, tt + scrollY + shf - shM - mb - FD), pt = cl((scrollY - s1) / (e2 - s1));
+    if (off()) { [name, bio, blk, tag, stg].forEach(function (e) { e && (e.style.filter = e.style.opacity = e.style.scale = e.style.translate = ""); }); R.style.removeProperty("--hx-rise"); R.style.removeProperty("--hx-hold"); R.style.removeProperty("--hx-p"); return; }
+    var vh = innerHeight, s = scrollY, nav = document.querySelector(".pill-nav"), mb = nav ? nav.getBoundingClientRect().bottom : 80, FD = 40, T = mb + 24, /* o texto para (e some) no mesmo lugar onde o nome some, logo abaixo do menu */ mob = innerWidth <= 760;
+    var ss = function (a, b, x) { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, tr = function (el) { return el ? parseFloat(((el.style.translate || "").split(" ")[1])) || 0 : 0; };
+    /* posições de layout (sem os deslocamentos da rolagem) */
+    var nL = name.getBoundingClientRect().top - tr(name) + s, nH = name.offsetHeight,
+        bL = bio ? bio.getBoundingClientRect().top - tr(bio) + s : nL + nH, bH = bio ? bio.offsetHeight : 0,
+        kL = blk.getBoundingClientRect().top - tr(blk) + s, tOff = tag ? tag.getBoundingClientRect().top - blk.getBoundingClientRect().top : 0, tL = kL + tOff;
+    var g1 = mob ? 24 : 36, g2 = mob ? 64 : 112; /* distâncias mínimas: nome→texto e texto→frase */
+    /* trilho: o nome sobe a 30% da velocidade até sumir; depois tudo segue a rolagem normal */
+    var nb = Math.max(40, (nL - mb) / 0.3), NH = 0.9 * nb, trk = 0.3 * Math.min(s, NH) + Math.max(0, s - NH), nameV = nL - trk;
+    /* cada elemento sobe com a página até chegar à distância mínima do de cima; aí passa a acompanhá-lo */
+    var bioB = function (x) { return Math.max(bL - x, nL - (0.3 * Math.min(x, NH) + Math.max(0, x - NH)) + nH + g1); }, bioV = bioB(s);
+    /* assim que o nome some, o texto sobe rápido (2,5× a rolagem) até o lugar dele perto do menu; depois volta ao ritmo normal */
+    /* assim que o nome começa a desfocar, o texto passa a ocupar o lugar dele: vai da distância mínima até a posição do nome enquanto ele some */
+    var sb = 0.15 * nb, wN = ss(sb, NH, Math.min(s, NH)), nameAt = function (x) { return nL - (0.3 * Math.min(x, NH) + Math.max(0, x - NH)); };
+    if (s <= NH) bioV = bioB(s) + (nameAt(s) - bioB(s)) * wN;
+    else { var b0 = nameAt(NH), KF = 2.5, sx = NH + Math.max(0, b0 - T) / KF; bioV = b0 > T ? (s < sx ? b0 - KF * (s - NH) : T - (s - sx)) : b0 - (s - NH); }
+    var tagV = Math.max(tL - s, bioV + bH + g2), bioVis = Math.max(bioV, T);
+    name.style.translate = Math.abs(nameV - (nL - s)) > 0.5 ? "0 " + (nameV - (nL - s)).toFixed(1) + "px" : "";
+    /* nome: encolhe (a partir do topo) para manter sempre a distância mínima até o texto que sobe; quanto menor, mais desfocado; some quando fica muito pequeno */
+    name.style.transformOrigin = "50% 0"; var nsc = cl((bioV - g1 - nameV) / Math.max(1, nH)), kf = 1 - nsc;
+    name.style.scale = nsc < 0.998 ? Math.max(0.06, nsc).toFixed(4) : ""; name.style.filter = kf > 0.004 ? "blur(" + (kf * 28).toFixed(2) + "px)" : "";
+    var nop = ss(0.06, 0.4, nsc); name.style.opacity = nop < 0.999 ? nop.toFixed(3) : ""; name.style.pointerEvents = nop < 0.1 ? "none" : "";
+    /* texto: cresce, fica grande; ao chegar perto do menu para no lugar, diminui e some antes de a frase ocupar o lugar dele */
+    var q = cl((T + bH + g2 - tagV) / Math.max(1, bH + g2));
+    if (bio) { var p = cl((bL - bioV) / Math.max(1, bL - T)), bw = bio.offsetWidth || 1, cap = Math.max(0, Math.min(0.16, (document.documentElement.clientWidth - 48) / bw - 1));
+      bio.style.translate = Math.abs(bioVis - (bL - s)) > 0.5 ? "0 " + (bioVis - (bL - s)).toFixed(1) + "px" : "";
+      /* como o nome: quando a frase chega à distância mínima, o texto encolhe a partir do topo para mantê-la, desfoca cada vez mais e some quando fica minúsculo */
+      bio.style.transformOrigin = "50% 0"; var bsU = Math.min((tagV - g2 - bioVis) / Math.max(1, bH), (T + (mob ? 40 : 56)) - bioV > 0 ? 1 - ((T + (mob ? 40 : 56)) - bioV) / Math.max(1, bH * 1.2 + (mob ? 40 : 56)) : 9), /* começa a diminuir um pouco antes de chegar ao topo (ou quando a frase se aproxima, o que vier antes) */ bsc = cl(bsU), gp = ss(0, 0.35, p), bsz = Math.min(0.7 + (0.3 + cap) * gp, bsU), kb = 1 - bsc; /* em repouso: pequeno (70%) e desfocado; cresce e fica nítido com a rolagem */
+      bio.style.scale = Math.abs(bsz - 1) > 0.002 ? Math.max(0.06, bsz).toFixed(4) : ""; var bbl = Math.max(kb * 28, (1 - gp) * 16); bio.style.filter = bbl > 0.05 ? "blur(" + bbl.toFixed(2) + "px)" : "";
+      var bop = ss(0.06, 0.4, bsc); bio.style.opacity = bop < 0.999 ? bop.toFixed(3) : ""; bio.style.pointerEvents = bop < 0.1 ? "none" : ""; }
+    /* bloco frase + hero: segue o texto a uma distância mínima */
+    var blkTr = tagV - tOff - (kL - s); blk.style.translate = Math.abs(blkTr) > 0.5 ? "0 " + blkTr.toFixed(1) + "px" : "";
+    if (tag) {
       /* largura máxima da frase: cada linha medida pelo texto, e na linha da palavra que muda soma-se a diferença até a palavra mais longa da lista (com a caixa que a envolve) */
       var sc0 = parseFloat(tag.style.scale) || 1, wd = tag.querySelector(".hx__word"), wi = wd && wd.querySelector(".hx__word-in"), extra = 0, tw = 0;
       if (wi) { var pr = document.createElement("span"), wcs = getComputedStyle(wi); pr.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font:" + wcs.font + ";letter-spacing:" + wcs.letterSpacing;
@@ -853,20 +872,28 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
       var ctn = document.querySelector("#projetos .container") || document.querySelector(".container"), util = document.documentElement.clientWidth - 48;
       if (ctn) { var ccs = getComputedStyle(ctn); util = ctn.clientWidth - parseFloat(ccs.paddingLeft) - parseFloat(ccs.paddingRight); }
       var tcap = tw ? Math.max(0, Math.min(0.03, util / tw - 1)) : 0; /* pico de até 3%, sem passar da área útil mesmo com a palavra mais longa */
-      var kt = cl((mb + FD - tt) / FD); set(tag, kt, Math.sin(Math.PI * pt) * tcap / 0.25); if (kt > 0.01) tag.style.opacity = (1 - kt).toFixed(3); s2 = s1 + (e2 - s1) * 0.5; /* hero começa a crescer no pico da frase, bem antes de ela sumir */ s3 = e2; }
-    /* hero: começa a crescer no pico da frase; desfoca ao sair pelo alto */
-    if (stg) { var sr = stg.getBoundingClientRect(), t = sr.top / vh; set(stg, cl((0.02 - t) / 0.35), cl((scrollY - s2) / (vh * 0.6)) * 2.6); /* hero cresce até +65% */
-      /* antes de a rolagem chegar ao hero, ele fica menor (80%) e cresce até o tamanho normal; a borda de cima fica no lugar, perto da frase */
-      if (scrollY < s2) { var s0 = 0.8 + 0.2 * cl(scrollY / Math.max(1, s2)); stg.style.scale = s0.toFixed(4); stg.style.translate = "0 " + (-(1 - s0) * stg.offsetHeight).toFixed(1) + "px"; } else stg.style.translate = "";
-      /* cresce a partir da base: a distância até a divisória de "Cases" fica sempre a mesma */
-      /* Cases sobe rápido para o topo enquanto o hero desaparece: o conteúdo abaixo do topo começa deslocado para baixo (--hx-rise) e esse deslocamento é recolhido entre o fim da frase e meia tela depois */
-      var rise = Math.round(Math.min(stg.offsetHeight * 0.6, vh * 0.45)), cur0 = parseFloat(getComputedStyle(R).getPropertyValue("--hx-rise")) || 0, hp0 = parseFloat(getComputedStyle(R).getPropertyValue("--hx-p")) || 0;
-      /* fim da subida: título "Cases" a 48px (celular 32px) do menu, já com o deslocamento recolhido */
-      var pj = document.getElementById("projetos"), pt2 = pj && (pj.querySelector("#projetos-title") || pj), snapY = 0;
-      if (pt2) snapY = Math.round(pt2.getBoundingClientRect().top + scrollY - cur0 * (1 - hp0) - mb - (innerWidth <= 760 ? 32 : 48));
-      var hp = cl((scrollY - s3) / Math.max(40, snapY - s3));
-      R.style.setProperty("--hx-rise", rise + "px"); R.style.setProperty("--hx-p", hp.toFixed(4));
-      if (hp > 0.005) { stg.style.opacity = Math.max(0, 1 - hp * 2).toFixed(3); } }
+      var kt = cl((T - tagV) / Math.max(16, T - mb)), t0 = -0.15 * (1 - ss(0, 1, q)), pb = cl((T + 40 - tagV) / 40);
+      set(tag, kt, (Math.sin(Math.PI * pb) * tcap + t0) / 0.25); tag.style.opacity = kt > 0.001 ? (1 - kt).toFixed(3) : ""; tag.style.pointerEvents = kt > 0.9 ? "none" : ""; }
+    /* hero: menor (80%) até a frase começar a ocupar o lugar do texto; então cresce até ~150% a partir da base */
+    var u = (T + bH + g2) - tagV, half = 0.5 * (bH + g2), s3 = s + (tagV - mb); /* s3: rolagem em que a frase termina de sumir */
+    if (stg) { var sr = stg.getBoundingClientRect(); set(stg, cl((0.02 - sr.top / vh) / 0.35), cl((u - half) / (vh * 0.6)) * 2.6);
+      var stTr = 0;
+      if (u < half) { var s0 = 0.8 + 0.2 * cl(1 - (tagV - (T + half)) / Math.max(1, tL - (T + half))); stg.style.scale = s0.toFixed(4); stTr = -(1 - s0) * stg.offsetHeight; }
+      /* Cases: primeiro o hero some (parado), depois Cases sobe rápido até o título ficar perto do menu */
+      var rise = Math.round(Math.min(stg.offsetHeight * 1.0, vh * 0.7)), /* deslocamento maior: Cases chega ao topo mais cedo */ cs = getComputedStyle(R), cur0 = parseFloat(cs.getPropertyValue("--hx-rise")) || 0, pe0 = parseFloat(cs.getPropertyValue("--hx-p")) || 0, h0 = parseFloat(cs.getPropertyValue("--hx-hold")) || 0;
+      var pj = document.getElementById("projetos"), pt2 = pj && (pj.querySelector("#projetos-title") || pj), snapY = s3 + 400;
+      if (pt2) snapY = Math.round(pt2.getBoundingClientRect().top + s - cur0 * (1 - pe0) - h0 + blkTr - mb - (mob ? 32 : 48));
+      var FA = Math.max(50, (snapY - s3) * 0.35), hA = cl((s - s3) / FA), hp = cl((s - s3 - FA) / Math.max(40, snapY - s3 - FA));
+      var hold = Math.min(Math.max(s - s3, 0), FA), pe = rise ? 1 - (rise + hold) * (1 - hp) / rise : hp;
+      R.style.setProperty("--hx-rise", rise + "px"); R.style.setProperty("--hx-p", pe.toFixed(4)); R.style.setProperty("--hx-hold", blkTr.toFixed(1) + "px");
+      if (hA > 0.005) stg.style.opacity = Math.max(0, 1 - hA).toFixed(3);
+      /* o hero diminui junto com a frase: começa quando ela começa a sumir e continua enquanto ele some */
+      var hk = ss(0, 1, (T - tagV) / (T - mb + FA)); if (hk > 0.002) stg.style.scale = ((parseFloat(stg.style.scale) || 1) * (1 - 0.5 * hk)).toFixed(4);
+      if (s > s3) stTr = Math.min(s, Math.max(s3, snapY)) - s3;
+      stg.style.translate = Math.abs(stTr) > 0.5 ? "0 " + stTr.toFixed(1) + "px" : "";
+      /* o hero nunca encosta na frase: se crescer até ela, o tamanho é limitado para manter um respiro */
+      if (tag && (parseFloat(tag.style.opacity || "1") > 0.02)) { var sr2 = stg.getBoundingClientRect(), tb2 = tag.getBoundingClientRect().bottom, gapT = mob ? 16 : 32, hS = parseFloat(stg.style.scale) || 1, maxS = (sr2.bottom - tb2 - gapT) / Math.max(1, stg.offsetHeight);
+        if (sr2.top < tb2 + gapT && hS > maxS) stg.style.scale = Math.max(0.3, maxS).toFixed(4); } }
   }
   [name, bio, tag, stg].forEach(function (el) { if (el) el.style.willChange = "filter, opacity, scale"; });
   addEventListener("scroll", function () { requestAnimationFrame(upd); }, { passive: true }); addEventListener("resize", upd); addEventListener("load", upd);
