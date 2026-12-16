@@ -1886,7 +1886,7 @@ html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html
 @media (prefers-reduced-motion:reduce){.hx__bio,.hx__name{position:relative;top:auto}}
 .a11y-motion .hx__bio,.a11y-motion .hx__name,.hx__bio.hx__piece{position:relative;top:auto}
 .hx__bio.hx__piece{z-index:2;transform-origin:50%0;margin:0 auto 96px!important}
-@media (max-width:760px){.hx__bio.hx__piece{margin-bottom:48px!important;max-width:calc((100vw - 48px)/1.1)}}
+@media (max-width:760px){.hx__bio.hx__piece{margin-bottom:48px!important;max-width:calc((100vw - 48px)/1.16)}}
 .hx__head .hx__name{margin-bottom:40px!important}
 @media (max-width:760px){.hx__head .hx__name{margin-bottom:24px!important}}
 @media (min-width:761px){.hx__name{font-size:round(down,min(104px,calc((100vw - 64px)/12.6)),4px)!important;line-height:1!important}}
@@ -1901,3 +1901,5 @@ html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html
 @media (min-width:761px){html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:round(down,min(44px,calc((100vw - 48px)/23.6)),4px)!important}html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down,min(48px,calc((100vw - 48px)/18.2)),4px)!important}}
 /* 294 · menu contraído = auto layout: todos os itens com a mesma altura, o mesmo respiro entre eles e o mesmo respiro nas duas pontas do menu (só no computador; no celular o menu continua como antes) */
 @media (min-width:761px){.pill-header.is-scrolled .pill-nav{--mi:40px;--mg:4px;--mp:8px;--mx:16px;justify-content:flex-start!important;gap:var(--mg)!important;padding:var(--mp)!important}.pill-header.is-scrolled .pill-nav__logo{width:var(--mi);height:var(--mi);justify-content:center;gap:0!important;margin:0!important;padding:0!important}.pill-header.is-scrolled .pill-nav__list{flex:none!important;gap:var(--mg)!important;margin:0!important}.pill-header.is-scrolled .pill-nav__list li{flex:none!important}.pill-header.is-scrolled .pill-nav__list .pill-nav__item{width:auto!important;min-height:var(--mi)!important;height:var(--mi);padding:0 var(--mx)!important}.pill-header.is-scrolled .pill-nav .lang-switch{gap:var(--mg)!important;padding:0!important;margin-left:calc(var(--mx) - var(--mg))!important}.pill-header.is-scrolled .pill-nav .lang-switch::before{left:calc((var(--mx) + 1px)/-2)!important}.pill-header.is-scrolled .pill-nav .lang-switch__item{min-width:var(--mi)!important;height:var(--mi);min-height:var(--mi)!important;padding:0!important;border-radius:999px}.pill-header.is-scrolled .pill-tools{gap:var(--mg)!important;margin:0!important;padding:0!important}.pill-header.is-scrolled .pill-tools .tool-btn{width:var(--mi)!important;height:var(--mi)!important;min-width:var(--mi)!important;padding:0!important;margin:0!important}}
+/* 295 · o nome deixa de ficar preso no topo: sobe junto com a página */
+.hx__name{position:relative!important;top:auto!important}
