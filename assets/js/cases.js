@@ -65,15 +65,15 @@
     }
     set(G, { maskImage: m, webkitMaskImage: m });
     P.forEach(function (p, i) {
-      var c = info[i], h = c.h, o = still || c.run <= 0 ? 0 : cl((H + c.f - c.top) / (h * 0.92 + c.f)), k = phone ? o : o * (2 - o);
+      var c = info[i], h = c.h, o = still || c.run <= 0 ? 0 : cl((H + c.f - c.top) / (h * 0.92 + c.f)), k = o * (2 - o); /* encolhe de forma visível desde o começo do recuo */
       if (k < 0.002) { /* à espera: levemente desfocado e menor até o case de cima começar a sair; daí ganha foco e tamanho aos poucos (no celular ele só aparece mais tarde) */
         var w = still || !i ? 0 : 1 - ease(phone ? (info[i - 1].run - 140) / 280 : info[i - 1].run / 180);
         set(p, { filter: soft(w), scale: small(w), translate: "", opacity: "", transformOrigin: w > 0.002 ? "50% 0" : "" }); return; }
       /* o recuo começa junto com a dissolução; o desfoque vem depois, para o texto seguir legível */
       var b = ease((o - (phone ? 0.5 : 0.28)) / (phone ? 0.42 : 0.6));
       set(p, {
-        filter: b > 0.002 ? "blur(" + (b * 10).toFixed(2) + "px)" : "", scale: (1 - k * 0.16).toFixed(4), translate: "0 " + (o * h * (phone ? 0.04 : 0.12)).toFixed(1) + "px",
-        opacity: (1 - ease((o - (phone ? 0.5 : 0.36)) / (phone ? 0.48 : 0.6))).toFixed(3), transformOrigin: "50% " + (phone ? "100%" : "40%")
+        filter: b > 0.002 ? "blur(" + (b * 10).toFixed(2) + "px)" : "", scale: (1 - k * (phone ? 0.24 : 0.16)).toFixed(4), translate: "0 " + (o * h * (phone ? 0.04 : 0.12)).toFixed(1) + "px",
+        opacity: (1 - ease((o - (phone ? 0.5 : 0.36)) / (phone ? 0.48 : 0.6))).toFixed(3), transformOrigin: "50% " + (phone ? "70%" : "40%")
       });
     });
   }
