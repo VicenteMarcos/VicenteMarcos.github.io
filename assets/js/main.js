@@ -828,7 +828,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
     var sc = (grow || 0) * 0.25 - k * 0.14; el.style.scale = Math.abs(sc) > 0.002 ? (1 + sc).toFixed(4) : ""; }
   function upd() {
     R.style.setProperty("--hx-nh", Math.round(name.getBoundingClientRect().height / (parseFloat(name.style.scale) || 1) + 8) + "px");
-    if (off()) { [name, bio, blk, tag, stg].forEach(function (e) { e && (e.style.filter = e.style.opacity = e.style.scale = ""); }); R.style.removeProperty("--hx-rise"); R.style.removeProperty("--hx-p"); return; }
+    if (off()) { [name, bio, blk, tag, stg].forEach(function (e) { e && (e.style.filter = e.style.opacity = e.style.scale = e.style.translate = ""); }); R.style.removeProperty("--hx-rise"); R.style.removeProperty("--hx-p"); return; }
     var vh = innerHeight, bt = (bio || blk).getBoundingClientRect().top;
     [name].forEach(function (el) { var r = el.getBoundingClientRect(), kn = cl((r.bottom - bt + 160) / (r.height + 200)) * cl(scrollY / 140); set(el, kn); if (kn > 0.01) el.style.opacity = Math.max(0, 1 - kn * 2.2).toFixed(3); /* nome some mais rápido: some de vez com pouco menos da metade do desfoque */ /* começa a desfocar quando o bloco se aproxima (160px antes) e termina ao cobrir */ });
     var nav = document.querySelector(".pill-nav"), mb = nav ? nav.getBoundingClientRect().bottom : 80, FD = 40; /* o texto some por completo antes de alcançar o menu */
@@ -852,6 +852,8 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
       var kt = cl((mb + FD - tt) / FD); set(tag, kt, Math.sin(Math.PI * pt) * tcap / 0.25); if (kt > 0.01) tag.style.opacity = (1 - kt).toFixed(3); s2 = s1 + (e2 - s1) * 0.5; /* hero começa a crescer no pico da frase, bem antes de ela sumir */ s3 = e2; }
     /* hero: começa a crescer no pico da frase; desfoca ao sair pelo alto */
     if (stg) { var sr = stg.getBoundingClientRect(), t = sr.top / vh; set(stg, cl((0.02 - t) / 0.35), cl((scrollY - s2) / (vh * 0.6)) * 2.6); /* hero cresce até +65% */
+      /* antes de a rolagem chegar ao hero, ele fica menor (80%) e cresce até o tamanho normal; a borda de cima fica no lugar, perto da frase */
+      if (scrollY < s2) { var s0 = 0.8 + 0.2 * cl(scrollY / Math.max(1, s2)); stg.style.scale = s0.toFixed(4); stg.style.translate = "0 " + (-(1 - s0) * stg.offsetHeight).toFixed(1) + "px"; } else stg.style.translate = "";
       /* cresce a partir da base: a distância até a divisória de "Cases" fica sempre a mesma */
       /* Cases sobe rápido para o topo enquanto o hero desaparece: o conteúdo abaixo do topo começa deslocado para baixo (--hx-rise) e esse deslocamento é recolhido entre o fim da frase e meia tela depois */
       var rise = Math.round(Math.min(stg.offsetHeight * 0.6, vh * 0.45)), cur0 = parseFloat(getComputedStyle(R).getPropertyValue("--hx-rise")) || 0, hp0 = parseFloat(getComputedStyle(R).getPropertyValue("--hx-p")) || 0;
