@@ -1903,3 +1903,7 @@ section.hx{padding-top:108px!important}
 @media (prefers-reduced-motion:reduce){.pring__ar svg{animation:none}}
 @media (max-width:760px){.pring{right:16px;bottom:16px}}
 @media (max-width:760px){.pring{width:48px;height:48px;right:16px;bottom:16px}.pring>svg{width:48px;height:48px}.pring__ar svg{width:10px;height:19px}}
+/* 300 · página inicial, computador: no estado inicial (saudação) o menu também fica translúcido, com o mesmo vidro da pílula depois de rolar */
+@media (min-width:761px){html:has(section.hx) .pill-header:not(.is-scrolled){background:color-mix(in srgb,var(--menu-bg) 50%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(1.2)!important;backdrop-filter:blur(16px) saturate(1.2)!important}}
+/* 301 · o desfoque fica só na faixa do menu; a barra interna não soma outro desfoque, para o fundo ser igual em toda a largura */
+@media (min-width:761px){html:has(section.hx) .pill-header:not(.is-scrolled) .pill-nav{background:0 0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
