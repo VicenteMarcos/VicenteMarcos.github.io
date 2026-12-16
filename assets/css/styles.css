@@ -1883,6 +1883,6 @@ section.hx{padding-top:108px!important}
 .hx__info .hx__bio{margin:0 auto 24px!important;text-align:center}
 @media (max-width:760px){.hx__info .hx__bio{margin-bottom:16px!important}}
 .hx__info .hx__tagline{margin-left:auto;margin-right:auto}
-/* 299 · texto de apresentação maior (20px) e mais longe da frase de efeito (40px no computador, 32px no celular) */
+/* 299 · texto de apresentação maior (20px no computador, 16px no celular) e mais longe da frase de efeito (40px no computador, 32px no celular) */
 .hx__info .hx__bio{font-size:20px!important;line-height:28px!important;max-width:52ch;margin-bottom:40px!important}
-@media (max-width:760px){.hx__info .hx__bio{font-size:20px!important;line-height:28px!important;margin-bottom:32px!important}}
+@media (max-width:760px){.hx__info .hx__bio{font-size:16px!important;line-height:24px!important;margin-bottom:32px!important}}
