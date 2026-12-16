@@ -24,7 +24,7 @@
 
   function soft(v) { v *= phone ? 1.8 : 2.5; return v > 0.02 ? "blur(" + v.toFixed(2) + "px)" : ""; }
 
-  function small(v) { return v > 0.002 ? (1 - v * 0.06).toFixed(4) : ""; }
+  function small(v) { return v > 0.002 ? (1 - v * 0.1).toFixed(4) : ""; }
   function setup() {
     phone = innerWidth <= 760; still = R.classList.contains("a11y-motion") || mq.matches;
     /* "Cases" é sempre um pouco menor que a frase de apresentação ("Transformo dados em resultados") */
