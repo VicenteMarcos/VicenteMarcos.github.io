@@ -5,7 +5,7 @@
   "use strict";
   var R = document.documentElement, S = document.getElementById("projetos"); if (!S) return;
   var head = S.querySelector(".section-head"), G = S.querySelector(".project-grid"), title = head && head.querySelector("h2"); if (!title || !G) return;
-  var P = [].slice.call(G.querySelectorAll(".pc")), tag = document.querySelector(".hx__tagline");
+  var P = [].slice.call(G.querySelectorAll(".pc")), M = P.map(function (p) { return p.querySelector(".pc__media"); }), tag = document.querySelector(".hx__tagline");
   var mq = matchMedia("(prefers-reduced-motion: reduce)"), phone = false, still = false, queued = false, mine = false;
   var st = document.createElement("style");
   st.textContent =
@@ -25,6 +25,9 @@
   function soft(v) { v *= phone ? 1.8 : 2.5; return v > 0.02 ? "blur(" + v.toFixed(2) + "px)" : ""; }
 
   function small(v) { return v > 0.002 ? (1 - v * 0.2).toFixed(4) : ""; }
+  /* o thumbnail encolhe e cresce um pouco mais rápido que o resto do bloco (soma-se à escala do case);
+     k: quanto falta para o tamanho normal — 1 à espera ou recuado por completo, 0 em repouso */
+  function thumb(i, k) { if (M[i]) set(M[i], { scale: k > 0.002 ? (1 - k * (phone ? 0.14 : 0.12)).toFixed(4) : "", transformOrigin: k > 0.002 ? (phone ? "50% 100%" : "50% 50%") : "" }); }
   function setup() {
     phone = innerWidth <= 760; still = R.classList.contains("a11y-motion") || mq.matches;
     /* computador: "Cases" um pouco menor que a frase de apresentação ("Transformo dados em resultados") · celular: 32 px, o maior texto da seção */
@@ -45,7 +48,7 @@
     set(G, { scale: g < 0.999 ? (0.84 + 0.16 * g).toFixed(4) : "", transformOrigin: g < 0.999 ? "50% 0" : "" });
     if (g < 0.999) { set(G, { maskImage: "none", webkitMaskImage: "none" }); 
       /* até o gatilho os cases ficam levemente desfocados; o primeiro ganha foco na primeira metade do snap, os de baixo esperam a vez */
-      P.forEach(function (p, i) { var bl = soft(i ? 1 : 1 - ease(g / 0.5)); set(p, { filter: bl && p.getBoundingClientRect().top < innerHeight + 60 ? bl : "", scale: i ? small(1) : "", translate: "", opacity: "", transformOrigin: i ? "50% 0" : "" }); }); return; }
+      P.forEach(function (p, i) { thumb(i, i ? 1 : 1 - g); var bl = soft(i ? 1 : 1 - ease(g / 0.5)); set(p, { filter: bl && p.getBoundingClientRect().top < innerHeight + 60 ? bl : "", scale: i ? small(1) : "", translate: "", opacity: "", transformOrigin: i ? "50% 0" : "" }); }); return; }
     var H = head.getBoundingClientRect().bottom, gt = G.getBoundingClientRect().top, gap = phone ? 44 : 88;
     /* cada case sobe nítido até a distância padrão do título (gap, a mesma do primeiro em repouso); os efeitos só começam ali.
        run: quanto o case já rolou depois desse ponto · free: respiro vazio sob o título · f: até onde vai a dissolução */
@@ -68,7 +71,9 @@
       var c = info[i], h = c.h, o = still || c.run <= 0 ? 0 : cl((H + c.f - c.top) / (h * 0.92 + c.f)), k = o * (2 - o); /* encolhe de forma visível desde o começo do recuo */
       if (k < 0.002) { /* à espera: levemente desfocado e menor até o case de cima começar a sair; daí ganha foco e tamanho aos poucos (no celular ele só aparece mais tarde) */
         var w = still || !i ? 0 : 1 - ease(phone ? (info[i - 1].run - 140) / 280 : info[i - 1].run / 180);
+        thumb(i, w);
         set(p, { filter: soft(w), scale: small(w), translate: "", opacity: "", transformOrigin: w > 0.002 ? "50% 0" : "" }); return; }
+      thumb(i, k);
       /* o recuo começa junto com a dissolução; o desfoque vem depois, para o texto seguir legível */
       var b = ease((o - (phone ? 0.5 : 0.28)) / (phone ? 0.42 : 0.6));
       set(p, {
