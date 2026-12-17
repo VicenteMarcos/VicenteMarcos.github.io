@@ -735,7 +735,8 @@ svg circle.ix{transition:opacity .2s var(--ease),r .2s var(--ease)}
 .tl__badge--liv-up,.tl__badge--ouribank{padding:8px}
 .tl__badge img,.tl__badge--liv-up img,.tl__badge--ouribank img{object-position:50% 50%}
 .tl__badge{position:relative;display:block;box-sizing:border-box;width:36px;height:36px;padding:0;overflow:hidden}
-.tl__badge img{position:absolute;inset:5px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:contain}
+.tl__badge img{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:contain}
+.tl__badge--compassiva img{transform:translateX(-5.6%)} /* o arquivo tem o círculo à direita do centro */
 .tl__badge--liv-up img,.tl__badge--ouribank img{inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
 .v2 .service,.v2 .service li{border-top:0}
 @media (max-width:860px){.v2 .services{gap:var(--s-8)}}
