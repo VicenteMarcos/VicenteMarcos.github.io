@@ -37,6 +37,7 @@ window.mvView = (function () {
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) { /* private mode: keep for this visit */ } }
   var prefs = load();
+  function escuro() { return prefs.theme !== "light"; } /* escuro é o padrão; o claro só quando a pessoa escolhe */
   // Link compartilhado (?tema=claro): abre sempre no modo claro nesta visita, sem apagar a escolha salva
   try {
     var q = new URLSearchParams(location.search);
@@ -50,7 +51,7 @@ window.mvView = (function () {
   var sysReduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
   function apply() {
-    var dark = prefs.theme === "dark";
+    var dark = escuro();
     root.setAttribute("data-theme", dark ? "dark" : "light");
     root.setAttribute("data-text", String(prefs.text || 1));
     root.classList.toggle("a11y-contrast", !!prefs.contrast);
@@ -69,7 +70,7 @@ window.mvView = (function () {
 
   // shared with the animation scripts
   window.mvPrefs = {
-    dark: function () { return prefs.theme === "dark"; },
+    dark: escuro,
     reduce: function () { return !!prefs.motion || !!(sysReduce && sysReduce.matches); }
   };
   function changed() { save(); apply(); sync(); window.dispatchEvent(new CustomEvent("prefschange")); }
@@ -86,9 +87,9 @@ window.mvView = (function () {
   }
   function sync() {
     if (themeBtn) {
-      var dark = prefs.theme === "dark";
+      var dark = escuro(), en = (root.lang || "").slice(0, 2) === "en";
       themeBtn.setAttribute("aria-pressed", String(dark));
-      themeBtn.setAttribute("title", dark ? "Modo claro" : "Modo escuro");
+      themeBtn.setAttribute("title", dark ? (en ? "Light mode" : "Modo claro") : (en ? "Dark mode" : "Modo escuro"));
     }
     if (!panel) return;
     Array.prototype.forEach.call(panel.querySelectorAll('input[name="a11y-text"]'), function (r) { r.checked = String(prefs.text || 1) === r.value; });
@@ -103,7 +104,7 @@ window.mvView = (function () {
     a11yBtn = document.querySelector("[data-a11y-toggle]");
     panel = document.getElementById("a11y-panel");
     sync();
-    if (themeBtn) themeBtn.addEventListener("click", function () { prefs.theme = prefs.theme === "dark" ? "light" : "dark"; changed(); });
+    if (themeBtn) themeBtn.addEventListener("click", function () { prefs.theme = escuro() ? "light" : "dark"; changed(); });
     if (!a11yBtn || !panel) return;
 
     function open() {

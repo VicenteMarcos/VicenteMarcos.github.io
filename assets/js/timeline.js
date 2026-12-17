@@ -9,9 +9,9 @@
   // identity palette: tonal ladders of blue (base), olive and amarelo ouro, each tone with its dark-page version (same as the home hero)
   function ladder(a, b, da, db) { var out = []; for (var q = 0; q < 7; q++) { var f = q / 6; out.push({ l: [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)], d: [lerp(da[0], db[0], f), lerp(da[1], db[1], f), lerp(da[2], db[2], f)] }); } return out; }
   var SHADES = [
-    ladder([49, 58, 153], [210, 215, 236], [78, 94, 179], [224, 228, 247]),
-    ladder([3, 112, 105], [189, 235, 230], [6, 135, 128], [194, 243, 238]),
-    ladder([104, 123, 0], [221, 235, 180], [143, 167, 37], [225, 240, 186])
+    ladder([49, 58, 153], [122, 134, 214], [78, 94, 179], [224, 228, 247]),
+    ladder([3, 112, 105], [24, 154, 144], [6, 135, 128], [194, 243, 238]),
+    ladder([84, 101, 0], [136, 158, 12], [143, 167, 37], [225, 240, 186])
   ];
   // marks fade by moving toward the page colour, never by transparency
   function col(c, w, dk) { var s = dk ? c.d : c.l, b = dk ? [22, 26, 44] : [239, 239, 243]; return "rgb(" + Math.round(lerp(s[0], b[0], w)) + "," + Math.round(lerp(s[1], b[1], w)) + "," + Math.round(lerp(s[2], b[2], w)) + ")"; }
@@ -60,7 +60,7 @@
         var read = y <= hy + 4, fade = clamp((hy + 30 - y) / 30, 0, 1);
         // read stretch in the identity colours; the stretch still to read sits close to the background (tone, not opacity)
         // each point keeps its own tone (as in the hero's Caos stage: 1 - 0.8 toward the page); unread points sit closer to the page
-        g.fillStyle = col(d.c, read ? lerp(.5, .2, fade) : .6, dk);
+        g.fillStyle = col(d.c, read ? lerp(.5, dk ? .2 : .04, fade) : (dk ? .6 : .55), dk);
         g.beginPath(); g.arc(x, y, lerp(d.z, 2.2, calm), 0, 6.2832); g.fill();
       });
       // earlier experience: same continuous rail, but grey and quieter (small grey nodes, a few slow grey points, no palette)

@@ -21,9 +21,9 @@
     return out;
   }
   var SHADES = [
-    ladder([49, 58, 153], [210, 215, 236], [78, 94, 179], [224, 228, 247]),
-    ladder([3, 112, 105], [189, 235, 230], [6, 135, 128], [194, 243, 238]),
-    ladder([104, 123, 0], [221, 235, 180], [143, 167, 37], [225, 240, 186])
+    ladder([49, 58, 153], [122, 134, 214], [78, 94, 179], [224, 228, 247]),
+    ladder([3, 112, 105], [24, 154, 144], [6, 135, 128], [194, 243, 238]),
+    ladder([84, 101, 0], [136, 158, 12], [143, 167, 37], [225, 240, 186])
   ];
   // marks fade by moving toward the page colour, never by transparency
   function col(c, w) {
@@ -122,8 +122,8 @@
     }
     if (hov > 0.01) links();
     for (var i = 0; i < N; i++) {
-      var q = P[i], z = q.size * sizeF(q) * sc, c = col(q.c, 1 - (q.long ? 0.85 : 0.8) * q.K);
-      g.fillStyle = c;
+      var q = P[i], z = q.size * sizeF(q) * sc, esc = dark(), c = col(q.c, esc ? 1 - (q.long ? 0.85 : 0.8) * q.K : 0.05); /* no claro, quase a cor cheia; a entrada é por transparência, sem pontos brancos no caminho */
+      g.fillStyle = c; g.globalAlpha = esc ? 1 : q.K;
       if (q.sh === 0) { g.beginPath(); g.arc(q.x, q.y, z, 0, 6.2832); g.fill(); continue; }
       var s = q.sh === 1 ? z * 1.8 : z * 1.7, rr = Math.max(1, z * (q.sh === 1 ? 0.22 : 0.2)), rot = (q.sh === 2 ? 45 : 0) + spinOf(q);
       g.save(); g.translate(q.x, q.y); g.rotate(rot * Math.PI / 180);
@@ -131,6 +131,7 @@
       if (g.roundRect) g.roundRect(-s / 2, -s / 2, s, s, rr); else g.rect(-s / 2, -s / 2, s, s);
       g.fill(); g.restore();
     }
+    g.globalAlpha = 1;
   }
 
   // hover: points near the pointer connect to each other; links fade with distance and when the pointer leaves

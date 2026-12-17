@@ -143,6 +143,12 @@
     ladder([3, 112, 105], [189, 235, 230], [6, 135, 128], [194, 243, 238]),
     ladder([104, 123, 0], [221, 235, 180], [143, 167, 37], [225, 240, 186])
   ];
+  /* pontos de dados: no claro, tons mais profundos (contraste de 3:1 ou mais com a página); no escuro, os mesmos de sempre */
+  var TONS = [
+    ladder([49, 58, 153], [150, 165, 235], [78, 94, 179], [224, 228, 247]),
+    ladder([3, 112, 105], [40, 180, 168], [6, 135, 128], [194, 243, 238]),
+    ladder([84, 101, 0], [160, 184, 20], [143, 167, 37], [225, 240, 186])
+  ];
   function shade(h, i) { return SHADES[h][((i * 5) % 7 + 7) % 7]; }
   var GROUP_C = [OLV, LAV, FRB]; // high · mid · low satisfaction (low = where to act)
   var TEAL = [185, 194, 225], CORAL = [172, 177, 199], OCHRE = [129, 133, 152];
@@ -203,7 +209,7 @@
     // a reading scan sweeps left to right; the points it passes swell for a moment, as if being read
     var sx = scanX();
     return data.map(function (d, i) {
-      var gi = group(d.y), c = SHADES[gi === 0 ? 1 : gi === 1 ? 0 : 2][(i * 5) % 4 + (dark ? 3 : 0)], px = X(d.x), py = Y(d.y); // the group hue, in any of six tones (the palest is left out so every point stays visible)
+      var gi = group(d.y), c = TONS[gi === 0 ? 1 : gi === 1 ? 0 : 2][(i * 5) % 4 + (dark ? 3 : 0)], px = X(d.x), py = Y(d.y); // the group hue, in any of six tones (the palest is left out so every point stays visible)
       var g = reduce ? 1 : 1 + 0.55 * Math.exp(-Math.pow((px - sx) / 22, 2)) + 0.06 * Math.sin(NOW / 900 + i * 1.3);
       if (d.th === 0) return sp(px, py, 9 * g, 9 * g, 4.5 * g, 0, c, 1);
       if (d.th === 1) return sp(px, py, 8.5 * g, 8.5 * g, 1.5, 0, c, 1);
@@ -226,7 +232,7 @@
       b.forEach(function (i, k) {
         var a = k / Math.max(1, n) * 6.2832 + (reduce ? 0 : NOW / 6000 * dir) + g * 0.6;
         var wob = reduce ? 0 : Math.sin(NOW / 900 + i * 1.7) * 3;
-        out[i] = sp(H[0] + Math.cos(a) * (rr + wob), H[1] + Math.sin(a) * (rr + wob), 18, 18, 9, 0, toBg(SHADES[g === 0 ? 1 : g === 1 ? 0 : 2][(k * 5) % 4 + (dark ? 3 : 0)], 0.3), 1); // evidence: small, lighter, in the theme's range of tones
+        out[i] = sp(H[0] + Math.cos(a) * (rr + wob), H[1] + Math.sin(a) * (rr + wob), 18, 18, 9, 0, toBg(TONS[g === 0 ? 1 : g === 1 ? 0 : 2][(k * 5) % 4 + (dark ? 3 : 0)], dark ? 0.3 : 0.08), 1); // evidence: small, lighter, in the theme's range of tones
       });
     });
     return out;
@@ -276,7 +282,7 @@
       else {
         var j2 = dot++, back = j2 % 4 === 3, f = ((j2 * 0.61803) + (reduce ? 0 : NOW / 1000 * 0.055)) % 1;
         var p = back ? along(BACK, f) : along(MAIN, f);
-        out[i] = sp(p[0], p[1], 6, 6, 3, 0, back ? SHADES[2][1 + j2 % 4] : SHADES[j2 % 3 === 1 ? 1 : 0][(j2 * 2) % 5], 1); // people moving through: blue and olive tones forward, amarelo ouro on the way back
+        out[i] = sp(p[0], p[1], 6, 6, 3, 0, back ? TONS[2][1 + j2 % 4] : TONS[j2 % 3 === 1 ? 1 : 0][(j2 * 2) % 5], 1); // people moving through: blue and olive tones forward, amarelo ouro on the way back
       }
     });
     return out;
@@ -315,7 +321,7 @@
     for (var j = 0; j < N + AMB; j++) {
       out.push({
         a: r() * Math.PI * 2, rr: 0.74 + r() * 0.44, size: (2 + Math.pow(r(), 2.2) * 8) * 0.7, fx: 0.7 + r() * 0.9, fy: 0.7 + r() * 0.9, sh: (function (u) { return u < 0.72 ? 0 : u < 0.86 ? 1 : 2; })(r()), // mostly circles
-        c: (function (u) { return SHADES[u < 0.5 ? 0 : u < 0.75 ? 1 : 2][Math.floor(u * 28) % 4 + (dark ? 3 : 0)]; })(r()), // base hue × tone: no near-page tones (the three palest in light, the three deepest in dark)
+        cu: r(), get c() { var u = this.cu; return TONS[u < 0.5 ? 0 : u < 0.75 ? 1 : 2][Math.floor(u * 28) % 4 + (dark ? 3 : 0)]; }, /* recalculada: acompanha a troca de tema */ // base hue × tone: no near-page tones (the three palest in light, the three deepest in dark)
         su: r(), sv: r(), fu: r(), fv: r(), ph: r() * 6.28
       });
     }
@@ -445,7 +451,7 @@
     var out = [];
     for (var j = 0; j < N; j++) {
       var q = ringPos(j, NOW), z = CZ(POP[j]) * (0.2 + 0.8 * ease(introP)) * sizeF(j), sh = data[j].th; // same shape the point keeps in (b) Dados
-      out.push(shape(q[0], q[1], z, sh, toBg(POP[j].c, Math.min(PT_FADE, 1 - 0.85 * (K[j] == null ? 1 : K[j]))), 1, spinOf(j)));
+      out.push(shape(q[0], q[1], z, sh, toBg(POP[j].c, Math.min(dark ? PT_FADE : 0.45, 1 - (dark ? 0.85 : 0.97) * (K[j] == null ? 1 : K[j]))), 1, spinOf(j)));
     }
     return out;
   }
@@ -1083,7 +1089,7 @@
       c2.setAttribute("x", (sq.cx - sq.w / 2).toFixed(1)); c2.setAttribute("y", (sq.cy - sq.h / 2).toFixed(1));
       c2.setAttribute("width", sq.w.toFixed(1)); c2.setAttribute("height", sq.h.toFixed(1)); c2.setAttribute("rx", sq.r.toFixed(1));
       c2.setAttribute("transform", sq.rot ? "rotate(" + sq.rot.toFixed(1) + " " + sq.cx.toFixed(1) + " " + sq.cy.toFixed(1) + ")" : "");
-      c2.setAttribute("fill", tone(toBg(P.c, Math.min(PT_FADE, 1 - lerp(0.8, 0.16, fe) * (K[N + q] == null ? 1 : K[N + q])))));
+      c2.setAttribute("fill", tone(toBg(P.c, Math.min(dark ? PT_FADE : 0.5, 1 - lerp(dark ? 0.8 : 0.94, 0.16, fe) * (K[N + q] == null ? 1 : K[N + q])))));
       c2.setAttribute("fill-opacity", "1");
     }
     synthSep.setAttribute("opacity", synthG.toFixed(2));

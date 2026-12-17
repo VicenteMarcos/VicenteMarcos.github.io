@@ -488,8 +488,8 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
   if (!window.matchMedia || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   function off() { return innerWidth <= 760 || document.documentElement.classList.contains("a11y-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches; }
   document.querySelectorAll(".pc .project-card__media > img").forEach(function (img) {
-    var m = /thumb-([a-z]+)\.webp/.exec(img.getAttribute("src") || ""); if (!m || !L[m[1]]) return;
-    var key = m[1], base = img.getAttribute("src").replace(/thumb-[a-z]+\.webp.*$/, "layers/thumb-" + key);
+    var m = /thumb-([a-z]+)(?:-dark)?\.webp/.exec(img.getAttribute("src") || ""); if (!m || !L[m[1]]) return;
+    var key = m[1], base = img.getAttribute("src").replace(/thumb-[a-z]+(?:-dark)?\.webp.*$/, "layers/thumb-" + key);
     var media = img.parentNode, card = media.closest(".pc"), built = false, lys = [], bg;
     function build() {
       if (built) return; built = true;
