@@ -2,7 +2,7 @@
    Circles, squares and diamonds in tones of the three base colours (blue, olive, amarelo ouro); they ride slow
    currents, speed up and slow down, grow and shrink, squares and diamonds turn on their own axis, and each
    leaves a thin trail that is always closer to the background than its point. While the pointer hovers the
-   area, the points near it gather closer and connect with thin lines (a tap does the same for a moment on touch screens).
+   area, the points near it gather closer (a tap does the same for a moment on touch screens).
    Decorative only (aria-hidden). */
 (function () {
   "use strict";
@@ -100,7 +100,7 @@
       if (p.lf <= 0 || x < -20 || x > W + 20 || y < -20 || y > H + 20 || Math.hypot(x - cx, y - cy) < hole + 4) { spawn(p, false); continue; }
       p.x = x; p.y = y;
       if (tick % 3 === 0 || !p.tr.length) p.tr.push(x, y);
-      var mx = (p.long ? 40 : 20) * 2; while (p.tr.length > mx) p.tr.splice(0, 2);
+      var rastro = (p.long ? 40 : 20) * 2; while (p.tr.length > rastro) p.tr.splice(0, 2);
     }
   }
 
@@ -120,7 +120,6 @@
       for (var k = 2; k < tp.length - 2; k += 2) g.quadraticCurveTo(tp[k], tp[k + 1], (tp[k] + tp[k + 2]) / 2, (tp[k + 1] + tp[k + 3]) / 2);
       g.lineTo(tp[tp.length - 2], tp[tp.length - 1]); g.stroke();
     }
-    if (hov > 0.01) links();
     for (var i = 0; i < N; i++) {
       var q = P[i], z = q.size * sizeF(q) * sc, esc = dark(), c = col(q.c, esc ? 1 - (q.long ? 0.85 : 0.8) * q.K : 0.05); /* no claro, quase a cor cheia; a entrada é por transparência, sem pontos brancos no caminho */
       g.fillStyle = c; g.globalAlpha = esc ? 1 : q.K;
@@ -134,33 +133,6 @@
     g.globalAlpha = 1;
   }
 
-  // hover: points near the pointer connect to each other; links fade with distance and when the pointer leaves
-  // hero tones for the threads (Síntese stage): blue, olive, amarelo ouro, each with its dark-page version
-  var LINK_C = [{ l: [116, 134, 215], d: [125, 143, 216] }, { l: [18, 155, 146], d: [72, 214, 204] }, { l: [139, 164, 5], d: [185, 212, 77] }];
-  // dark page: threads vary between two light tones of each colour (never toward dark shades)
-  var LINK_DK = [[[53, 59, 86], [58, 66, 102]], [[44, 64, 62], [52, 72, 70]], [[57, 57, 66], [66, 66, 76]]];
-  // light page: between the identity colour and a deeper shade of it (always well above the background in contrast)
-  var LINK_LT = [[[219, 221, 228], [209, 212, 222]], [[201, 228, 224], [188, 220, 216]], [[224, 224, 238], [214, 214, 231]]];
-  function mixRGB(a, b, f) { return [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)]; }
-  function links() {
-    var RC = 170 * sc, LK = 96 * sc, near = [], dk = dark();
-    for (var i = 0; i < N; i++) { var p = P[i], d = Math.hypot(p.x - mx, p.y - my); if (d < RC && p.K > 0.2) near.push([p, d, i]); }
-    g.lineCap = "round"; g.lineWidth = 1;
-    for (var a = 0; a < near.length; a++) for (var b = a + 1; b < near.length; b++) {
-      var A = near[a][0], B = near[b][0], dd = Math.hypot(A.x - B.x, A.y - B.y); if (dd > LK) continue;
-      var k = hov * (1 - dd / LK) * (1 - Math.max(near[a][1], near[b][1]) / RC); if (k <= 0.02) continue;
-      // as in the hero: faint at one end, brighter at the other, and each thread brightens and dims in turn
-      var gl = reduce ? 0.5 : 0.5 + 0.5 * Math.sin(NOW / 650 - (near[a][2] * 7 + near[b][2] * 3) * 0.9), c = LINK_C[A.h];
-      // contrasting tones only, never toward the page colour: dark page → two light tones, light page → two strong tones.
-      // A thread appears by getting thicker, not by fading into the background.
-      if (k < 0.12) continue;
-      var T = dk ? LINK_DK[A.h] : LINK_LT[A.h], cA = mixRGB(T[0], T[1], 0.2), cB = mixRGB(T[0], T[1], gl);
-      var gr = g.createLinearGradient(A.x, A.y, B.x, B.y);
-      gr.addColorStop(0, "rgb(" + cA.map(Math.round).join(",") + ")"); gr.addColorStop(1, "rgb(" + cB.map(Math.round).join(",") + ")");
-      g.lineWidth = 0.5 + 0.3 * Math.min(1, (k - 0.12) * 1.8);
-      g.strokeStyle = gr; g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(B.x, B.y); g.stroke();
-    }
-  }
   function local(e) { var r = cv.getBoundingClientRect(), k = W / r.width || 1; mx = (e.clientX - r.left) * k; my = (e.clientY - r.top) * k; }
   host.addEventListener("pointermove", function (e) { local(e); inside = true; kick(); });
   host.addEventListener("pointerleave", function () { inside = false; kick(); });
