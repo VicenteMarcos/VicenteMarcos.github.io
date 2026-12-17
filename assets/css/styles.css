@@ -1655,6 +1655,7 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 :root:root .pc .project-card__media .lx{inset:50% 0 auto;width:100%;aspect-ratio:16/10;translate:0 -50%}
 :root:root .pc .project-card__media .lx img{border-radius:0!important}
 :root:root .pc .project-card__media .lx__ly img{object-fit:fill}
+:root.a11y-contrast .contorno{display:none}
 /* 313 · cases em perguntas e respostas: ficha técnica, depois cinco perguntas iguais em todos os cases, cada uma com a resposta curta em destaque.
    Cases só de pesquisa têm também a ficha da pesquisa, dentro de "Como investiguei?" */
 :root:root .case-qa .case3__head{padding-bottom:0;margin-bottom:0}:root:root .case-qa .case3__cover{margin-top:0;margin-bottom:56px}
