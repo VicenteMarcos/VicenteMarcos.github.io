@@ -1972,8 +1972,8 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 /* topo centralizado: foto, frase, resumo, botões e três fatos */
 .ab-foto{position:relative;width:176px;height:176px;margin:0 auto 24px;touch-action:pan-y}
 .ab-foto .portrait__img{width:100%;max-width:none;height:100%;aspect-ratio:1;margin:0;border-radius:50%;object-position:50% 25%;pointer-events:none}
-:root:root .ab-foto .portrait__img{box-shadow:0 0 0 6px var(--card),0 0 0 7px color-mix(in srgb,var(--thumb-line) 45%,var(--card))!important} /* só o aro, sem sombra */
-:root:root[data-theme=dark] .ab-foto .portrait__img{box-shadow:0 0 0 6px var(--thumb-line),0 0 0 7px color-mix(in srgb,var(--ink) 22%,var(--thumb-line))!important}
+:root:root .ab-foto .portrait__img{box-shadow:0 0 0 2px var(--card),0 0 0 3px color-mix(in srgb,var(--thumb-line) 70%,var(--card))!important} /* só o aro, sem sombra */
+:root:root[data-theme=dark] .ab-foto .portrait__img{box-shadow:0 0 0 2px var(--thumb-line),0 0 0 3px color-mix(in srgb,var(--ink) 22%,var(--thumb-line))!important}
 /* pontos e trilhas em volta da foto: área larga e baixa, que some antes de chegar ao título */
 .ab-foto .portrait__cst{--x:232px;--t:72px;--b:20px;inset:calc(-1*var(--t)) auto auto calc(-1*var(--x));width:calc(100% + 2*var(--x));height:calc(100% + var(--t) + var(--b));-webkit-mask:linear-gradient(90deg,#0000,#000 18%,#000 82%,#0000) intersect,linear-gradient(#0000,#000 14%,#000 92%,#0000);mask:linear-gradient(90deg,#0000,#000 18%,#000 82%,#0000) intersect,linear-gradient(#0000,#000 14%,#000 92%,#0000)}
 :root:root .ab-top{display:grid;grid-template-columns:minmax(0,1fr);gap:0;text-align:center;container-type:normal}:root:root .ab-top>*{max-width:none!important}
@@ -1989,14 +1989,14 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 :root.a11y-contrast .ab-cta__p{background:var(--ink)}
 .about-hero .about-hero__lead{font-size:20px!important;text-wrap:balance}
 /* experiência: linha do tempo de pontos · empresa e data · cargo e texto. Só o cargo em negrito; tudo alinhado à esquerda */
+:root:root .ab-x .section-head h2{font-size:32px!important} /* segundo nível: a frase do topo tem 48 */
 .ab-x .ab-body{margin-top:16px}.ab-x .tl__items{padding-top:24px!important} /* respiro para os pontos do topo não serem cortados */
 :root .ab-x .tl--river .tl__items{padding-left:112px!important}
 :root .ab-x .tl__item{display:grid;grid-template-columns:232px minmax(0,1fr);gap:40px;max-width:none!important;padding:0 0 64px 16px!important;opacity:1!important}
 :root .ab-x .tl__item:last-child{padding-bottom:16px!important}
 .ab-x__s{display:flex;align-items:flex-start;gap:16px}
 :root .ab-x .tl__badge{width:48px;height:48px;border-radius:12px;margin:0;padding:0;opacity:1}
-:root .ab-x .tl__badge img{inset:4px 8px;width:calc(100% - 16px);height:calc(100% - 8px)} /* todos os logos: 8px livres de cada lado */
-:root .ab-x .tl__badge--compassiva img{transform:scale(1.212) translateX(-5.6%)} /* o arquivo tem margem própria e o círculo à direita do centro */
+:root .ab-x .tl__badge img{inset:0;width:100%;height:100%} /* os arquivos já são o quadrado da caixa, com o logo no centro exato: 32px de largura (horizontais) ou 24px de altura (símbolos) numa caixa de 48 */
 /* todos os logos no mesmo tom, mais escuro que o branco puro; em telas comuns os traços finos (Digio e USP) ganham corpo para não parecerem de outra cor */
 :root:not([data-theme=dark]):not(.a11y-contrast) .ab-x .tl__badge img{opacity:.84}
 @media (max-resolution:1.5dppx){:root .ab-x .tl__badge:is(.tl__badge--digio,.tl__badge--usp) img{filter:brightness(0) invert(1) drop-shadow(0 0 .35px #fff) drop-shadow(0 0 .35px #fff)}
@@ -2011,7 +2011,7 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 .about-hero .about-hero__lead{font-size:18px!important}.ab-facts{grid-template-columns:auto auto;justify-content:center;gap:4px 16px;margin-top:24px;padding-top:16px;text-align:left}.ab-facts>div{display:contents}.ab-cta{margin-top:20px}
 .ab-x .ab-body{margin-top:4px}.ab-x .tl__items{padding-top:20px!important}:root .ab-x .tl--river .tl__items{padding-left:36px!important}
 :root .ab-x .tl__item{grid-template-columns:minmax(0,1fr);gap:12px;padding:0 0 40px 12px!important}:root .ab-x .tl__badge{width:44px;height:44px}.ab-x__o{font-size:16px}
-:root .ab-x .ab-x__t{font-size:20px!important}.ab-x__l{margin-top:8px;font-size:16px}}
+:root:root .ab-x .section-head h2{font-size:24px!important}:root .ab-x .ab-x__t{font-size:20px!important}.ab-x__l{margin-top:8px;font-size:16px}}
 /* 313 · cases em perguntas e respostas: ficha técnica, depois cinco perguntas iguais em todos os cases, cada uma com a resposta curta em destaque.
    Cases só de pesquisa têm também a ficha da pesquisa, dentro de "Como investiguei?" */
 :root:root .case-qa .case3__head{padding-bottom:0;margin-bottom:0}:root:root .case-qa .case3__cover{margin-top:0;margin-bottom:56px}
