@@ -2012,6 +2012,10 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 .ab-x .ab-body{margin-top:4px}.ab-x .tl__items{padding-top:20px!important}:root .ab-x .tl--river .tl__items{padding-left:36px!important}
 :root .ab-x .tl__item{grid-template-columns:minmax(0,1fr);gap:12px;padding:0 0 40px 12px!important}:root .ab-x .tl__badge{width:44px;height:44px}.ab-x__o{font-size:16px}
 :root:root .ab-x .section-head h2{font-size:24px!important}:root .ab-x .ab-x__t{font-size:20px!important}.ab-x__l{margin-top:8px;font-size:16px}}
+/* camadas dos mockups na capa (efeito com o mouse): a caixa repete o enquadramento 16:10 da foto, centralizada, e as camadas não herdam o recorte nem os cantos da capa */
+:root:root .pc .project-card__media .lx{inset:50% 0 auto;width:100%;aspect-ratio:16/10;translate:0 -50%}
+:root:root .pc .project-card__media .lx img{border-radius:0!important}
+:root:root .pc .project-card__media .lx__ly img{object-fit:fill}
 /* 313 · cases em perguntas e respostas: ficha técnica, depois cinco perguntas iguais em todos os cases, cada uma com a resposta curta em destaque.
    Cases só de pesquisa têm também a ficha da pesquisa, dentro de "Como investiguei?" */
 :root:root .case-qa .case3__head{padding-bottom:0;margin-bottom:0}:root:root .case-qa .case3__cover{margin-top:0;margin-bottom:56px}
