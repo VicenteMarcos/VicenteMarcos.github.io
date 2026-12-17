@@ -1933,16 +1933,27 @@ section.hx{padding-top:108px!important}
 html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:round(down,min(44px,calc((100vw - 48px)/27)),4px)!important}
 html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down,min(44px,calc((100vw - 48px)/25)),4px)!important}
 @media (max-width:760px){.hx__role{font-size:18px;line-height:24px;margin:-4px auto 16px}.contact-band h2,.v2 .contact-band h2{font-size:32px!important;line-height:38px!important}html[lang] .hx__tagline,html[lang] .v2 .hx__tagline{font-size:round(down,min(28px,calc((100vw - 48px)/14.6)),2px)!important}}
-/* 307 · cases: papel e ano, número de destaque e botão preenchido */
-.pc__meta{margin:0 0 6px;font-size:16px;line-height:24px;color:var(--ink-3)}
-.pc__num{display:flex;align-items:center;gap:14px;margin:0 0 16px;font-size:16px;line-height:22px;color:var(--ink-2)}
-.pc__num strong{flex:none;font-family:var(--display);font-size:48px;line-height:52px;font-weight:700;letter-spacing:-.02em;color:var(--ultramarine)}
-.pc__num span{max-width:22ch}
-.pc .pc__tags{margin-bottom:16px}
+/* 307 · cases: imagem e título em cima; embaixo, problema → descoberta → entrega em faixas (cinza, azul e verde). Dourado só no botão */
+:root .project-grid .pc{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:48px;row-gap:0;align-items:center}
+:root .project-grid .pc>.pc__media{grid-column:1;grid-row:1/3;align-self:center;margin:0}
+:root .project-grid .pc>.pc__head{grid-column:2;grid-row:1;align-self:end}
+:root .project-grid .pc>.pc__more{grid-column:2;grid-row:2;align-self:start;justify-self:start;margin-top:20px}
+:root .project-grid .pc>.pc__steps{grid-column:1/-1;grid-row:3;margin:28px 0 0}
+.pc__theme{margin:0 0 8px;font-size:16px;line-height:24px;font-weight:700;color:var(--ink-3)}
+:root:root .pc .pc__title{margin:0 0 8px!important;font-size:36px!important;line-height:42px!important}
+.pc__meta{margin:0;font-size:16px;line-height:24px;color:var(--ink-3)}
+.pc__steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.pc__step{--c:var(--ink-3);padding-top:14px;border-top:4px solid var(--c)}
+.pc__step:nth-child(2){--c:var(--ultramarine)}
+.pc__step:nth-child(3){--c:var(--hi)}
+.pc__step dt{margin:0;font-size:16px;line-height:24px;font-weight:700;color:var(--c)}
+.pc__step dd{margin:0;font-size:17px;line-height:26px;color:var(--ink)}
 :root:root .pc .pc__more:not(#_){background:var(--acc2)!important;border-color:var(--acc2)!important;color:var(--paper)!important;text-decoration:none!important}
 @media (hover:hover){:root:root .pc .pc__more:not(#_):hover{background:color-mix(in srgb,var(--acc2) 86%,var(--ink))!important}}
 :root:root.a11y-contrast .pc .pc__more:not(#_){background:var(--ink)!important;border-color:var(--ink)!important;color:var(--paper)!important}
-@media (max-width:760px){.pc__num strong{font-size:40px;line-height:44px}.pc__meta{margin-bottom:4px}}
+@media (max-width:760px){:root .project-grid .pc{grid-template-columns:minmax(0,1fr)}:root .project-grid .pc>:is(.pc__media,.pc__head,.pc__steps,.pc__more){grid-column:1;grid-row:auto;align-self:start}
+:root .project-grid .pc>.pc__media{margin-bottom:18px}.pc__theme{margin-bottom:4px}:root:root .pc .pc__title{margin-bottom:6px!important;font-size:26px!important;line-height:32px!important}
+:root .project-grid .pc>.pc__steps{margin-top:20px;grid-template-columns:minmax(0,1fr);gap:14px}.pc__step{padding:0 0 0 14px;border-top:0;border-left:4px solid var(--c)}.pc__step dd{font-size:16px;line-height:24px}}
 /* 309 · contato: título na mesma fonte dos demais */
 .contact-band h2,.v2 .contact-band h2{font-family:var(--display)!important}
 :root.a11y-font .contact-band h2{font-family:inherit!important}
