@@ -13,7 +13,7 @@
   ready(function () {
     var hx = document.querySelector("section.hx"); if (!hx || reduce) return;
     var N = hx.querySelector(".hx__name"), T = hx.querySelector(".hx__bio"), tag = hx.querySelector(".hx__tagline"), stg = hx.querySelector(".hx__stage");
-    var chips = [].slice.call(hx.querySelectorAll(".hx__ph")), play = hx.querySelector("[data-act='play']"), STEPS = chips.length || 6;
+    var chips = [].slice.call(hx.querySelectorAll(".hx__ph")), play = hx.querySelector("[data-act='play']"), MAP = window.mvSteps || [0, 1, 2, 3, 4, 5], STEPS = MAP.length, role = hx.querySelector(".hx__role");
     if (!N || !T || !tag || !stg) return;
     /* bloco único: a frase sai do cabeçalho e fica junto do hero */
     var blk = document.createElement("div"); blk.className = "sfx-blk";
@@ -27,7 +27,7 @@
        só sobe se o hero não couber na tela, e nunca a ponto de o nome encostar no menu */
     function relTop(el) { var y = 0; while (el && el !== hx) { y += el.offsetTop; el = el.offsetParent; } return y; }
     function layout() {
-      var vh = window.mvView.sm(); per = Math.round(vh * 0.5);
+      var vh = window.mvView.sm(); per = Math.round(vh * 0.36); /* abertura curta: os Cases chegam em cerca de três telas */
       var rest = pin.getBoundingClientRect().top + scrollY, nav = document.querySelector(".pill-nav"), navB = nav ? nav.getBoundingClientRect().bottom : 64;
       /* no fim da história tudo precisa caber na tela: se o hero não couber nem com o palco no ponto mais alto, ele diminui */
       var cv = stg.querySelector(".hx__canvas"), gapB = vh > 700 ? 24 : 16;
@@ -63,24 +63,25 @@
       lines.forEach(function (l) { w = Math.max(w, l.b - l.a); }); return (w || N.offsetWidth * sc) / sc; }
     var ease = function (x) { x = cl(x); return x * x * (3 - 2 * x); };
     function css(el, o) { for (var k in o) el.style[k] = o[k]; }
-    var lastStep = -1;
-    function phase(k) { k = Math.max(0, Math.min(STEPS - 1, k)); if (k === lastStep) return; lastStep = k; if (chips[k]) { chips[k].click(); setTimeout(function () { if (play && !play.classList.contains("is-paused")) play.click(); }, 30); }
+    var lastStep = -1, askT = 0; window.mvStory = true;
+    function phase(k) { k = Math.max(0, Math.min(STEPS - 1, k)); if (k === lastStep && (!chips[MAP[k]] || chips[MAP[k]].classList.contains("is-on") || performance.now() - askT < 1600)) return; lastStep = k; askT = performance.now(); if (chips[MAP[k]]) { chips[MAP[k]].click(); setTimeout(function () { if (play && !play.classList.contains("is-paused")) play.click(); }, 30); }
     }
     function frame() {
       lift();
       var pr = pin.getBoundingClientRect(), span = Math.max(1, pin.offsetHeight - hx.offsetHeight), u = PACE ? PACE.u(-pr.top / span, UNITS) : cl(-pr.top / span) * UNITS; /* u: quantas "telas" já se passaram */
       var nDy = 0, tDy = 0, nOp = 1, tOp = 1, nSc = 1, bDy = 0, bSc = 1, bOp = 1, k = 0;
       { /* montagem: o nome sozinho → chega o texto → chega o bloco → o hero conta o processo */
-        var a1 = ease(u - 0.5), a2 = ease(u - 1.5);
+        var a1 = ease((u - 0.4) / 0.9), at = ease((u - 1.15) / 0.5), a2 = ease((u - 1.55) / 0.8); /* o texto só surge depois que o nome saiu do lugar dele */
         var nr = N.getBoundingClientRect(), curN = parseFloat((N.style.translate || "0 0").split(" ")[1]) || 0;
         var startN = window.mvView.sm() / 2 - ((nr.top + nr.bottom) / 2 - curN); /* no início, o nome fica no centro da tela (vertical); na horizontal ele já é centralizado */
         var big = Math.max(1, Math.min(innerWidth > 760 ? 1.6 : 1.3, (document.documentElement.clientWidth - 48) / Math.max(1, nameW()))); /* o nome começa maior (até 1,6× no computador, 1,3× no celular), sem nunca passar da largura da tela */
         nDy = startN * (1 - a1); nSc = big - (big - 1) * a1;
-        tOp = a1; tDy = 24 * (1 - a1);
+        tOp = at; tDy = 24 * (1 - at);
         bOp = a2; bDy = 48 * (1 - a2);
         k = Math.floor(u - 2.5);
       }
       css(N, { translate: Math.abs(nDy) > 0.5 ? "0 " + nDy.toFixed(1) + "px" : "", opacity: nOp < 0.999 ? Math.max(0, nOp).toFixed(3) : "", scale: Math.abs(nSc - 1) > 0.001 ? nSc.toFixed(4) : "" });
+      if (role) css(role, { translate: "0 " + (nDy + (nSc - 1) * N.offsetHeight / 2).toFixed(1) + "px" }); /* a função acompanha o nome desde a primeira tela */
       css(T, { translate: Math.abs(tDy) > 0.5 ? "0 " + tDy.toFixed(1) + "px" : "", opacity: tOp < 0.999 ? Math.max(0, tOp).toFixed(3) : "" });
       css(blk, { translate: Math.abs(bDy) > 0.5 ? "0 " + bDy.toFixed(1) + "px" : "", scale: Math.abs(bSc - 1) > 0.001 ? bSc.toFixed(4) : "", opacity: bOp < 0.999 ? Math.max(0, bOp).toFixed(3) : "", transformOrigin: "50% 50%" });
       phase(Math.min(STEPS - 1, Math.max(0, k)));

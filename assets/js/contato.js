@@ -3,7 +3,7 @@
    a faixa ocupa a tela inteira sem animação. */
 (function () {
   "use strict";
-  var R = document.documentElement, S = document.getElementById("projetos") || document.querySelector("[data-ct]"), C = document.getElementById("contato"); if (!S || !C) return;
+  var R = document.documentElement, S = document.querySelector("[data-ct]") || document.getElementById("projetos"), C = document.getElementById("contato"); if (!S || !C) return;
   var head = S.querySelector(".section-head"), title = head && head.querySelector("h2"), G = S.querySelector(".project-grid,.ab-body"), Q = "#" + S.id; if (!title || !G) return;
   var last = G.querySelector(".tl__item:last-child") || G.lastElementChild, inner = [C.querySelector(".contact-band__grid"), C.querySelector(".footer-slim")];
   var mq = matchMedia("(prefers-reduced-motion: reduce)"), on = false, L = 0, vh = 0, vw = 0, queued = false, mine = false; /* mine: o título está sob este efeito (na chegada, quem cuida dele é cases.js) */
@@ -34,7 +34,7 @@
   function setup() {
     clear(); on = !(R.classList.contains("a11y-motion") || mq.matches); R.classList.toggle("ct-on", on); if (!on) return;
     vh = window.mvView.lg(); vw = R.clientWidth; L = Math.round(vh * 1.1);
-    var H = (parseFloat(getComputedStyle(head).top) || 88) + head.offsetHeight, ch = C.offsetHeight, early = last.offsetHeight * (vw <= 760 ? 0.3 : 0.42); if (S.id !== "projetos") early = Math.max(early, 220); /* bloco baixo: evita um trecho vazio */
+    var H = (parseFloat(getComputedStyle(head).top) || 88) + head.offsetHeight, ch = C.offsetHeight, early = last.offsetHeight * (vw <= 760 ? 0.3 : 0.42); if (S.id !== "projetos") early = Math.max(early, vw <= 760 ? 260 : 380); /* bloco baixo: evita um trecho vazio */
     /* a faixa começa quando o último case já sumiu; os cases ganham o espaço de rolagem que a animação ocupa */
     var gs = G.style.scale; G.style.scale = ""; /* mede no tamanho final, mesmo se os cases ainda estiverem crescendo */
     var tail = G.parentNode.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom; G.style.scale = gs;

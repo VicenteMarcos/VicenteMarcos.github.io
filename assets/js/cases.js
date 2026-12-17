@@ -9,9 +9,9 @@
   var mq = matchMedia("(prefers-reduced-motion: reduce)"), phone = false, still = false, queued = false, mine = false;
   var st = document.createElement("style");
   st.textContent =
-    "#projetos.section{padding-top:0!important;overflow-x:clip}#projetos::before{display:none}" +
+    "#projetos.section{padding-top:0!important;padding-bottom:40px!important;overflow-x:clip}#projetos::before{display:none}" +
     "#projetos .section-head{position:sticky;top:88px;z-index:3;margin:0!important;padding:28px 0 20px!important;opacity:1!important;transform:none!important;pointer-events:none}" +
-    "#projetos .section-head::before{content:\"\"!important;display:block!important;position:absolute!important;top:0;left:calc(50% - 50vw);width:100vw;height:1px;background:var(--thumb-line)!important;transform:none!important;opacity:1!important}" +
+    "#projetos .section-head::before{content:\"\"!important;display:block!important;position:absolute!important;top:0;left:calc(50% - 50vw);width:100vw;height:1px;background:var(--thumb-line)!important;transform:none!important;opacity:var(--cs-line,1)!important}" +
     "#projetos #projetos-title{font-size:var(--cases-fs,44px)!important;line-height:1.1!important;margin:0;width:max-content;transform-origin:0 50%}" +
     /* a área da lista cresce para a máscara não cortar o cartão que aparece ao passar o mouse */
     "#projetos .project-grid{margin:88px -60px -60px!important;padding:0 60px 60px}#projetos .pc{transition:none}#projetos .pc a{scroll-margin:260px 0 80px}" +
@@ -44,7 +44,12 @@
     var g = still ? 1 : cl((from - sr.top) / Math.max(1, from - stick));
     /* a palavra "Cases" faz o inverso da saída para o contato (contato.js): surge, ganha foco e avança — mesma opacidade, desfoque e escala */
     if (g < 0.999) { var k0 = 1 - ease(g); mine = true; set(title, { opacity: (1 - k0).toFixed(3), filter: "blur(" + (k0 * 10).toFixed(2) + "px)", scale: (1 - k0 * 0.3).toFixed(4) }); }
-    else if (mine) { mine = false; set(title, { opacity: "", filter: "", scale: "" }); }
+    else if (document.querySelector("[data-ct]") && !still && G.getBoundingClientRect().bottom - head.getBoundingClientRect().bottom < 190) {
+      /* fim da seção: "Cases" e a divisória dissolvem e recuam antes de "Sobre mim" chegar */
+      var kz = ease(1 - (G.getBoundingClientRect().bottom - head.getBoundingClientRect().bottom - 30) / 160); mine = true; head.style.setProperty("--cs-line", (1 - kz).toFixed(3));
+      set(title, { opacity: (1 - kz).toFixed(3), filter: "blur(" + (kz * 10).toFixed(2) + "px)", scale: (1 - kz * 0.3).toFixed(4) });
+    }
+    else if (mine) { mine = false; head.style.removeProperty("--cs-line"); set(title, { opacity: "", filter: "", scale: "" }); }
     set(G, { scale: g < 0.999 ? (0.84 + 0.16 * g).toFixed(4) : "", transformOrigin: g < 0.999 ? "50% 0" : "" });
     if (g < 0.999) { set(G, { maskImage: "none", webkitMaskImage: "none" }); 
       /* até o gatilho os cases ficam levemente desfocados; o primeiro ganha foco na primeira metade do snap, os de baixo esperam a vez */

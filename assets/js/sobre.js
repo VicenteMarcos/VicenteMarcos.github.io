@@ -4,7 +4,7 @@
    Com "Pausar animações" ou prefers-reduced-motion, os títulos continuam fixos e o conteúdo só é cortado, sem efeito. */
 (function () {
   "use strict";
-  var R = document.documentElement, main = document.getElementById("main"), hero = main && main.querySelector(".about-hero"); if (!hero) return;
+  var R = document.documentElement, main = document.getElementById("main"), hero = main && main.querySelector(".about-hero"), auto = main ? [].slice.call(main.querySelectorAll(".ab-auto")) : []; if (!hero && !auto.length) return; /* .ab-auto: seção avulsa em outra página (ponte "Sobre mim" da inicial) */
   var $ = function (s, c) { return [].slice.call(c.querySelectorAll(s)); };
   var mq = matchMedia("(prefers-reduced-motion: reduce)"), phone = false, still = false, queued = false;
   var st = document.createElement("style");
@@ -23,21 +23,23 @@
   function live(e) { e.classList.remove("rv", "reveal"); e.classList.add("ab-b"); return e; } /* a entrada passa a ser feita aqui */
   function block(e, q) { live(e); return { e: e, fast: q ? (typeof q === "string" ? e.querySelector(q) : q) : null }; }
 
-  var SEC = $(".section", main).filter(function (s) { return s !== hero && s.querySelector(".section-head"); }).map(function (s) {
+  var SEC = (hero ? $(".section", main).filter(function (s) { return s !== hero && s.querySelector(".section-head"); }) : auto).map(function (s) {
     var head = s.querySelector(".section-head"), body = document.createElement("div"), p = head.querySelector("p"), n;
     s.classList.add("ab-sec"); head.classList.remove("rv"); body.className = "ab-body";
     while ((n = head.nextSibling)) body.appendChild(n);
     head.parentNode.appendChild(body); if (p) { p.className = "ab-sub"; body.insertBefore(p, body.firstChild); }
     return { s: s, head: head, title: head.querySelector("h2"), root: body, mask: body, own: false,
-      B: $(".ab-sub,.service,.tools-ed__row,.stp-rail,.tl__item", body).map(function (e) { return block(e, e.classList.contains("tl__item") ? ".tl__badge" : ".service__icon"); }) };
+      B: $(".ab-sub,.service,.tools-ed__row,.stp-rail,.tl__item,.bridge__row", body).map(function (e) { return block(e, e.classList.contains("tl__item") ? ".tl__badge" : ".service__icon,.bridge__img"); }) };
   });
   if (!SEC.length) return;
   SEC[SEC.length - 1].last = true; SEC[SEC.length - 1].s.setAttribute("data-ct", ""); if (!SEC[SEC.length - 1].s.id) SEC[SEC.length - 1].s.id = "formacao";
   /* o topo da página: sem título fixo; cada parágrafo e o retrato saem por conta própria sob o menu */
+  if (hero) {
   var grid = hero.querySelector(".about-hero__grid"), text = grid.firstElementChild, face = grid.querySelector(".portrait");
   var HB = $(".about-hero__title,.about-hero__lead,.about-hero__prose>p", text).map(function (e) { return block(e); });
   if (face) { HB.push(block(face, ".portrait__img")); HB[HB.length - 1].face = true; }
   SEC.unshift({ s: hero, root: grid, mask: text, B: HB, top: true });
+  }
 
   function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function ease(x) { x = cl(x); return x * x * (3 - 2 * x); }
