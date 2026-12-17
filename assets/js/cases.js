@@ -34,7 +34,7 @@
   function setup() {
     phone = innerWidth <= 760; still = R.classList.contains("a11y-motion") || mq.matches;
     /* computador: "Cases" um pouco menor que a frase de apresentação ("Transformo dados em resultados") · celular: 32 px, o maior texto da seção */
-    var t = tag && parseFloat(getComputedStyle(tag).fontSize); if (t) R.style.setProperty("--cases-fs", phone ? "2rem" : Math.floor(t * 0.92) + "px");
+    var t = tag && parseFloat(getComputedStyle(tag).fontSize); if (t) R.style.setProperty("--cases-fs", phone ? "2rem" : Math.max(36, Math.floor(t * 0.92)) + "px");
     draw();
   }
 
