@@ -1,19 +1,19 @@
-/* Página inicial · final da rolagem: depois do último case, "Cases" e a divisória dissolvem e recuam, e a faixa de contato
+/* Páginas inicial e Sobre · final da rolagem: depois do último bloco, o título da seção e a divisória dissolvem e recuam, e a faixa de contato
    toma a tela inteira, abrindo em círculo a partir do centro. Com "Pausar animações" ou prefers-reduced-motion,
    a faixa ocupa a tela inteira sem animação. */
 (function () {
   "use strict";
-  var R = document.documentElement, S = document.getElementById("projetos"), C = document.getElementById("contato"); if (!S || !C) return;
-  var head = S.querySelector(".section-head"), title = head && head.querySelector("h2"), G = S.querySelector(".project-grid"); if (!title || !G) return;
-  var last = G.lastElementChild, inner = [C.querySelector(".contact-band__grid"), C.querySelector(".footer-slim")];
+  var R = document.documentElement, S = document.getElementById("projetos") || document.querySelector("[data-ct]"), C = document.getElementById("contato"); if (!S || !C) return;
+  var head = S.querySelector(".section-head"), title = head && head.querySelector("h2"), G = S.querySelector(".project-grid,.ab-body"), Q = "#" + S.id; if (!title || !G) return;
+  var last = G.querySelector(".tl__item:last-child") || G.lastElementChild, inner = [C.querySelector(".contact-band__grid"), C.querySelector(".footer-slim")];
   var mq = matchMedia("(prefers-reduced-motion: reduce)"), on = false, L = 0, vh = 0, vw = 0, queued = false, mine = false; /* mine: o título está sob este efeito (na chegada, quem cuida dele é cases.js) */
   var st = document.createElement("style");
   st.textContent =
     "#contato.contact-band{display:flex;flex-direction:column;min-height:100vh;min-height:100lvh;box-sizing:border-box;padding:96px 0 0!important}" +
     "#contato>.container{width:min(100% - 2.5rem,var(--container));margin-block:auto!important}#contato>.footer-slim{width:100%;flex:none;margin-top:40px!important}" +
     "@media (max-width:760px){#contato.contact-band{padding-top:88px!important}#contato>.container{width:calc(100% - 48px)}}" +
-    ".ct-on #projetos.section{padding-bottom:0!important}.ct-on .ct-track{position:relative;z-index:5;pointer-events:none}.ct-on #contato{position:sticky;top:0;pointer-events:auto;will-change:clip-path}" +
-    ".ct-space{display:none}.ct-on .ct-space{display:block}.ct-on #projetos #projetos-title{width:max-content;transform-origin:0 50%}" +
+    ".ct-on " + Q + ".section{padding-bottom:0!important}.ct-on .ct-track{position:relative;z-index:5;pointer-events:none}.ct-on #contato{position:sticky;top:0;pointer-events:auto;will-change:clip-path}" +
+    ".ct-space{display:none}.ct-on .ct-space{display:block}.ct-on " + Q + " .section-head h2{width:max-content;transform-origin:0 50%}" +
     /* sobre a faixa escura o menu fica mais opaco, para manter o contraste */
     "html.ct-full .pill-header.is-scrolled .pill-nav{background:color-mix(in srgb,var(--menu-bg) 90%,transparent)!important}html.ct-full .pill-header .lang-switch{background:transparent!important}" +
     ".ct-track #contato :is(h2,.kicker,.cb-list,.cb-row){opacity:1!important;transform:none!important}";
@@ -34,7 +34,7 @@
   function setup() {
     clear(); on = !(R.classList.contains("a11y-motion") || mq.matches); R.classList.toggle("ct-on", on); if (!on) return;
     vh = window.mvView.lg(); vw = R.clientWidth; L = Math.round(vh * 1.1);
-    var H = (parseFloat(getComputedStyle(head).top) || 88) + head.offsetHeight, ch = C.offsetHeight, early = last.offsetHeight * (vw <= 760 ? 0.3 : 0.42);
+    var H = (parseFloat(getComputedStyle(head).top) || 88) + head.offsetHeight, ch = C.offsetHeight, early = last.offsetHeight * (vw <= 760 ? 0.3 : 0.42); if (S.id !== "projetos") early = Math.max(early, 220); /* bloco baixo: evita um trecho vazio */
     /* a faixa começa quando o último case já sumiu; os cases ganham o espaço de rolagem que a animação ocupa */
     var gs = G.style.scale; G.style.scale = ""; /* mede no tamanho final, mesmo se os cases ainda estiverem crescendo */
     var tail = G.parentNode.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom; G.style.scale = gs;
@@ -57,7 +57,7 @@
     R.classList.toggle("ct-full", p > 0.6);
     inner.forEach(function (e, j) { set(e, { opacity: show < 1 ? show.toFixed(3) : "", translate: show < 1 ? "0 " + ((1 - show) * (24 + j * 8)).toFixed(1) + "px" : "" }); });
   }
-  var ls = document.createElement("style"); ls.textContent = ".ct-on #projetos .section-head::before{opacity:var(--ct-line,1)!important}"; document.head.appendChild(ls);
+  var ls = document.createElement("style"); ls.textContent = ".ct-on " + Q + " .section-head::before{opacity:var(--ct-line,1)!important}"; document.head.appendChild(ls);
   function ask() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
   function end() { if (on) scrollTo({ top: R.scrollHeight, behavior: "instant" }); else C.scrollIntoView(); }
   addEventListener("scroll", ask, { passive: true });
