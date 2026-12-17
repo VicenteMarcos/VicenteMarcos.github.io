@@ -47,6 +47,9 @@
     pat = null;
   }
   size(); window.mvView.on(size);
+  /* volta do segundo plano: o navegador pode ter apagado o desenho e a textura; refaz os dois */
+  function redo() { tile = null; pat = null; drawnStill = false; last = 0; }
+  window.mvBack(redo); cv.addEventListener("contextrestored", redo);
 
 
   function reduced() { return window.mvPrefs ? window.mvPrefs.reduce() : window.matchMedia("(prefers-reduced-motion: reduce)").matches; }

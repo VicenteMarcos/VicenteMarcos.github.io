@@ -54,31 +54,55 @@
         ez = function (x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); },
         min = R.getAttribute("data-theme") === "dark" ? 0.35 : 0.5, o = (1 - (1 - min) * ez((u - 1.5) / 1.5)) * ez((B - window.mvView.lg() * 0.3) / (window.mvView.lg() * 0.7));
       wrap.style.opacity = o < 0.999 ? o.toFixed(3) : ""; return o > 0.001 ? B : 0; }
-    var gl = cv.getContext("webgl", { antialias: false, premultipliedAlpha: false }); if (!gl) { wrap.remove(); return; }
+    var gl, pr, b, loc, U = {};
+    function ctx() { return cv.getContext("webgl", { antialias: false, premultipliedAlpha: false }); }
+    gl = ctx(); if (!gl) { wrap.remove(); return; }
     function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }
-    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
-    var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    var loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    var U = {}; ["uR", "uT", "uScale", "uWarp", "uAmt", "uVig", "uStretch", "uSpot", "uM", "uMI", "c0", "c1", "c2", "c3"].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
     function colors() { var pal = R.getAttribute("data-theme") === "dark" ? C.pal.d : C.pal.l; ["c0", "c1", "c2", "c3"].forEach(function (k, i) { gl.uniform3fv(U[k], hex(pal[i])); }); }
+    /* monta tudo na placa de vídeo; refeito quando o navegador descarta o contexto (aba muito tempo em segundo plano) */
+    function build() {
+    pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+    b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    ["uR", "uT", "uScale", "uWarp", "uAmt", "uVig", "uStretch", "uSpot", "uM", "uMI", "c0", "c1", "c2", "c3"].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
     gl.uniform1f(U.uScale, C.scale); gl.uniform1f(U.uWarp, C.warp); gl.uniform1f(U.uAmt, C.amt); gl.uniform1f(U.uVig, C.vig);
     gl.uniform1f(U.uStretch, C.stretch ? 1 / C.stretch : 1); gl.uniform1f(U.uSpot, C.spot || 0); gl.uniform1f(U.uMI, C.mouse);
-    colors(); new MutationObserver(function () { colors(); edge(); draw(tNow); }).observe(R, { attributes: true, attributeFilter: ["data-theme"] });
+    colors(); gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.uR, cv.width, cv.height);
+    }
+    build(); new MutationObserver(function () { colors(); edge(); draw(tNow); }).observe(R, { attributes: true, attributeFilter: ["data-theme"] });
     function size() { var dpr = Math.min(1.5, devicePixelRatio || 1), w = Math.round(innerWidth * dpr * 0.6), h = Math.round(window.mvView.lg() * dpr * 0.6); /* resolução reduzida: o campo é macio */
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); } gl.uniform2f(U.uR, w, h); }
     size(); window.mvView.on(function () { size(); draw(tNow); });
     var m = [0, 0], mt = [0, 0];
     addEventListener("pointermove", function (e) { var s = Math.min(innerWidth, innerHeight); mt = [(e.clientX - innerWidth / 2) / s, -(e.clientY - innerHeight / 2) / s]; }, { passive: true });
-    var tNow = 7.3, last = performance.now(), running = false;
+    var tNow = 7.3, last = performance.now(), raf = 0, at = 0;
     function draw(t) { m[0] += (mt[0] - m[0]) * 0.06; m[1] += (mt[1] - m[1]) * 0.06; gl.uniform2f(U.uM, m[0], m[1]); gl.uniform1f(U.uT, t); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     /* desenha só enquanto a camada está à vista */
     function vis() { return edge() > 0; }
     function loop(now) {
-      if (!vis() || still() || document.hidden) { running = false; return; }
-      tNow += Math.min(0.05, (now - last) / 1000) * C.speed; last = now; draw(tNow); requestAnimationFrame(loop);
+      if (!vis() || still() || document.hidden) { raf = 0; return; }
+      tNow += Math.min(0.05, (now - last) / 1000) * C.speed; last = now; at = Date.now(); draw(tNow); raf = requestAnimationFrame(loop);
     }
-    function kick() { if (!running && vis() && !still()) { running = true; last = performance.now(); requestAnimationFrame(loop); } }
-    document.addEventListener("visibilitychange", kick); new MutationObserver(kick).observe(R, { attributes: true, attributeFilter: ["class"] });
+    function kick() { if (!raf && vis() && !still() && !document.hidden) { last = performance.now(); at = Date.now(); raf = requestAnimationFrame(loop); } }
+    /* contexto perdido: pede a restauração e refaz; se ela não vier, troca o canvas por um novo */
+    function watch() {
+      cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); if (raf) cancelAnimationFrame(raf); raf = 0; });
+      cv.addEventListener("webglcontextrestored", function () { build(); wake(); });
+    }
+    function wake() {
+      if (document.hidden) return;
+      if (gl.isContextLost()) { clearTimeout(wake.t); wake.t = setTimeout(renew, 400); return; }
+      if (raf) cancelAnimationFrame(raf); raf = 0; size(); edge(); draw(tNow); kick();
+    }
+    function renew() {
+      if (document.hidden || !gl.isContextLost()) return;
+      var old = cv, n = cv.cloneNode(false), g2; cv = n; g2 = ctx(); if (!g2) { cv = old; return; }
+      gl = g2; old.parentNode.replaceChild(n, old); watch(); build(); wake();
+    }
+    watch(); window.mvBack(wake);
+    /* vigia: se a animação parar sem motivo, ou o contexto se perder com a página à vista, retoma sozinha */
+    setInterval(function () { if (!document.hidden && vis() && (gl.isContextLost() || (!still() && Date.now() - at > 1500))) wake(); }, 1500);
+    new MutationObserver(kick).observe(R, { attributes: true, attributeFilter: ["class"] });
     draw(tNow); kick(); addEventListener("scroll", function () { edge(); kick(); }, { passive: true }); window.mvView.on(edge);
   });
 })();

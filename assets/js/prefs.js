@@ -1,3 +1,11 @@
+/* Volta do segundo plano: o navegador pode ter descartado os desenhos (canvas) para poupar memória. Avisa quem desenha para refazer. */
+window.mvBack = (function () {
+  "use strict";
+  var fns = [];
+  function go() { if (!document.hidden) fns.forEach(function (f) { f(); }); }
+  document.addEventListener("visibilitychange", go); document.addEventListener("resume", go); addEventListener("pageshow", go); addEventListener("focus", go);
+  return function (f) { fns.push(f); };
+})();
 /* Altura de tela estável para os efeitos de rolagem. No celular, as barras do navegador (endereço em cima, sistema embaixo)
    aparecem e somem durante a rolagem e mudam innerHeight a cada vez; se os efeitos seguissem essa mudança, a página saltaria.
    sm: altura com as barras à vista · lg: altura com as barras escondidas · on: avisa só em mudanças de verdade (girar a tela, redimensionar). */
@@ -10,6 +18,7 @@ window.mvView = (function () {
   }
   function read() { if (!cs) { cs = probe("100svh") || innerHeight; cl = Math.max(cs, probe("100lvh") || innerHeight); } }
   addEventListener("resize", function () {
+    if (innerWidth < 2 || innerHeight < 2) return; /* aba em segundo plano pode informar tamanho zero */
     if (touch && innerWidth === w0 && Math.abs(innerHeight - h0) < h0 * 0.35) return; /* só a barra do navegador ou o teclado */
     w0 = innerWidth; h0 = innerHeight; cs = cl = 0; fns.forEach(function (f) { f(); });
   });
