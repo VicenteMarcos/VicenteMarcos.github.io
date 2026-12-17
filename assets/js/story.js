@@ -13,7 +13,7 @@
   ready(function () {
     var hx = document.querySelector("section.hx"); if (!hx || reduce) return;
     var N = hx.querySelector(".hx__name"), T = hx.querySelector(".hx__bio"), tag = hx.querySelector(".hx__tagline"), stg = hx.querySelector(".hx__stage");
-    var chips = [].slice.call(hx.querySelectorAll(".hx__ph")), play = hx.querySelector("[data-act='play']"), MAP = window.mvSteps || [0, 1, 2, 3, 4, 5], STEPS = MAP.length, role = hx.querySelector(".hx__role");
+    var chips = [].slice.call(hx.querySelectorAll(".hx__ph")), MAP = window.mvSteps || [0, 1, 2, 3, 4, 5], STEPS = MAP.length, role = hx.querySelector(".hx__role");
     if (!N || !T || !tag || !stg) return;
     /* bloco único: a frase sai do cabeçalho e fica junto do hero */
     var blk = document.createElement("div"); blk.className = "sfx-blk";
@@ -63,8 +63,16 @@
       lines.forEach(function (l) { w = Math.max(w, l.b - l.a); }); return (w || N.offsetWidth * sc) / sc; }
     var ease = function (x) { x = cl(x); return x * x * (3 - 2 * x); };
     function css(el, o) { for (var k in o) el.style[k] = o[k]; }
-    var lastStep = -1, askT = 0; window.mvStory = true;
-    function phase(k) { k = Math.max(0, Math.min(STEPS - 1, k)); if (k === lastStep && (!chips[MAP[k]] || chips[MAP[k]].classList.contains("is-on") || performance.now() - askT < 1600)) return; lastStep = k; askT = performance.now(); if (chips[MAP[k]]) { chips[MAP[k]].click(); setTimeout(function () { if (play && !play.classList.contains("is-paused")) play.click(); }, 30); }
+    /* fases: o hero avança sozinho, em ciclo (hero.js). Cada etapa de rolagem avança ou volta uma fase a partir da que está na tela, então a ordem
+       nunca se quebra. on: o bloco já apareceu · auto: quando o ciclo avançou por conta própria pela última vez */
+    var lastStep = 0, story = window.mvStory = { on: false, auto: 0 };
+    function go(i) { var c = chips[MAP[i]]; if (c && !c.classList.contains("is-on")) c.click(); }
+    function phase(k, shown) {
+      story.on = shown; if (!shown) { lastStep = 0; go(0); return; } /* escondido: volta ao caos, para a história começar do início */
+      if (k === lastStep) return; var d = k - lastStep, cur = 0; lastStep = k;
+      if (d === 1 && performance.now() - story.auto < 700) return; /* acabou de avançar sozinho: não pula duas fases seguidas */
+      MAP.forEach(function (m, i) { if (chips[m] && chips[m].classList.contains("is-on")) cur = i; });
+      go(((cur + d) % STEPS + STEPS) % STEPS);
     }
     function frame() {
       lift();
@@ -84,7 +92,7 @@
       if (role) css(role, { translate: "0 " + (nDy + (nSc - 1) * N.offsetHeight / 2).toFixed(1) + "px" }); /* a função acompanha o nome desde a primeira tela */
       css(T, { translate: Math.abs(tDy) > 0.5 ? "0 " + tDy.toFixed(1) + "px" : "", opacity: tOp < 0.999 ? Math.max(0, tOp).toFixed(3) : "" });
       css(blk, { translate: Math.abs(bDy) > 0.5 ? "0 " + bDy.toFixed(1) + "px" : "", scale: Math.abs(bSc - 1) > 0.001 ? bSc.toFixed(4) : "", opacity: bOp < 0.999 ? Math.max(0, bOp).toFixed(3) : "", transformOrigin: "50% 50%" });
-      phase(Math.min(STEPS - 1, Math.max(0, k)));
+      phase(Math.min(STEPS - 1, Math.max(0, k)), u > 1.6);
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
