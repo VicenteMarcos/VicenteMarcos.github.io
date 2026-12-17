@@ -87,20 +87,9 @@
       var yes = txtOf(el, ".diverge__yes"), no = txtOf(el, ".diverge__no"), net = txtOf(el, ".diverge__net"), dk = txtOf(el, ".diverge__dk");
       return [txtOf(el, ".diverge__label"), (lang === "en" ? "Yes " : "Sim ") + yes + (lang === "en" ? " · No " : " · Não ") + no + (net ? (lang === "en" ? " · Net " : " · Saldo ") + net : "") + (dk ? (lang === "en" ? " · Don’t know " : " · Não sei ") + dk : "")];
     }],
-    [".funnel__row", function (el) {
-      var rows = $$(".funnel__row", el.parentNode), i = rows.indexOf(el);
-      var v = numOf(txtOf(el, ".funnel__bar")), prev = i > 0 ? numOf(txtOf(rows[i - 1], ".funnel__bar")) : NaN;
-      var d = isFinite(v) && isFinite(prev) && prev ? (v / prev - 1) * 100 : NaN;
-      return [txtOf(el, ".funnel__label") + " · " + txtOf(el, ".funnel__bar"),
-        isFinite(d) ? (d < 0 ? "−" : "+") + fmt(Math.abs(d), 1) + (lang === "en" ? "% vs the previous step" : "% em relação à etapa anterior") : (lang === "en" ? "Start of the funnel" : "Ponto de partida do funil")];
-    }],
     [".compare__row", function (el) { return [clean(el.textContent), ""]; }],
     [".stack100__seg", function (el) {
       var row = el.closest(".stack100__row"); return [clean(el.getAttribute("title") || el.textContent), row ? txtOf(row, ".stack100__label") : ""];
-    }],
-    [".screens .screens__cell", function (el) {
-      var all = $$(".screens__cell", el.parentNode), i = all.indexOf(el);
-      return [(lang === "en" ? "Screen " : "Tela ") + (i + 1) + (lang === "en" ? " of " : " de ") + all.length, el.classList.contains("is-removed") ? (lang === "en" ? "Removed or merged in the proposal" : "Removida ou unida na proposta") : (lang === "en" ? "Kept in the proposal" : "Mantida na proposta")];
     }],
     ["svg .svg-node", function (el) { var t = el.querySelector("title"); var p = clean(t ? t.textContent : el.textContent).split(":"); return [p[0], p.slice(1).join(":")]; }],
     [".journey__step", function (el) { return [txtOf(el, "h4, h3"), txtOf(el, "p")]; }],
@@ -136,7 +125,7 @@
   };
   window.addEventListener("scroll", function () { if (hot && document.activeElement !== hot) hide(); }, { passive: true });
 
-  $$(".figure__chart, .case3 .journey, .case3 .affinity, .case3 .screens, .case3 .quad").forEach(function (box) {
+  $$(".figure__chart, .case3 .journey, .case3 .affinity, .case3 .quad").forEach(function (box) {
     if (box.closest(".figure__chart") && box.closest(".figure__chart") !== box) return; // handled by its figure
     var marks = [];
     MARKS.forEach(function (mk) {
@@ -152,7 +141,7 @@
 
     // entrance, staggered by order
     box.classList.add("ch-anim");
-    $$(".hbar__fill, .compare__bar, .diverge__yes, .diverge__no, .stack100__seg, .funnel__bar, .screens__cell, .affinity__note, .journey__step, .quad__cell, svg circle, svg .svg-move, svg .svg-node", box)
+    $$(".hbar__fill, .compare__bar, .diverge__yes, .diverge__no, .stack100__seg, .affinity__note, .journey__step, .quad__cell, svg circle, svg .svg-move, svg .svg-node", box)
       .forEach(function (el, i) { el.style.setProperty("--d", Math.min(i * 45, 900) + "ms"); });
     if (!hasIO || reduce) box.classList.add("ch-in");
     else {
@@ -163,8 +152,11 @@
     // interaction
     marks.forEach(function (el) {
       el.classList.add("ix");
-      el.setAttribute("tabindex", "0");
-      var d = el._tip(); if (d && d[0]) el.setAttribute("aria-label", d[0] + (d[1] ? ". " + d[1] : ""));
+      if (!el.closest("[aria-hidden=true]")) { /* dentro de um gráfico já descrito de outra forma, só o mouse e o toque */
+        el.setAttribute("tabindex", "0");
+        if (!el.hasAttribute("role") && (el.ownerSVGElement || /^(DIV|SPAN)$/.test(el.tagName))) el.setAttribute("role", "img");
+        var d = el._tip(); if (d && d[0]) el.setAttribute("aria-label", d[0] + (d[1] ? ". " + d[1] : ""));
+      }
       el.addEventListener("mouseenter", function (e) { show(el, e.clientX, e.clientY); });
       el.addEventListener("mousemove", function (e) { if (hot === el) place(e.clientX, e.clientY); });
       el.addEventListener("mouseleave", hide);
@@ -236,86 +228,4 @@
       });
     });
   }
-})();
-
-/* Process steps as tabs: one step open at a time, arrows/Home/End to move */
-(function () {
-  Array.prototype.forEach.call(document.querySelectorAll("[data-steps]"), function (box) {
-    var tabs = Array.prototype.slice.call(box.querySelectorAll('[role="tab"]'));
-    if (!tabs.length) return;
-    box.classList.add("is-live");
-    function sel(i, focus) {
-      tabs.forEach(function (t, k) {
-        var on = k === i; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1;
-        var p = document.getElementById(t.getAttribute("aria-controls")); p.hidden = !on; if (on) { p.classList.remove("in"); void p.offsetWidth; p.classList.add("in"); }
-      });
-      box.style.setProperty("--st", String(i / (tabs.length - 1)));
-      if (focus) tabs[i].focus();
-      // on phones the tabs scroll sideways: keep the chosen one in view and update the dots
-      var bar = box.querySelector(".steps__bar");
-      if (bar && bar.scrollWidth > bar.clientWidth + 2) {
-        var t = tabs[i], left = t.offsetLeft - (bar.clientWidth - t.offsetWidth) / 2;
-        bar.scrollTo({ left: Math.max(0, left), behavior: reduceMotion() ? "auto" : "smooth" });
-      }
-      dots.forEach(function (d, k) { d.classList.toggle("is-on", k === i); });
-    }
-    function reduceMotion() { return window.mvPrefs ? window.mvPrefs.reduce() : !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
-    // scroll affordance: edge fades + "deslize" hint + step dots (only shown when the row actually overflows)
-    var barEl = box.querySelector(".steps__bar"), dots = [];
-    if (barEl) {
-      var hint = document.createElement("div");
-      hint.className = "steps__hint"; hint.setAttribute("aria-hidden", "true");
-      hint.innerHTML = '<span class="steps__swipe">' + (lang === "en" ? "Swipe to see the " + tabs.length + " steps" : "Deslize para ver as " + tabs.length + " etapas") + ' <span class="steps__swipe-arrow">→</span></span><span class="steps__dots"></span>';
-      var dotsHost = hint.querySelector(".steps__dots");
-      tabs.forEach(function (_, k) { var d = document.createElement("i"); dotsHost.appendChild(d); dots.push(d); });
-      barEl.parentNode.insertBefore(hint, barEl.nextSibling);
-      var edges = function () {
-        var over = barEl.scrollWidth > barEl.clientWidth + 2;
-        box.classList.toggle("is-scrollable", over);
-        box.classList.toggle("at-start", barEl.scrollLeft < 4);
-        box.classList.toggle("at-end", barEl.scrollLeft + barEl.clientWidth > barEl.scrollWidth - 4);
-        if (barEl.scrollLeft > 24) box.classList.add("was-swiped");
-      };
-      barEl.addEventListener("scroll", edges, { passive: true });
-      window.addEventListener("resize", edges);
-      setTimeout(edges, 0);
-    }
-    tabs.forEach(function (t, i) {
-      t.addEventListener("click", function () { sel(i); });
-      t.addEventListener("keydown", function (e) {
-        var j = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
-        if (j == null) return; e.preventDefault(); sel((j + tabs.length) % tabs.length, true);
-      });
-    });
-    sel(0);
-  });
-})();
-
-
-/* "Como abordo um problema": one step at a time, arrows + dots (dots jump to a step), swipe on touch.
-   Without JS every step stays listed. */
-(function () {
-  Array.prototype.forEach.call(document.querySelectorAll("[data-stepper]"), function (box) {
-    var slides = Array.prototype.slice.call(box.querySelectorAll(".stp__slide")), dots = box.querySelectorAll(".stp__dot"), n = slides.length, i = 0;
-    if (!n) return;
-    box.classList.add("is-live");
-    box.querySelector(".stp__ctl").hidden = false;
-    function show(j, dir) {
-      var back = dir != null ? dir < 0 : j < i;
-      i = (j + n) % n;
-      slides.forEach(function (s, k) {
-        var on = k === i; s.classList.toggle("is-current", on); s.setAttribute("aria-hidden", String(!on)); s.inert = !on; s.classList.toggle("is-back", back);
-        if (on) { s.classList.remove("is-in"); void s.offsetWidth; s.classList.add("is-in"); }
-      });
-      Array.prototype.forEach.call(dots, function (d, k) { var on = k === i; d.classList.toggle("is-on", on); if (on) d.setAttribute("aria-current", "step"); else d.removeAttribute("aria-current"); });
-    }
-    Array.prototype.forEach.call(box.querySelectorAll("[data-d]"), function (b) { b.addEventListener("click", function () { show(i + +b.getAttribute("data-d"), +b.getAttribute("data-d")); }); });
-    Array.prototype.forEach.call(dots, function (d) { d.addEventListener("click", function () { show(+d.getAttribute("data-go")); }); });
-    box.addEventListener("keydown", function (e) { if (e.key === "ArrowRight") { e.preventDefault(); show(i + 1, 1); } else if (e.key === "ArrowLeft") { e.preventDefault(); show(i - 1, -1); } });
-    var sx = null, sy = 0;
-    box.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") { sx = e.clientX; sy = e.clientY; } });
-    box.addEventListener("pointerup", function (e) { if (sx == null) return; var dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(i + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); });
-    show(0);
-    slides[0].classList.remove("is-in");
-  });
 })();

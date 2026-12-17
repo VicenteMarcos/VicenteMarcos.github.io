@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://vicentemarcos.github.io/sitemap.xml

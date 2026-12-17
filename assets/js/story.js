@@ -74,9 +74,12 @@
       MAP.forEach(function (m, i) { if (chips[m] && chips[m].classList.contains("is-on")) cur = i; });
       go(((cur + d) % STEPS + STEPS) % STEPS);
     }
+    var longe = false;
     function frame() {
+      requestAnimationFrame(frame);
+      var pr = pin.getBoundingClientRect(), fora = pr.bottom < -200; if (fora && longe) return; longe = fora; /* já passou: um último quadro e descansa */
       lift();
-      var pr = pin.getBoundingClientRect(), span = Math.max(1, pin.offsetHeight - hx.offsetHeight), u = PACE ? PACE.u(-pr.top / span, UNITS) : cl(-pr.top / span) * UNITS; /* u: quantas "telas" já se passaram */
+      var span = Math.max(1, pin.offsetHeight - hx.offsetHeight), u = PACE ? PACE.u(-pr.top / span, UNITS) : cl(-pr.top / span) * UNITS; /* u: quantas "telas" já se passaram */
       var nDy = 0, tDy = 0, nOp = 1, tOp = 1, nSc = 1, bDy = 0, bSc = 1, bOp = 1, k = 0;
       { /* montagem: o nome sozinho → chega o texto → chega o bloco → o hero conta o processo */
         var a1 = ease((u - 0.4) / 0.9), at = ease((u - 1.15) / 0.5), a2 = ease((u - 1.55) / 0.8); /* o texto só surge depois que o nome saiu do lugar dele */
@@ -93,7 +96,6 @@
       css(T, { translate: Math.abs(tDy) > 0.5 ? "0 " + tDy.toFixed(1) + "px" : "", opacity: tOp < 0.999 ? Math.max(0, tOp).toFixed(3) : "" });
       css(blk, { translate: Math.abs(bDy) > 0.5 ? "0 " + bDy.toFixed(1) + "px" : "", scale: Math.abs(bSc - 1) > 0.001 ? bSc.toFixed(4) : "", opacity: bOp < 0.999 ? Math.max(0, bOp).toFixed(3) : "", transformOrigin: "50% 50%" });
       phase(Math.min(STEPS - 1, Math.max(0, k)), u > 1.6);
-      requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
   });
