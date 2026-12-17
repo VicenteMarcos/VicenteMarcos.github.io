@@ -875,6 +875,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
 
 /* Home · ritmo do palco: até a metade do anel de progresso, uma "tela" de rolagem vale uma etapa; dali em diante a rolagem
    acelera aos poucos (até ~2,7× no fim). u(x): posição na história (0 a UNITS) para x de 0 a 1 do palco · len: rolagem total, em etapas. */
+window.mvSteps = [0, 1, 2, 4, 5]; /* fases do hero que a rolagem percorre: caos → dados → síntese → interfaces → resultados */
 window.mvPace = (function () {
   "use strict";
   var U0 = 2.5, T = 0.54;
@@ -901,7 +902,7 @@ window.mvPace = (function () {
     ring.innerHTML = '<svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke-width="3"><circle class="pring__0" cx="32" cy="32" r="28"/><circle class="pring__1" cx="32" cy="32" r="28" stroke-linecap="round"/></svg>' +
       '<span class="pring__ar"><svg width="14" height="26" viewBox="0 0 24 44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l6 6 6-6"/><path d="M6 18l6 6 6-6"/><path d="M6 30l6 6 6-6"/></svg></span>';
     document.body.appendChild(ring);
-    var steps = hx.querySelectorAll(".hx__ph").length || 6, UNITS = 3 + steps, U0 = 2.5, last = "";
+    var steps = window.mvSteps.length, UNITS = 3 + steps, U0 = 2.5, last = "";
     function frame() {
       var pin = document.querySelector(".sfx-pin");
       if (pin) {
@@ -918,7 +919,7 @@ window.mvPace = (function () {
 })();
 
 /* Home · topo recua e desfoca com o progresso do palco: enquanto a rolagem passa pelas fases do hero (topo parado),
-   o topo inteiro desfoca (até 4px) e encolhe (até 92%) aos poucos, junto com o anel de progresso — mostra que a página
+   o topo inteiro encolhe aos poucos (até 95%) e, só na saída, desfoca (até 4px), junto com o anel de progresso — mostra que a página
    continua andando. Volta ao normal se a rolagem voltar para antes das fases. Com "Pausar animações" ou reduced-motion, não muda. */
 (function () {
   "use strict";
@@ -926,16 +927,16 @@ window.mvPace = (function () {
   function still() { return (window.mvPrefs && window.mvPrefs.reduce && window.mvPrefs.reduce()) || root.classList.contains("a11y-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches; }
   function init() {
     var hx = document.querySelector("section.hx"); if (!hx) return;
-    var steps = hx.querySelectorAll(".hx__ph").length || 6, UNITS = 3 + steps, U0 = 2.5, last = "";
+    var steps = window.mvSteps.length, UNITS = 3 + steps, U0 = 2.5, last = "";
     hx.style.transformOrigin = "50% 40%";
     function frame() {
       var pin = document.querySelector(".sfx-pin");
       if (pin) {
         var span = Math.max(1, pin.offsetHeight - hx.offsetHeight), u = window.mvPace.u(-pin.getBoundingClientRect().top / span, UNITS);
-        var p = still() ? 0 : Math.max(0, Math.min(1, (u - U0) / (UNITS - U0 - 0.5))), e = p * p * (3 - 2 * p), key = e.toFixed(3);
+        var p = still() ? 0 : Math.max(0, Math.min(1, (u - U0) / (UNITS - U0 - 0.5))), e = p * p * (3 - 2 * p), q = still() ? 0 : Math.max(0, Math.min(1, (u - UNITS + 0.55) / 0.55)), key = e.toFixed(3) + q.toFixed(3); /* q: o desfoque só entra na saída; as fases ficam nítidas */
         if (key !== last) { last = key;
-          hx.style.filter = e > 0.001 ? "blur(" + (4 * e).toFixed(2) + "px)" : "";
-          hx.style.scale = e > 0.001 ? (1 - 0.08 * e).toFixed(4) : ""; }
+          hx.style.filter = q > 0.001 ? "blur(" + (4 * q).toFixed(2) + "px)" : "";
+          hx.style.scale = e > 0.001 ? (1 - 0.05 * e).toFixed(4) : ""; }
       }
       requestAnimationFrame(frame);
     }

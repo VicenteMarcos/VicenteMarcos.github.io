@@ -982,7 +982,7 @@
       var f = clamp((now - tw.t0) / tw.dur, 0, 1);
       t = lerp(tw.from, tw.to, ease(f));
       if (f >= 1) { t = tw.to; tw = null; settle(); }
-    } else if (playing && started && visible && !document.hidden && drag < 0 && !focusPause && now > holdUntil) {
+    } else if (!window.mvStory /* na página inicial quem troca a fase é a rolagem (story.js) */ && playing && started && visible && !document.hidden && drag < 0 && !focusPause && now > holdUntil) {
       goTo(Math.round(t) >= LAST ? 0 : Math.round(t) + 1, false);
     }
 
