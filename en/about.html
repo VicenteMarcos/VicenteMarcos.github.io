@@ -27,14 +27,15 @@
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png?v=183fa42c">
   <link rel="preload" href="../assets/fonts/lato-400.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/fonts/poppins-700.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="../assets/css/styles.css?v=61a1092a">
+  <link rel="stylesheet" href="../assets/css/styles.css?v=e7f870a9">
   <script src="../assets/js/prefs.js?v=70c7ca6a"></script>
   <script src="../assets/js/grain.js?v=ca11f36d" defer></script>
 <script src="../assets/js/main.js?v=230bed3d" defer></script>
   <script src="../assets/js/motion.js?v=6783a3d3" defer></script>
-<script src="../assets/js/sobre.js?v=c20ba043" defer></script>
+<script src="../assets/js/sobre.js?v=13c88c28" defer></script>
 <script src="../assets/js/contato.js?v=6cbabf0f" defer></script>
   <script src="../assets/js/timeline.js?v=b09d936e" defer></script>
+  <script src="../assets/js/constellation.js?v=09abbc27" defer></script>
 </head>
 <body class="v2">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -67,8 +68,11 @@
 
 <section class="section about-hero" aria-labelledby="about-title">
   <div class="container about-hero__grid ab-top">
-    <div>
-      <div class="ab-foto"><img src="../assets/images/portrait-480.webp" width="480" height="600" alt="Marcos Vicente"></div>
+    <div class="ab-foto" data-constellation>
+      <canvas class="portrait__cst" aria-hidden="true"></canvas>
+      <img class="portrait__img" src="../assets/images/portrait-480.webp" width="480" height="600" alt="Marcos Vicente">
+    </div>
+    <div data-mask>
       <h1 id="about-title" class="about-hero__title">Product Designer led by research and data.</h1>
       <p class="about-hero__lead">More than 3 years in digital products, from aligning on the problem to the interface in Figma.</p>
       <p class="ab-cta"><a class="ab-cta__p" href="../assets/docs/Marcos-Vicente-CV.pdf" download>Download CV <span aria-hidden="true">↓</span></a><a class="ab-cta__s" href="#contato">Get in touch</a></p>

@@ -35,8 +35,8 @@
   SEC[SEC.length - 1].last = true; SEC[SEC.length - 1].s.setAttribute("data-ct", ""); if (!SEC[SEC.length - 1].s.id) SEC[SEC.length - 1].s.id = "formacao";
   /* o topo da página: sem título fixo; cada parágrafo e o retrato saem por conta própria sob o menu */
   if (hero) {
-  var grid = hero.querySelector(".about-hero__grid"), text = grid.querySelector("[data-mask]") || grid.firstElementChild, face = grid.querySelector(".portrait");
-  var HB = $(".ab-foto,.about-hero__title,.about-hero__lead,.ab-facts,.ab-cta", grid).map(function (e) { return block(e); });
+  var grid = hero.querySelector(".about-hero__grid"), text = grid.querySelector("[data-mask]") || grid.firstElementChild, face = grid.querySelector(".ab-foto");
+  var HB = $(".about-hero__title,.about-hero__lead,.ab-facts,.ab-cta", grid).map(function (e) { return block(e); });
   if (face) { HB.push(block(face, ".portrait__img")); HB[HB.length - 1].face = true; }
   SEC.unshift({ s: hero, root: grid, mask: text, B: HB, top: true });
   }
