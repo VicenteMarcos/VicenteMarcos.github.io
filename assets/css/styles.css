@@ -1526,8 +1526,9 @@ section.hx{padding-top:108px!important}
 @media (max-width:760px){.hx__info .hx__bio{font-size:16px!important;line-height:24px!important;margin-bottom:32px!important}}
 /* saudação em "onda de foco" (estado inicial, antes de rolar) */
 .nf-w{display:inline-block;transition:filter .4s ease-out,opacity .4s ease-out}
-@keyframes nf-wave{0%,60%,100%{filter:blur(0);opacity:1}25%{filter:blur(.08em);opacity:.6}}
-.hx__name.is-wave .nf-w{animation:nf-wave 3.6s cubic-bezier(.45,0,.55,1) infinite}
+/* a onda leva cerca de 3 s e descansa 4 s com a frase nítida antes de recomeçar (ciclo de 7,2 s) */
+@keyframes nf-wave{0%,30%,100%{filter:blur(0);opacity:1}12.5%{filter:blur(.08em);opacity:.6}}
+.hx__name.is-wave .nf-w{animation:nf-wave 7.2s cubic-bezier(.45,0,.55,1) infinite}
 /* anel de progresso do palco do topo */
 .pring{position:fixed;right:28px;bottom:28px;z-index:40;width:64px;height:64px;color:var(--ink);pointer-events:none;opacity:0;scale:.85;transition:opacity .5s ease,scale .5s ease}
 .pring.is-on{opacity:1;scale:1}
