@@ -1942,7 +1942,7 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 :root .project-grid .pc>.pc__more{justify-self:start;margin-top:28px}
 :root .project-grid .pc>.pc__steps{margin:24px 0 0}
 :root:root .pc .pc__tags{margin:0 0 12px;gap:6px}
-:root:root:not(.a11y-contrast) .pc .pc__tags li{background:color-mix(in srgb,#fff 72%,transparent)!important;border-color:color-mix(in srgb,var(--ink) 18%,transparent)!important;color:var(--ink-2)!important;font-size:14px;line-height:20px} /* neutras: azul e verde já querem dizer descoberta e entrega */
+:root:root:not(.a11y-contrast) .pc .pc__tags li{background:color-mix(in srgb,var(--ink) 7%,transparent)!important;border-color:transparent!important;color:var(--ink-2)!important;font-size:14px;line-height:20px} /* neutras: azul e verde já querem dizer descoberta e entrega */
 :root:root .pc .pc__title{margin:0 0 8px!important;font-size:36px!important;line-height:42px!important}
 .pc__meta{margin:0;font-size:16px;line-height:24px;color:var(--ink-3)}
 .pc__steps{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
@@ -1965,7 +1965,7 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 .hx .hx__info .hx__bio{margin-bottom:64px!important}
 .hx .hx__tagline,.v2 .hx .hx__tagline{margin-bottom:8px!important}
 @media (max-width:760px),(max-height:740px){.hx .hx__info .hx__bio{margin-bottom:44px!important}}
-:root:root[data-theme=dark]:not(.a11y-contrast) .pc .pc__tags li{background:color-mix(in srgb,#fff 15%,transparent)!important;border-color:color-mix(in srgb,#fff 26%,transparent)!important;color:var(--ink)!important}
+:root:root[data-theme=dark]:not(.a11y-contrast) .pc .pc__tags li{background:color-mix(in srgb,#fff 8%,transparent)!important;border-color:transparent!important;color:var(--ink-2)!important}
 /* 311 · entrelinhas, sempre em múltiplos de 4 (as regras ficam juntas, na camada com round(); procure por "1.45em"): texto 12/16 · 14/20 · 16/24 · 18/28 · 20/28;
    títulos e textos grandes 20/24 · 24/28 · 28/32 · 32/36 · 36/40 · 40/44 · 44/48 · 48/52 · 56/64 · 80/88. A saudação é a única 1:1 (48/48 e 80/80).
    "Espaçamento de texto" ligado usa a escala mais aberta de sempre. */
