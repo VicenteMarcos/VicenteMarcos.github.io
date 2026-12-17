@@ -1939,7 +1939,8 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 :root .project-grid .pc>.pc__head{grid-column:2;grid-row:1;align-self:end}
 :root .project-grid .pc>.pc__more{grid-column:2;grid-row:2;align-self:start;justify-self:start;margin-top:20px}
 :root .project-grid .pc>.pc__steps{grid-column:1/-1;grid-row:3;margin:28px 0 0}
-.pc__theme{margin:0 0 8px;font-size:16px;line-height:24px;font-weight:700;color:var(--ink-3)}
+:root:root .pc .pc__tags{margin:0 0 12px;gap:6px}
+:root:root:not(.a11y-contrast) .pc .pc__tags li{background:color-mix(in srgb,var(--ink) 6%,transparent)!important;border-color:color-mix(in srgb,var(--ink) 24%,transparent)!important;color:var(--ink-2)!important;font-size:14px;line-height:20px} /* neutras: azul e verde já querem dizer descoberta e entrega */
 :root:root .pc .pc__title{margin:0 0 8px!important;font-size:36px!important;line-height:42px!important}
 .pc__meta{margin:0;font-size:16px;line-height:24px;color:var(--ink-3)}
 .pc__steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
@@ -1952,7 +1953,7 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 @media (hover:hover){:root:root .pc .pc__more:not(#_):hover{background:color-mix(in srgb,var(--acc2) 86%,var(--ink))!important}}
 :root:root.a11y-contrast .pc .pc__more:not(#_){background:var(--ink)!important;border-color:var(--ink)!important;color:var(--paper)!important}
 @media (max-width:760px){:root .project-grid .pc{grid-template-columns:minmax(0,1fr)}:root .project-grid .pc>:is(.pc__media,.pc__head,.pc__steps,.pc__more){grid-column:1;grid-row:auto;align-self:start}
-:root .project-grid .pc>.pc__media{margin-bottom:18px}.pc__theme{margin-bottom:4px}:root:root .pc .pc__title{margin-bottom:6px!important;font-size:26px!important;line-height:32px!important}
+:root .project-grid .pc>.pc__media{margin-bottom:18px}:root:root .pc .pc__tags{margin-bottom:10px}:root:root .pc .pc__title{margin-bottom:6px!important;font-size:26px!important;line-height:32px!important}
 :root .project-grid .pc>.pc__steps{margin-top:20px;grid-template-columns:minmax(0,1fr);gap:14px}.pc__step{padding:0 0 0 14px;border-top:0;border-left:4px solid var(--c)}.pc__step dd{font-size:16px;line-height:24px}}
 /* 309 · contato: título na mesma fonte dos demais */
 .contact-band h2,.v2 .contact-band h2{font-family:var(--display)!important}
