@@ -875,7 +875,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
 
 /* Home · ritmo do palco: até a metade do anel de progresso, uma "tela" de rolagem vale uma etapa; dali em diante a rolagem
    acelera aos poucos (até ~2,7× no fim). u(x): posição na história (0 a UNITS) para x de 0 a 1 do palco · len: rolagem total, em etapas. */
-window.mvSteps = [1, 2, 4, 5]; /* fases do hero que a rolagem percorre: dados → síntese → interfaces → resultados */
+window.mvSteps = [0, 1, 2, 4, 5]; /* fases do hero que a rolagem percorre: caos → dados → síntese → interfaces → resultados */
 window.mvPace = (function () {
   "use strict";
   var U0 = 2.5, T = 0.54;

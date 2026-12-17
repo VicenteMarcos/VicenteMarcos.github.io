@@ -27,7 +27,7 @@
        só sobe se o hero não couber na tela, e nunca a ponto de o nome encostar no menu */
     function relTop(el) { var y = 0; while (el && el !== hx) { y += el.offsetTop; el = el.offsetParent; } return y; }
     function layout() {
-      var vh = window.mvView.sm(); per = Math.round(vh * 0.36); /* abertura curta: os Cases chegam em cerca de três telas */
+      var vh = window.mvView.sm(); per = Math.round(vh * 0.32); /* abertura curta: os Cases chegam em cerca de três telas */
       var rest = pin.getBoundingClientRect().top + scrollY, nav = document.querySelector(".pill-nav"), navB = nav ? nav.getBoundingClientRect().bottom : 64;
       /* no fim da história tudo precisa caber na tela: se o hero não couber nem com o palco no ponto mais alto, ele diminui */
       var cv = stg.querySelector(".hx__canvas"), gapB = vh > 700 ? 24 : 16;
