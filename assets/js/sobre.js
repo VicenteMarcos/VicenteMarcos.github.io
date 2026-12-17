@@ -12,7 +12,7 @@
     ".ab-sec.section{padding:0 0 72px!important;border-top:0!important;overflow-x:clip}" +
     ".ab-sec .section-head{display:block;position:sticky;top:88px;z-index:3;margin:0!important;padding:28px 0 20px!important;border:0!important;opacity:1!important;transform:none!important;pointer-events:none}" +
     ".ab-sec .section-head::before{content:\"\"!important;display:block!important;position:absolute!important;top:0;left:calc(50% - 50vw);width:100vw;height:1px;background:var(--thumb-line)!important;transform:none!important;opacity:var(--ab-line,1)!important}" +
-    ".ab-sec .section-head h2{font-size:2.75rem!important;line-height:1.1!important;width:fit-content;transform-origin:0 50%}" +
+    ".ab-sec .section-head h2{font-size:2.75rem!important;width:fit-content;transform-origin:0 50%}" +
     ".ab-body{position:relative;margin:64px -60px 0;padding:0 60px 24px}.ab-sub{margin:0 0 32px!important;color:var(--ink-2);max-width:62ch}" +
     ".ab-body>:is(.services,.tl,.jrail){margin-top:0!important}.ab-body .tl__item:first-child{padding-top:0}" +
     ".ab-b{transition:none!important}.ab-body :is(a,button,[tabindex]){scroll-margin:240px 0 80px}.about-hero__grid{position:relative}" +
@@ -29,14 +29,14 @@
     while ((n = head.nextSibling)) body.appendChild(n);
     head.parentNode.appendChild(body); if (p) { p.className = "ab-sub"; body.insertBefore(p, body.firstChild); }
     return { s: s, head: head, title: head.querySelector("h2"), root: body, mask: body, own: false,
-      B: $(".ab-sub,.service,.tools-ed__row,.stp-rail,.tl__item", body).map(function (e) { return block(e, e.classList.contains("tl__item") ? ".tl__badge" : ".service__icon"); }) };
+      B: $(".ab-sub,.service,.ab-tools,.ab-flow,.tl__item", body).map(function (e) { return block(e, e.classList.contains("tl__item") ? ".tl__badge" : ".service__icon"); }) };
   });
   if (!SEC.length) return;
   SEC[SEC.length - 1].last = true; SEC[SEC.length - 1].s.setAttribute("data-ct", ""); if (!SEC[SEC.length - 1].s.id) SEC[SEC.length - 1].s.id = "formacao";
   /* o topo da página: sem título fixo; cada parágrafo e o retrato saem por conta própria sob o menu */
   if (hero) {
   var grid = hero.querySelector(".about-hero__grid"), text = grid.firstElementChild, face = grid.querySelector(".portrait");
-  var HB = $(".about-hero__title,.about-hero__lead,.about-hero__prose>p", text).map(function (e) { return block(e); });
+  var HB = $(".ab-id,.about-hero__title,.about-hero__lead,.ab-facts,.ab-cta", text).map(function (e) { return block(e); });
   if (face) { HB.push(block(face, ".portrait__img")); HB[HB.length - 1].face = true; }
   SEC.unshift({ s: hero, root: grid, mask: text, B: HB, top: true });
   }
@@ -81,8 +81,8 @@
       if (k < 0.002) {
         /* chegada: menor e desfocado na borda de baixo; nítido quando o topo do bloco passa de 70% da tela. Lado a lado, um depois do outro */
         var w = still || (S.top && !(b.face && phone)) ? 0 : 1 - ease((lg * 0.96 - c.top - (b.e.offsetLeft / Math.max(1, rr.width)) * (phone ? 0 : 90)) / (lg * 0.26));
-        var bl = w * (phone ? 1.8 : 2.5);
-        set(b.e, { filter: bl > 0.02 ? "blur(" + bl.toFixed(2) + "px)" : "", scale: w > 0.002 ? (1 - w * 0.2).toFixed(4) : "", translate: "", opacity: "", transformOrigin: w > 0.002 ? ox + "0" : "" });
+        var soft = tl ? 0.35 : 1, bl = w * (phone ? 1.8 : 2.5) * soft; /* experiência: entrada discreta, para ler logo */
+        set(b.e, { filter: bl > 0.02 ? "blur(" + bl.toFixed(2) + "px)" : "", scale: w > 0.002 ? (1 - w * 0.2 * soft).toFixed(4) : "", translate: "", opacity: "", transformOrigin: w > 0.002 ? ox + "0" : "" });
         if (b.fast) set(b.fast, { scale: w > 0.002 ? (1 - w * 0.12).toFixed(4) : "" });
         return;
       }
@@ -100,5 +100,7 @@
   ["prefschange", "load"].forEach(function (e) { addEventListener(e, setup); }); window.mvView.on(setup);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(setup);
   new MutationObserver(setup).observe(R, { attributes: true, attributeFilter: ["data-text"] });
+  /* abrir "Ver detalhes" muda a altura: avisa quem mede a página */
+  main.addEventListener("toggle", function () { dispatchEvent(new Event("resize")); draw(); }, true);
   setup();
 })();
