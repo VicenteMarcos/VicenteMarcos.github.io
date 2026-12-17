@@ -1995,6 +1995,10 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 :root .ab-x .tl__badge{width:48px;height:48px;border-radius:12px;margin:0;padding:0;opacity:1}
 :root .ab-x .tl__badge img{inset:4px 8px;width:calc(100% - 16px);height:calc(100% - 8px)} /* todos os logos: 8px livres de cada lado */
 :root .ab-x .tl__badge--compassiva img{transform:scale(1.212) translateX(-5.6%)} /* o arquivo tem margem própria e o círculo à direita do centro */
+/* todos os logos no mesmo tom, mais escuro que o branco puro; em telas comuns os traços finos (Digio e USP) ganham corpo para não parecerem de outra cor */
+:root:not([data-theme=dark]):not(.a11y-contrast) .ab-x .tl__badge img{opacity:.84}
+@media (max-resolution:1.5dppx){:root .ab-x .tl__badge:is(.tl__badge--digio,.tl__badge--usp) img{filter:brightness(0) invert(1) drop-shadow(0 0 .35px #fff) drop-shadow(0 0 .35px #fff)}
+:root[data-theme=dark] .ab-x .tl__badge:is(.tl__badge--digio,.tl__badge--usp) img{filter:brightness(0) drop-shadow(0 0 .35px #000) drop-shadow(0 0 .35px #000)}}
 .ab-x__o{margin:0;font-size:18px;color:var(--ultramarine)}.ab-x__p{margin:0;font-size:16px;color:var(--ink-3)}
 :root .ab-x .ab-x__t{margin:0;font-family:var(--display);font-size:24px!important;font-weight:700;color:var(--ink)}
 .ab-x__l{margin:12px 0 0;font-size:18px;color:var(--ink);max-width:60ch;text-wrap:pretty}
