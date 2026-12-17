@@ -45,7 +45,7 @@
     /* a palavra "Cases" faz o inverso da saída para o contato (contato.js): surge, ganha foco e avança — mesma opacidade, desfoque e escala */
     if (g < 0.999) { var k0 = 1 - ease(g); mine = true; set(title, { opacity: (1 - k0).toFixed(3), filter: "blur(" + (k0 * 10).toFixed(2) + "px)", scale: (1 - k0 * 0.3).toFixed(4) }); }
     else if (document.querySelector("[data-ct]") && !still && G.getBoundingClientRect().bottom - head.getBoundingClientRect().bottom < 190) {
-      /* fim da seção: "Cases" e a divisória dissolvem e recuam antes de "Sobre mim" chegar */
+      /* fim da seção: "Cases" e a divisória dissolvem e recuam antes da próxima seção, se houver uma entre os cases e o contato */
       var kz = ease(1 - (G.getBoundingClientRect().bottom - head.getBoundingClientRect().bottom - 30) / 160); mine = true; head.style.setProperty("--cs-line", (1 - kz).toFixed(3));
       set(title, { opacity: (1 - kz).toFixed(3), filter: "blur(" + (kz * 10).toFixed(2) + "px)", scale: (1 - kz * 0.3).toFixed(4) });
     }

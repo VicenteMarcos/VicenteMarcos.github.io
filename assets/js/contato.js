@@ -34,7 +34,7 @@
   function setup() {
     clear(); on = !(R.classList.contains("a11y-motion") || mq.matches); R.classList.toggle("ct-on", on); if (!on) return;
     vh = window.mvView.lg(); vw = R.clientWidth; L = Math.round(vh * 1.1);
-    var H = (parseFloat(getComputedStyle(head).top) || 88) + head.offsetHeight, ch = C.offsetHeight, early = last.offsetHeight * (vw <= 760 ? 0.3 : 0.42); if (S.id !== "projetos") early = Math.max(early, vw <= 760 ? 260 : 380); /* bloco baixo: evita um trecho vazio */
+    var H = (parseFloat(getComputedStyle(head).top) || 88) + head.offsetHeight, ch = C.offsetHeight, early = last.offsetHeight * (vw <= 760 ? 0.4 : 0.66); if (S.id !== "projetos") early = Math.max(early, vw <= 760 ? 260 : 380); /* bloco baixo: evita um trecho vazio */
     /* a faixa começa quando o último case já sumiu; os cases ganham o espaço de rolagem que a animação ocupa */
     var gs = G.style.scale; G.style.scale = ""; /* mede no tamanho final, mesmo se os cases ainda estiverem crescendo */
     var tail = G.parentNode.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom; G.style.scale = gs;

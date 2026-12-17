@@ -4,7 +4,7 @@
    Com "Pausar animações" ou prefers-reduced-motion, os títulos continuam fixos e o conteúdo só é cortado, sem efeito. */
 (function () {
   "use strict";
-  var R = document.documentElement, main = document.getElementById("main"), hero = main && main.querySelector(".about-hero"), auto = main ? [].slice.call(main.querySelectorAll(".ab-auto")) : []; if (!hero && !auto.length) return; /* .ab-auto: seção avulsa em outra página (ponte "Sobre mim" da inicial) */
+  var R = document.documentElement, main = document.getElementById("main"), hero = main && main.querySelector(".about-hero"), auto = main ? [].slice.call(main.querySelectorAll(".ab-auto")) : []; if (!hero && !auto.length) return; /* .ab-auto: seção avulsa em outra página */
   var $ = function (s, c) { return [].slice.call(c.querySelectorAll(s)); };
   var mq = matchMedia("(prefers-reduced-motion: reduce)"), phone = false, still = false, queued = false;
   var st = document.createElement("style");
@@ -29,7 +29,7 @@
     while ((n = head.nextSibling)) body.appendChild(n);
     head.parentNode.appendChild(body); if (p) { p.className = "ab-sub"; body.insertBefore(p, body.firstChild); }
     return { s: s, head: head, title: head.querySelector("h2"), root: body, mask: body, own: false,
-      B: $(".ab-sub,.service,.tools-ed__row,.stp-rail,.tl__item,.bridge__row", body).map(function (e) { return block(e, e.classList.contains("tl__item") ? ".tl__badge" : ".service__icon,.bridge__img"); }) };
+      B: $(".ab-sub,.service,.tools-ed__row,.stp-rail,.tl__item", body).map(function (e) { return block(e, e.classList.contains("tl__item") ? ".tl__badge" : ".service__icon"); }) };
   });
   if (!SEC.length) return;
   SEC[SEC.length - 1].last = true; SEC[SEC.length - 1].s.setAttribute("data-ct", ""); if (!SEC[SEC.length - 1].s.id) SEC[SEC.length - 1].s.id = "formacao";
