@@ -83,6 +83,15 @@
     return { acorda: acorda };
   };
 
+  /* Sobre: atrás dos pontos que giram em volta da foto, com a mesma opacidade sutil do topo da página inicial; dissolve antes da Experiência */
+  (function () {
+    var S = document.querySelector(".about-hero"), m, perto = true; if (!S) return;
+    var w = document.createElement("div"); w.className = "contorno contorno--sobre"; w.setAttribute("aria-hidden", "true"); S.insertBefore(w, S.firstChild);
+    m = window.mvCurvas({ caixa: w, alvo: S, inicio: 31, escuro: function () { return R.getAttribute("data-theme") === "dark"; }, vista: function () { return perto; } });
+    if (!m) { w.remove(); return; }
+    new IntersectionObserver(function (es) { perto = es[es.length - 1].isIntersecting; if (perto) m.acorda(); }).observe(w);
+  })();
+
   /* Contato: a faixa é escura nos dois temas. Monta só quando ela está chegando; o degradê e o grão continuam por baixo */
   var C = document.getElementById("contato"), perto = false, mapa; if (!C) return;
   new IntersectionObserver(function (es) {

@@ -1657,6 +1657,10 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 :root:root .pc .project-card__media .lx img{border-radius:0!important}
 :root:root .pc .project-card__media .lx__ly img{object-fit:fill}
 :root.a11y-contrast .contorno{display:none}
+/* topo da página Sobre: mesmas curvas e mesma opacidade do topo da página inicial depois da saudação (field.js) */
+.about-hero{position:relative}.about-hero>.container{position:relative;z-index:1}
+.contorno--sobre{position:absolute;z-index:0;inset:-96px 0 0;overflow:hidden;pointer-events:none;opacity:.28;-webkit-mask:linear-gradient(#000 62%,#0000);mask:linear-gradient(#000 62%,#0000)}
+:root[data-theme=dark] .contorno--sobre{opacity:.2}
 /* 313 · cases em perguntas e respostas: ficha técnica, depois cinco perguntas iguais em todos os cases, cada uma com a resposta curta em destaque.
    Cases só de pesquisa têm também a ficha da pesquisa, dentro de "Como investiguei?" */
 :root:root .case-qa .case3__head{padding-bottom:0;margin-bottom:0}:root:root .case-qa .case3__cover{margin-top:0;margin-bottom:56px}
