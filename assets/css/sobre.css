@@ -1,0 +1,42 @@
+/* Página Sobre (pt e en): topo centralizado, experiência em linha do tempo, contato e entrelinhas. Carregada depois de styles.css; não afeta as outras páginas. */
+@layer lh-rule{@supports (line-height:round(nearest,1px,4px)){*,::after,::before{line-height:round(nearest,calc(1.45em - clamp(0px,(1em - 20px)*1000,.33em)),4px)!important}:is(h1,h2,h3,h4),:is(h1,h2,h3,h4) *{line-height:max(20px,round(nearest,1.12em,4px))!important}:root:root:root:root .hx__name,:root:root:root:root .hx__name *{line-height:round(nearest,1em,4px)!important}:root:root:root:root .big{line-height:round(nearest,1.12em,4px)!important}:root:root:root:root .spec__row dt{line-height:16px!important}.a11y-spacing *,.a11y-spacing ::after,.a11y-spacing ::before{line-height:round(nearest,calc(1.85em - clamp(0px,(1em - 20px)*1000,.5em)),4px)!important}.a11y-spacing :is(h1,h2,h3,h4),.a11y-spacing :is(h1,h2,h3,h4) *{line-height:round(nearest,1.35em,4px)!important}:root:root:root:root.a11y-spacing .hx__name,:root:root:root:root.a11y-spacing .hx__name *{line-height:round(nearest,1.2em,4px)!important}}}
+/* 309 · contato: título na mesma fonte dos demais */
+.contact-band h2,.v2 .contact-band h2{font-family:var(--display)!important}
+:root.a11y-font .contact-band h2{font-family:inherit!important}
+@media (max-width:760px){.contact-band h2,.v2 .contact-band h2{font-size:32px!important;line-height:38px!important}}
+/* 312 · Sobre: resumo rápido e experiência em poucas linhas */
+/* topo centralizado: foto, frase, resumo, botões e três fatos */
+.ab-foto{overflow:hidden;width:176px;height:176px;margin:0 auto 24px;border-radius:50%;box-shadow:0 0 0 6px var(--paper),0 0 0 7px rgba(var(--ink-rgb),.18)}
+.ab-foto img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+:root:root .ab-top{display:grid;grid-template-columns:minmax(0,1fr);text-align:center;container-type:normal}:root:root .ab-top>*{max-width:none!important}
+:root:root .ab-top .about-hero__title{max-width:16em!important;margin:0 auto 16px!important;text-wrap:balance}
+:root:root .ab-top .about-hero__lead{max-width:36em!important;margin:0 auto!important;color:var(--ink-2)!important}
+.ab-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:40px 0 0;padding-top:24px;border-top:1px solid color-mix(in srgb,var(--ink) 18%,transparent);font-size:16px}
+.ab-facts dt{margin:0;color:var(--ink-3)}.ab-facts dd{margin:0;font-weight:700;color:var(--ink)}
+.ab-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 24px;margin:24px 0 0}
+.ab-cta a{display:inline-flex;align-items:center;min-height:48px;font-size:16px;font-weight:700}
+.ab-cta__p{gap:8px;padding:0 24px;border-radius:999px;background:var(--acc2);color:var(--paper)!important;text-decoration:none!important}
+.ab-cta__s{color:var(--acc2)!important;text-underline-offset:6px}
+@media (hover:hover){.ab-cta__p:hover{background:color-mix(in srgb,var(--acc2) 86%,var(--ink))}}
+:root.a11y-contrast .ab-cta__p{background:var(--ink)}
+.about-hero .about-hero__lead{font-size:20px!important;text-wrap:balance}
+/* experiência: linha do tempo de pontos · empresa e data · cargo e texto. Só o cargo em negrito; tudo alinhado à esquerda */
+.ab-x .ab-body{margin-top:16px}.ab-x .tl__items{padding-top:24px!important} /* respiro para os pontos do topo não serem cortados */
+:root .ab-x .tl--river .tl__items{padding-left:112px!important}
+:root .ab-x .tl__item{display:grid;grid-template-columns:232px minmax(0,1fr);gap:40px;max-width:none!important;padding:0 0 64px 16px!important;opacity:1!important}
+:root .ab-x .tl__item:last-child{padding-bottom:16px!important}
+.ab-x__s{display:flex;align-items:flex-start;gap:16px}
+:root .ab-x .tl__badge{width:48px;height:48px;border-radius:12px;margin:0;padding:0;opacity:1}
+:root .ab-x .tl__badge img{inset:4px 8px;width:calc(100% - 16px);height:calc(100% - 8px)} /* todos os logos: 8px livres de cada lado */
+:root .ab-x .tl__badge--compassiva img{transform:scale(1.212) translateX(-5.6%)} /* o arquivo tem margem própria e o círculo à direita do centro */
+.ab-x__o{margin:0;font-size:18px;color:var(--ultramarine)}.ab-x__p{margin:0;font-size:16px;color:var(--ink-3)}
+:root .ab-x .ab-x__t{margin:0;font-family:var(--display);font-size:24px!important;font-weight:700;color:var(--ink)}
+.ab-x__l{margin:12px 0 0;font-size:18px;color:var(--ink);max-width:60ch;text-wrap:pretty}
+.ab-x details{margin-top:8px}.ab-x summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:16px;font-weight:600;color:var(--acc2);list-style:none}
+.ab-x summary::-webkit-details-marker{display:none}.ab-x summary::after{content:"";width:8px;height:8px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;rotate:45deg}.ab-x details[open] summary::after{rotate:225deg;margin-top:4px}
+.ab-x details p{margin:0 0 12px;font-size:16px;color:var(--ink-2);max-width:66ch}
+@media (max-width:760px){.ab-foto{width:128px;height:128px;margin-bottom:16px}:root:root .ab-top .about-hero__title{margin-bottom:12px!important;font-size:36px!important;letter-spacing:-.02em!important}
+.about-hero .about-hero__lead{font-size:18px!important}.ab-facts{grid-template-columns:auto auto;justify-content:center;gap:4px 16px;margin-top:24px;padding-top:16px;text-align:left}.ab-facts>div{display:contents}.ab-cta{margin-top:20px}
+.ab-x .ab-body{margin-top:4px}.ab-x .tl__items{padding-top:20px!important}:root .ab-x .tl--river .tl__items{padding-left:36px!important}
+:root .ab-x .tl__item{grid-template-columns:minmax(0,1fr);gap:12px;padding:0 0 40px 12px!important}:root .ab-x .tl__badge{width:44px;height:44px}.ab-x__o{font-size:16px}
+:root .ab-x .ab-x__t{font-size:20px!important}.ab-x__l{margin-top:8px;font-size:16px}}

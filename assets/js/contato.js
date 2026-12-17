@@ -45,7 +45,11 @@
   function draw() {
     queued = false; if (!on) return;
     var p = cl(-track.getBoundingClientRect().top / L);
-    if (track.getBoundingClientRect().top > vh * 2) { set(C, { clipPath: "inset(100% 0 0 0)" }); return; }
+    if (track.getBoundingClientRect().top > vh * 2) {
+      set(C, { clipPath: "inset(100% 0 0 0)" }); R.classList.remove("ct-full"); head.style.setProperty("--ct-line", 1);
+      if (mine) { mine = false; set(title, { opacity: "", filter: "", scale: "" }); dispatchEvent(new Event("cases:title")); } /* salto do fim para longe: devolve o título */
+      return;
+    }
     /* "Cases" e a divisória: dissolvem, perdem o foco e recuam */
     var k = ease(p / 0.42);
     if (k > 0.001) { mine = true; set(title, { opacity: (1 - k).toFixed(3), filter: "blur(" + (k * 10).toFixed(2) + "px)", scale: (1 - k * 0.3).toFixed(4) }); }
