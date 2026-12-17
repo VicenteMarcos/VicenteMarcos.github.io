@@ -29,7 +29,7 @@
     while ((n = head.nextSibling)) body.appendChild(n);
     head.parentNode.appendChild(body); if (p) { p.className = "ab-sub"; body.insertBefore(p, body.firstChild); }
     return { s: s, head: head, title: head.querySelector("h2"), root: body, mask: body, own: false,
-      B: $(".ab-sub,.service,.ab-tools,.ab-flow,.tl__item", body).map(function (e) { return block(e, e.classList.contains("tl__item") ? ".tl__badge" : ".service__icon"); }) };
+      B: $(".ab-sub,.service,.ab-tools,.ab-flow,.tl__item,.ab-j,.ab-s", body).map(function (e) { return block(e, e.classList.contains("tl__item") ? ".tl__badge" : ".service__icon"); }) };
   });
   if (!SEC.length) return;
   SEC[SEC.length - 1].last = true; SEC[SEC.length - 1].s.setAttribute("data-ct", ""); if (!SEC[SEC.length - 1].s.id) SEC[SEC.length - 1].s.id = "formacao";
@@ -50,11 +50,11 @@
 
   function section(S) {
     var sr = S.s.getBoundingClientRect(), lg = window.mvView.lg(), sm = window.mvView.sm(); if (sr.top > lg + 200 || sr.bottom < -200) return;
-    var hr = S.head && S.head.getBoundingClientRect(), H = hr ? hr.bottom : phone ? 68 : 76, gap = S.top ? 28 : phone ? 36 : 64, rr = S.root.getBoundingClientRect();
+    var hr = S.head && S.head.getBoundingClientRect(), H = hr ? hr.bottom : phone ? 68 : 76, gap = S.top ? 28 : parseFloat(getComputedStyle(S.root).marginTop) || (phone ? 36 : 64), /* mesma distância que o primeiro bloco tem em repouso */ rr = S.root.getBoundingClientRect();
     if (S.title) {
       /* o título ganha foco ao chegar e faz o inverso quando a seção termina (na última, quem cuida da saída é contato.js) */
       var a = still ? 0 : 1 - ease((lg * 0.95 - hr.top) / (lg * 0.4)), z = still || S.last ? 0 : ease(1 - (rr.bottom - H) / (phone ? 110 : 150)), k = Math.max(a, z);
-      if (k > 0.001) { S.own = true; set(S.title, { opacity: (1 - k).toFixed(3), filter: "blur(" + (k * 10).toFixed(2) + "px)", scale: (1 - k * 0.3).toFixed(4) }); }
+      if (k > 0.001) { S.own = true; set(S.title, { opacity: (1 - Math.max(z, a * 0.6)).toFixed(3), filter: z > 0.001 ? "blur(" + (z * 10).toFixed(2) + "px)" : "", scale: (1 - Math.max(z * 0.3, a * 0.08)).toFixed(4) }); }
       else if (S.own) { S.own = false; set(S.title, { opacity: "", filter: "", scale: "" }); }
       if (!S.last) S.head.style.setProperty("--ab-line", (1 - z).toFixed(3));
     }
@@ -77,18 +77,18 @@
     }
     set(S.mask, { maskImage: m, webkitMaskImage: m });
     S.B.forEach(function (b, i) {
-      var c = I[i], o = still || c.go <= 0 ? 0 : cl((c.go + c.f - Math.min(gap, c.run)) / Math.max(160, c.h * 0.92 + c.f - c.hold)), k = o * (2 - o), tl = b.e.classList.contains("tl__item"), ox = tl || S.top && !b.face ? "0 " : "50% ";
+      var c = I[i], o = still || c.go <= 0 ? 0 : cl((c.go + c.f - Math.min(gap, c.run)) / Math.max(160, c.h * 0.92 + c.f - c.hold)), k = o * (2 - o), txt = !S.top && !b.e.matches(".service,.k-c"), ox = txt || S.top && !b.face ? "0 " : "50% "; /* txt: alinhado à esquerda, sem mudar de tamanho ao entrar */
       if (k < 0.002) {
         /* chegada: menor e desfocado na borda de baixo; nítido quando o topo do bloco passa de 70% da tela. Lado a lado, um depois do outro */
-        var w = still || (S.top && !(b.face && phone)) ? 0 : 1 - ease((lg * 0.96 - c.top - (b.e.offsetLeft / Math.max(1, rr.width)) * (phone ? 0 : 90)) / (lg * 0.26));
-        var soft = tl ? 0.35 : 1, bl = w * (phone ? 1.8 : 2.5) * soft; /* experiência: entrada discreta, para ler logo */
-        set(b.e, { filter: bl > 0.02 ? "blur(" + bl.toFixed(2) + "px)" : "", scale: w > 0.002 ? (1 - w * 0.2 * soft).toFixed(4) : "", translate: "", opacity: "", transformOrigin: w > 0.002 ? ox + "0" : "" });
+        var w = still || (S.top && !(b.face && phone)) ? 0 : 1 - ease((lg * 0.96 - c.top - (b.e.offsetLeft / Math.max(1, rr.width)) * (phone ? 0 : 90)) / (lg * (txt ? 0.12 : 0.26)));
+        var soft = S.top ? 1 : 0.3, bl = S.top ? w * 1.8 : 0; /* texto: chega só um pouco menor e nítido desde o início, para ler logo */
+        set(b.e, { filter: bl > 0.02 ? "blur(" + bl.toFixed(2) + "px)" : "", scale: w > 0.002 && !txt ? (1 - w * 0.2 * soft).toFixed(4) : "", translate: "", opacity: txt && w > 0.002 ? (1 - w * 0.5).toFixed(3) : "", transformOrigin: w > 0.002 ? ox + "0" : "" });
         if (b.fast) set(b.fast, { scale: w > 0.002 ? (1 - w * 0.12).toFixed(4) : "" });
         return;
       }
       var v = ease((o - (phone ? 0.5 : 0.28)) / (phone ? 0.42 : 0.6));
       set(b.e, {
-        filter: v > 0.002 ? "blur(" + (v * 10).toFixed(2) + "px)" : "", scale: (1 - k * (phone ? 0.24 : 0.16)).toFixed(4), translate: "0 " + (o * c.h * (phone ? 0.04 : 0.12)).toFixed(1) + "px",
+        filter: v > 0.002 ? "blur(" + (v * 10).toFixed(2) + "px)" : "", scale: (1 - k * (txt ? 0.06 : phone ? 0.24 : 0.16)).toFixed(4), translate: "0 " + (o * c.h * (phone ? 0.04 : 0.12)).toFixed(1) + "px",
         opacity: (1 - ease((o - (phone ? 0.5 : 0.36)) / (phone ? 0.48 : 0.6))).toFixed(3), transformOrigin: ox + (phone ? "70%" : "40%")
       });
       if (b.fast) set(b.fast, { scale: (1 - k * 0.14).toFixed(4) });
