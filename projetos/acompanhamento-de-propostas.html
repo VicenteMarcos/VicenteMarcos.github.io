@@ -2,6 +2,27 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
+  <script data-guarda>
+/* Se um estilo ou script não chegar (comum quando o celular recarrega a aba ao voltar do segundo plano), a página não fica
+   pela metade: espera encoberta, tenta buscar o arquivo de novo e recarrega assim que ele responde. Sem rede por 6 s, mostra o conteúdo. */
+(function () {
+  var R = document.documentElement, f = [], n = 0, t = 0, K = "mv-volta", S; try { S = sessionStorage; } catch (x) { S = { getItem: function () {}, setItem: function () {}, removeItem: function () {} }; }
+  /* guarda a altura da rolagem ao sair e a devolve depois da recuperação */
+  function anota() { if (!f.length && (document.visibilityState === "hidden" || this === window)) S.setItem(K + "-y", JSON.stringify([location.pathname, scrollY])); }
+  addEventListener("pagehide", anota); document.addEventListener("visibilitychange", anota);
+  var y0 = S.getItem(K + "-r"); if (y0 !== null && y0 !== undefined) { S.removeItem(K + "-r"); history.scrollRestoration = "manual"; addEventListener("load", function () { function vai() { scrollTo({ top: +y0, behavior: "instant" }); } vai(); requestAnimationFrame(vai); setTimeout(function () { history.scrollRestoration = "auto"; }, 1500); }); }
+  function falta(e) { var a = e.target, u = a && (a.tagName === "LINK" ? a.rel === "stylesheet" && a.href : a.tagName === "SCRIPT" && a.src); if (!u || new URL(u).origin !== location.origin) return;
+    f.push(u); if (f.length > 1) return; R.style.visibility = "hidden"; setTimeout(function () { R.style.visibility = ""; }, 6000); tenta(); }
+  function tenta() { clearTimeout(t); if (!f.length || document.hidden) return; n++;
+    Promise.all(f.map(function (u) { return fetch(u, { cache: "reload" }).then(function (r) { if (!r.ok) throw 0; }); })).then(function () {
+      var v = []; try { v = JSON.parse(S.getItem(K) || "[]").filter(function (x) { return Date.now() - x < 60000; }); if (v.length > 2) return; v.push(Date.now()); S.setItem(K, JSON.stringify(v));
+        var nt = performance.getEntriesByType("navigation")[0], sv = JSON.parse(S.getItem(K + "-y") || "[]"), nova = nt && nt.type === "navigate" && !document.wasDiscarded;
+        if (!(nova && location.hash)) S.setItem(K + "-r", !nova && sv[0] === location.pathname ? sv[1] : 0); } catch (x) { return; }
+      location.reload();
+    }, function () { t = setTimeout(tenta, Math.min(15000, 400 * Math.pow(2, n))); }); }
+  addEventListener("error", falta, true); addEventListener("online", tenta); document.addEventListener("visibilitychange", tenta); addEventListener("pageshow", tenta);
+})();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Onde está a minha proposta? · Marcos Vicente</title>
   <meta name="description" content="Estudo de caso de product design: da pesquisa com correspondentes bancários ao acompanhamento de propostas de um portal de crédito consignado.">
@@ -30,7 +51,7 @@
   <link rel="preload" href="../assets/fonts/lato-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/css/styles.css?v=4611f643">
-  <script src="../assets/js/prefs.js?v=3fe130b4"></script>
+  <script src="../assets/js/prefs.js?v=693d2e80"></script>
   <script src="../assets/js/grain.js?v=2c7b8b1b" defer></script>
 <script src="../assets/js/main.js?v=9c375229" defer></script>
   <script src="../assets/js/motion.js?v=dca6b39a" defer></script>

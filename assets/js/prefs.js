@@ -65,7 +65,7 @@ window.mvView = (function () {
   }
   apply();
   // Home: esconde a frase de abertura até a animação começar (só se houver movimento)
-  if (!prefs.motion && !(sysReduce && sysReduce.matches)) root.classList.add("hx-pre");
+  if (!prefs.motion && !(sysReduce && sysReduce.matches)) { root.classList.add("hx-pre"); setTimeout(function () { root.classList.remove("hx-pre"); }, 5000); } /* se a animação não chegar a começar, a frase aparece mesmo assim */
 
   // shared with the animation scripts
   window.mvPrefs = {
@@ -131,4 +131,17 @@ window.mvView = (function () {
     document.addEventListener("click", function (e) { if (!panel.hidden && !panel.contains(e.target) && !a11yBtn.contains(e.target)) close(false); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
+
+/* Cópia local do site (sw.js): ao voltar do segundo plano, a página recarrega inteira mesmo sem rede. Só no site publicado. */
+(function () {
+  if (!("serviceWorker" in navigator) || !/^(vicentemarcos\.github\.io|localhost)$/.test(location.hostname)) return;
+  addEventListener("load", function () {
+    navigator.serviceWorker.register("/sw.js").then(function () { return navigator.serviceWorker.ready; }).then(function (r) {
+      setTimeout(function () { /* depois da entrada, sem disputar a rede */
+        var L = performance.getEntriesByType("resource").map(function (x) { return x.name; }).filter(function (x) { return x.indexOf(location.origin + "/") === 0; });
+        if (r.active) r.active.postMessage({ guardar: [location.href].concat(L) });
+      }, 1500);
+    }).catch(function () {});
+  });
 })();

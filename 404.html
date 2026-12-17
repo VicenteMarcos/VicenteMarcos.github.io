@@ -2,6 +2,27 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
+  <script data-guarda>
+/* Se um estilo ou script não chegar (comum quando o celular recarrega a aba ao voltar do segundo plano), a página não fica
+   pela metade: espera encoberta, tenta buscar o arquivo de novo e recarrega assim que ele responde. Sem rede por 6 s, mostra o conteúdo. */
+(function () {
+  var R = document.documentElement, f = [], n = 0, t = 0, K = "mv-volta", S; try { S = sessionStorage; } catch (x) { S = { getItem: function () {}, setItem: function () {}, removeItem: function () {} }; }
+  /* guarda a altura da rolagem ao sair e a devolve depois da recuperação */
+  function anota() { if (!f.length && (document.visibilityState === "hidden" || this === window)) S.setItem(K + "-y", JSON.stringify([location.pathname, scrollY])); }
+  addEventListener("pagehide", anota); document.addEventListener("visibilitychange", anota);
+  var y0 = S.getItem(K + "-r"); if (y0 !== null && y0 !== undefined) { S.removeItem(K + "-r"); history.scrollRestoration = "manual"; addEventListener("load", function () { function vai() { scrollTo({ top: +y0, behavior: "instant" }); } vai(); requestAnimationFrame(vai); setTimeout(function () { history.scrollRestoration = "auto"; }, 1500); }); }
+  function falta(e) { var a = e.target, u = a && (a.tagName === "LINK" ? a.rel === "stylesheet" && a.href : a.tagName === "SCRIPT" && a.src); if (!u || new URL(u).origin !== location.origin) return;
+    f.push(u); if (f.length > 1) return; R.style.visibility = "hidden"; setTimeout(function () { R.style.visibility = ""; }, 6000); tenta(); }
+  function tenta() { clearTimeout(t); if (!f.length || document.hidden) return; n++;
+    Promise.all(f.map(function (u) { return fetch(u, { cache: "reload" }).then(function (r) { if (!r.ok) throw 0; }); })).then(function () {
+      var v = []; try { v = JSON.parse(S.getItem(K) || "[]").filter(function (x) { return Date.now() - x < 60000; }); if (v.length > 2) return; v.push(Date.now()); S.setItem(K, JSON.stringify(v));
+        var nt = performance.getEntriesByType("navigation")[0], sv = JSON.parse(S.getItem(K + "-y") || "[]"), nova = nt && nt.type === "navigate" && !document.wasDiscarded;
+        if (!(nova && location.hash)) S.setItem(K + "-r", !nova && sv[0] === location.pathname ? sv[1] : 0); } catch (x) { return; }
+      location.reload();
+    }, function () { t = setTimeout(tenta, Math.min(15000, 400 * Math.pow(2, n))); }); }
+  addEventListener("error", falta, true); addEventListener("online", tenta); document.addEventListener("visibilitychange", tenta); addEventListener("pageshow", tenta);
+})();
+  </script>
   <script>
     /* SITE_ROOT: leave empty to auto-detect a GitHub Pages *project* site
        (username.github.io/repo-name/). For a user site (username.github.io)
@@ -13,7 +34,7 @@
       document.write('<base href="' + root + '">' +
         '<link rel="icon" href="assets/icons/favicon.svg?v=65949ceb" type="image/svg+xml"><link rel="icon" href="assets/icons/favicon-32.png?v=e4ef045f" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=478e057a">' +
         '<link rel="stylesheet" href="assets/css/styles.css?v=4611f643">' +
-        '<scr' + 'ipt src="assets/js/prefs.js?v=3fe130b4"></scr' + 'ipt>' +
+        '<scr' + 'ipt src="assets/js/prefs.js?v=693d2e80"></scr' + 'ipt>' +
         '<scr' + 'ipt src="assets/js/main.js?v=9c375229" defer></scr' + 'ipt>');
     })();
   </script>
