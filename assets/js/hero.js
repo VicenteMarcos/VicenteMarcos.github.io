@@ -897,7 +897,11 @@
 
   function isData() { return Math.abs(t - 1) < 0.02; }
   var lastSpecs = null, lastOps = [1, 0, 0, 0, 0, 0], lastAmb = 0, LAST = 5;
+  /* a animação segue sozinha, em ciclo, mesmo sem rolagem. Na página inicial ela só espera o bloco aparecer (story.js) e usa as fases de mvSteps */
+  function waiting() { return !!window.mvStory && !window.mvStory.on; }
+  function nextStep() { var k = Math.round(t), q = window.mvSteps, i = q ? q.indexOf(k) : -1; return i < 0 ? (k >= LAST ? 0 : k + 1) : q[(i + 1) % q.length]; }
   function goTo(target, user) {
+    if (desc) desc.setAttribute("aria-live", user ? "polite" : "off"); // the automatic cycle is not read out by screen readers
     if (user && !reduce && !playing) { playing = true; syncPlay(); }
     target = clamp(target, 0, LAST);
     if (target >= 1 && !started) { started = true; syncPlay(); }
@@ -976,14 +980,15 @@
     }
     var dt = lastNow ? now - lastNow : 0; lastNow = now;
     flowStep(now);
-    if (!tw && (focusPause || drag >= 0 || !visible || document.hidden)) { holdUntil += dt; holdStart += dt; }
+    if (!tw && (focusPause || drag >= 0 || !visible || document.hidden || waiting())) { holdUntil += dt; holdStart += dt; }
     // state tween
     if (tw) {
       var f = clamp((now - tw.t0) / tw.dur, 0, 1);
       t = lerp(tw.from, tw.to, ease(f));
       if (f >= 1) { t = tw.to; tw = null; settle(); }
-    } else if (!window.mvStory /* na página inicial quem troca a fase é a rolagem (story.js) */ && playing && started && visible && !document.hidden && drag < 0 && !focusPause && now > holdUntil) {
-      goTo(Math.round(t) >= LAST ? 0 : Math.round(t) + 1, false);
+    } else if (!waiting() && playing && started && visible && !document.hidden && drag < 0 && !focusPause && now > holdUntil) {
+      if (window.mvStory) window.mvStory.auto = now;
+      goTo(nextStep(), false);
     }
 
     var k0 = Math.min(Math.floor(t), LAST - 1), fr = t - k0, A, B, ops = [], ambF;
