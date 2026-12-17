@@ -1972,6 +1972,8 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 /* topo centralizado: foto, frase, resumo, botões e três fatos */
 .ab-foto{position:relative;width:176px;height:176px;margin:0 auto 24px;touch-action:pan-y}
 .ab-foto .portrait__img{width:100%;max-width:none;height:100%;aspect-ratio:1;margin:0;border-radius:50%;object-position:50% 25%;pointer-events:none}
+:root:root .ab-foto .portrait__img{box-shadow:0 0 0 6px var(--card),0 0 0 7px color-mix(in srgb,var(--thumb-line) 45%,var(--card))!important} /* só o aro, sem sombra */
+:root:root[data-theme=dark] .ab-foto .portrait__img{box-shadow:0 0 0 6px var(--thumb-line),0 0 0 7px color-mix(in srgb,var(--ink) 22%,var(--thumb-line))!important}
 /* pontos e trilhas em volta da foto: área larga e baixa, que some antes de chegar ao título */
 .ab-foto .portrait__cst{--x:232px;--t:72px;--b:20px;inset:calc(-1*var(--t)) auto auto calc(-1*var(--x));width:calc(100% + 2*var(--x));height:calc(100% + var(--t) + var(--b));-webkit-mask:linear-gradient(90deg,#0000,#000 18%,#000 82%,#0000) intersect,linear-gradient(#0000,#000 14%,#000 92%,#0000);mask:linear-gradient(90deg,#0000,#000 18%,#000 82%,#0000) intersect,linear-gradient(#0000,#000 14%,#000 92%,#0000)}
 :root:root .ab-top{display:grid;grid-template-columns:minmax(0,1fr);gap:0;text-align:center;container-type:normal}:root:root .ab-top>*{max-width:none!important}
