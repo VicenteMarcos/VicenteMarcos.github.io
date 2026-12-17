@@ -502,8 +502,7 @@ mark{background:linear-gradient(transparent 55%,var(--lavender) 55%,var(--lavend
 @media (max-width:760px){.case3__track ol{display:flex;overflow-x:auto;gap:16px;scrollbar-width:none}.case3__track ol::-webkit-scrollbar{display:none}.case3__track li{flex:none;min-width:96px}.case3 .questions li>span{grid-template-columns:1fr;gap:4px}}
 .mo .rv{opacity:0;transform:translateY(16px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d, 0ms)}
 .mo .rv.in{opacity:1;transform:none}
-.mo .case3 blockquote.rv{transform:none;clip-path:inset(0 100%0 0);transition:clip-path .9s var(--ease),opacity .6s}
-.mo .case3 blockquote.rv.in{clip-path:inset(0 0 0 0)}
+/* citações entram como os outros blocos: com clip-path a 0 o navegador as considera fora da tela e elas nunca apareciam */
 .mo .case3__head>*{animation:mo-up .8s var(--ease) both}
 .mo .case3__head>:nth-child(2){animation-delay:.06s}
 .mo .case3__head>:nth-child(3){animation-delay:.12s}
@@ -523,7 +522,7 @@ svg circle.ix{transition:opacity .2s var(--ease),r .2s var(--ease)}
 .ch-tip{position:fixed;z-index:90;pointer-events:none;max-width:280px;background:var(--ink);color:var(--card);border-radius:8px;padding:8px 12px;font:500 var(--t-14)/1.35 var(--sans);box-shadow:0 10px 24px -10px rgba(0, 0, 0,.5);opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;--lh:1.35}
 .ch-tip.on{opacity:1;transform:none}
 .ch-tip b{display:block;font-weight:700;margin-bottom:4px}
-@media (prefers-reduced-motion:reduce){.mo .case3 blockquote.rv,.mo .rv{opacity:1;transform:none;clip-path:none;transition:none}.mo .case3__cover img,.mo .case3__head>*{animation:none}.mo .ch-anim *{transition:none!important;transform:none!important;opacity:1!important}}
+@media (prefers-reduced-motion:reduce){.mo .rv{opacity:1;transform:none;clip-path:none;transition:none}.mo .case3__cover img,.mo .case3__head>*{animation:none}.mo .ch-anim *{transition:none!important;transform:none!important;opacity:1!important}}
 .hx-ax{font-size:var(--t-24);fill:var(--ink-2)}
 .hx-glyph{fill:none;stroke:var(--ink);stroke-width:1.8}
 .hx-num{font-family:var(--mono);font-weight:400;font-size:var(--t-18);fill:var(--ink-2)}
