@@ -2012,3 +2012,16 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 .ab-x .ab-body{margin-top:4px}.ab-x .tl__items{padding-top:20px!important}:root .ab-x .tl--river .tl__items{padding-left:36px!important}
 :root .ab-x .tl__item{grid-template-columns:minmax(0,1fr);gap:12px;padding:0 0 40px 12px!important}:root .ab-x .tl__badge{width:44px;height:44px}.ab-x__o{font-size:16px}
 :root .ab-x .ab-x__t{font-size:20px!important}.ab-x__l{margin-top:8px;font-size:16px}}
+/* 313 · cases em perguntas e respostas: ficha técnica, depois cinco perguntas iguais em todos os cases, cada uma com a resposta curta em destaque.
+   Cases só de pesquisa têm também a ficha da pesquisa, dentro de "Como investiguei?" */
+:root:root .case-qa .case3__head{padding-bottom:0;margin-bottom:0}:root:root .case-qa .case3__cover{margin-top:0;margin-bottom:56px}
+:root:root .case-qa .ficha{margin-top:40px;margin-bottom:48px}:root:root .case-qa .ficha__h{margin:0 0 16px!important;font-family:var(--sans)!important;font-size:16px!important;font-weight:700;letter-spacing:0!important;color:var(--ink)}
+:root:root .case-qa .ficha__d{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 32px;margin:0;padding-top:20px;border-top:1px solid color-mix(in srgb,var(--ink) 18%,transparent)}
+:root:root .case-qa .ficha__d dt{margin:0 0 4px;font-size:16px;color:var(--ink-3)}:root:root .case-qa .ficha__d dd{margin:0;font-size:16px;font-weight:600;color:var(--ink);text-wrap:pretty}
+:root:root .case-qa .ficha--p{margin:0 0 40px;padding:24px;border-radius:16px;background:color-mix(in srgb,var(--ultramarine) 9%,transparent)}:root:root .case-qa .ficha--p .ficha__h{color:var(--ultramarine)}:root:root .case-qa .ficha--p .ficha__d{grid-template-columns:repeat(3,minmax(0,1fr))}
+:root:root .case-qa .step{display:block}:root:root .case-qa .step__side{position:static;max-width:860px;margin-bottom:32px}:root:root .case-qa .step__main{max-width:860px;border:0;padding-left:0}
+:root:root .case-qa .step__side h2{margin:0;font-family:var(--sans)!important;font-size:24px!important;font-weight:600;letter-spacing:0!important;color:var(--ultramarine)}
+:root:root .case-qa .step__a{max-width:none;margin:8px 0 0;font-family:var(--display);font-size:40px;font-weight:700;letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
+@media (max-width:760px){:root:root .case-qa .case3__cover{margin-bottom:32px}:root:root .case-qa .ficha{margin-top:24px;margin-bottom:32px}:root:root .case-qa .ficha__h{margin-bottom:12px!important}:root:root .case-qa .ficha--p{margin:0 0 32px;padding:16px}
+:root:root .case-qa .ficha .ficha__d{grid-template-columns:minmax(0,1fr);gap:12px;padding-top:16px}:root:root .case-qa .ficha__d>div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px}:root:root .case-qa .ficha__d dt{margin:0}
+:root:root .case-qa .step__side h2{font-size:18px!important}:root:root .case-qa .step__a{font-size:28px}}
