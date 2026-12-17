@@ -18,6 +18,9 @@
     "@media (max-width:760px){#projetos .section-head{top:80px;padding:16px 0 12px!important}#projetos .project-grid{margin:44px -24px -40px!important;padding:0 24px 40px}}";
   document.head.appendChild(st);
 
+  /* máscara toda opaca: a lista já nasce com máscara, porque há navegador que demora a aplicar a primeira quando ela surge no meio da rolagem */
+  var OPEN = "linear-gradient(to bottom,rgba(0,0,0,0) -3px,rgba(0,0,0,0.5) -2px,rgba(0,0,0,1) -1px)";
+
   function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function ease(x) { x = cl(x); return x * x * (3 - 2 * x); }
   function set(e, o) { for (var k in o) if (e.style[k] !== o[k]) e.style[k] = o[k]; }
@@ -51,7 +54,7 @@
     }
     else if (mine) { mine = false; head.style.removeProperty("--cs-line"); set(title, { opacity: "", filter: "", scale: "" }); }
     set(G, { scale: g < 0.999 ? (0.84 + 0.16 * g).toFixed(4) : "", transformOrigin: g < 0.999 ? "50% 0" : "" });
-    if (g < 0.999) { set(G, { maskImage: "none", webkitMaskImage: "none" }); 
+    if (g < 0.999) { set(G, { maskImage: OPEN, webkitMaskImage: OPEN });
       /* até o gatilho os cases ficam levemente desfocados; o primeiro ganha foco na primeira metade do snap, os de baixo esperam a vez */
       P.forEach(function (p, i) { thumb(i, i ? 1 : 1 - g); var bl = soft(i ? 1 : 1 - ease(g / 0.5)); set(p, { filter: bl && p.getBoundingClientRect().top < innerHeight + 60 ? bl : "", scale: i ? small(1) : "", translate: "", opacity: "", transformOrigin: i ? "50% 0" : "" }); }); return; }
     var H = head.getBoundingClientRect().bottom, gt = G.getBoundingClientRect().top, gap = phone ? 44 : 88;
@@ -62,10 +65,10 @@
     var act = -1, info = P.map(function (p, i) {
       var h = p.offsetHeight, top = p.parentNode.getBoundingClientRect().bottom - h, run = Math.max(0, H + gap - top), hold = Math.max(0, H + gap + h - window.mvView.sm() * 0.85), go = Math.max(0, run - hold);
       if (run > 0.5) act = i;
-      return { h: h, top: top, run: run, hold: hold, go: go, f: Math.min(phone ? 250 : 340, Math.min(gap, run) + go * 1.6) };
+      return { h: h, top: top, run: run, hold: hold, go: go, f: Math.min(phone ? 250 : 340, gap + go * 1.6) };
     });
     /* dissolver: máscara só sobre o case que está saindo; o de baixo fica inteiro até chegar a vez dele */
-    var m = "none";
+    var m = OPEN; if (act < 0 && !still) act = 0; /* em repouso a dissolução já vai até a borda do primeiro case: o degradê aparece desde o primeiro pixel de rolagem */
     if (act >= 0) {
       var base = H - gt, A = info[act], free = still ? 0 : Math.min(10, A.run * 0.8) + Math.min(phone ? 26 : 54, A.go * 0.8), far = still ? 0 : A.f, mid = free + (far - free) * 0.42;
       var nx = P[act + 1] ? P[act + 1].parentNode.getBoundingClientRect().top - H : 1e6;
