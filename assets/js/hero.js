@@ -11,7 +11,7 @@
   var reduce = window.mvPrefs ? window.mvPrefs.reduce() : !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var dark = !!(window.mvPrefs && window.mvPrefs.dark());
   // dark mode: navy/ink marks would vanish on the dark page, so lift dark colours toward a pale blue
-  var OLV_DK = [181, 204, 106], FRB_DK = [240, 195, 78];
+  var OLV_DK = [72, 214, 204], FRB_DK = [185, 212, 77];
   function toneArr(c) { // the colour as drawn: contrast colours swap to their dark-page versions; blues are lifted
     if (dark && c.k === "hi") return OLV_DK;
     if (dark && c.k === "act") return FRB_DK;
@@ -21,7 +21,7 @@
     return [c[0] + (214 - c[0]) * k, c[1] + (228 - c[1]) * k, c[2] + (240 - c[2]) * k];
   }
   // instead of transparency, data marks fade by moving their colour toward the page background (always fully opaque)
-  function toBg(c, w) { var t = toneArr(c), b = dark ? [14, 28, 41] : [243, 239, 234], o = [lerp(t[0], b[0], w), lerp(t[1], b[1], w), lerp(t[2], b[2], w)]; o.raw = true; return o; }
+  function toBg(c, w) { var t = toneArr(c), b = dark ? [22, 26, 44] : [239, 239, 243], o = [lerp(t[0], b[0], w), lerp(t[1], b[1], w), lerp(t[2], b[2], w)]; o.raw = true; return o; }
   var PT_FADE = 0.6; // data points never move more than 60% toward the page colour, so every point stays minimally visible
   function desat(o, k) { var g = 0.299 * o[0] + 0.587 * o[1] + 0.114 * o[2], d = [lerp(o[0], g, k), lerp(o[1], g, k), lerp(o[2], g, k)]; d.raw = true; return d; }
   function tone(c) { var t = toneArr(c); return "rgb(" + Math.round(t[0]) + "," + Math.round(t[1]) + "," + Math.round(t[2]) + ")"; }
@@ -132,20 +132,20 @@
   function fill(t, o) { return t.replace(/\{(\w+)\}/g, function (_, k) { return o[k]; }); }
 
   /* ---------------- palette & geometry ---------------- */
-  var INK = [16, 39, 59], VIOLET = [11, 72, 117], LAV = [95, 143, 183], LAV2 = [175, 198, 216], SIENNA = [158, 189, 214], PEACH = [172, 198, 219], SUN = [172, 198, 219], PAPER = [250, 248, 245];
-  var OLV = [122, 148, 48], FRB = [196, 145, 15]; OLV.k = "hi"; FRB.k = "act"; // verde-oliva = dado em destaque · amarelo ouro = ação
+  var INK = [31, 35, 63], VIOLET = [49, 58, 153], LAV = [116, 134, 215], LAV2 = [185, 194, 225], SIENNA = [172, 184, 227], PEACH = [184, 194, 229], SUN = [184, 194, 229], PAPER = [248, 248, 250];
+  var OLV = [18, 155, 146], FRB = [139, 164, 5]; OLV.k = "hi"; FRB.k = "act"; // verde-oliva = dado em destaque · amarelo ouro = ação
   // tonal ladders of the three base colours (dark → light); olive and amarelo ouro variants carry their dark-page colour
   function tn(c, d) { c.dk = d; return c; }
   // seven tones per base colour, from very dark to very light; each carries its own dark-page version
   function ladder(a, b, da, db) { var out = []; for (var q = 0; q < 7; q++) { var f = q / 6; out.push(tn([lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)], [lerp(da[0], db[0], f), lerp(da[1], db[1], f), lerp(da[2], db[2], f)])); } return out; }
   var SHADES = [
-    ladder([11, 72, 117], [200, 218, 232], [58, 104, 146], [216, 231, 243]),
-    ladder([86, 107, 22], [222, 230, 192], [104, 130, 36], [228, 238, 198]),
-    ladder([150, 108, 8], [245, 228, 180], [196, 150, 40], [250, 232, 186])
+    ladder([49, 58, 153], [210, 215, 236], [78, 94, 179], [224, 228, 247]),
+    ladder([3, 112, 105], [189, 235, 230], [6, 135, 128], [194, 243, 238]),
+    ladder([104, 123, 0], [221, 235, 180], [143, 167, 37], [225, 240, 186])
   ];
   function shade(h, i) { return SHADES[h][((i * 5) % 7 + 7) % 7]; }
   var GROUP_C = [OLV, LAV, FRB]; // high · mid · low satisfaction (low = where to act)
-  var TEAL = [175, 198, 216], CORAL = [163, 180, 195], OCHRE = [121, 136, 149];
+  var TEAL = [185, 194, 225], CORAL = [172, 177, 199], OCHRE = [129, 133, 152];
   var RING_C = [VIOLET, TEAL, SIENNA, OLV, SUN, LAV, FRB];
   var AMB = 216, ambLim = 216;
   var vb = { x: -10, y: -5, w: 660, h: 515 };
@@ -456,9 +456,9 @@
   var BUL = [[0.92, 0.80], [0.78, 0.70], [0.64, 0.72], [0.86, 0.75]]; // C: actual, target (0–1)
   var WF = [0.46, 0.12, 0.08, 0.06, 0.05];
   // dark mode: a ladder of distinct blues (light enough that tone() barely shifts them): base · four improvements, each a step lighter · total
-  var WF_BASE_DK = [52, 88, 122]; WF_BASE_DK.raw = true; // first bar: deepest blue of the ladder (kept as is, not lifted by tone())
+  var WF_BASE_DK = [67, 80, 148]; WF_BASE_DK.raw = true; // first bar: deepest blue of the ladder (kept as is, not lifted by tone())
   var WF_TOT = OLV, WF_TOT_DK = OLV; // total = dado em destaque (verde-oliva)
-  var WF_DK = [WF_BASE_DK, [95, 143, 183], [118, 160, 198], [140, 179, 213], [163, 199, 229], WF_TOT_DK];                         // D: baseline + four improvements
+  var WF_DK = [WF_BASE_DK, [116, 134, 215], [135, 152, 222], [157, 172, 231], [180, 193, 243], WF_TOT_DK];                         // D: baseline + four improvements
   var FUN_W = [1, 0.72, 0.52, 0.38, 0.28];
   var GAUGE = [0.85, 0.7, 0.58];
   var COH_B = [1, 0.6, 0.42, 0.32, 0.26, 0.22], COH_A = [1, 0.78, 0.66, 0.58, 0.53, 0.5];
@@ -533,7 +533,7 @@
         s2 = sp(gx + 70 * Math.cos(ang), 290 - 70 * Math.sin(ang), 12 * zz, 28 * zz, 6, 90 - ang * 180 / Math.PI, on ? VIOLET : INK, on ? 1 : 0.1);
       } else if (MEASURE === "G") { // investment vs. return, built from coins
         if (k < 4) s2 = sp(210, 392 - k * 15, 60, 14, 7, 0, LAV2, 1);
-        else if (k < 22) { var ci = k - 4, drop = reduce ? 0 : Math.max(0, Math.sin(NOW / 900 - ci * 0.5)) * (ci === 17 ? 10 : 0); s2 = sp(430, 392 - ci * 15 - drop, 60, 14, 7, 0, ci % 2 ? VIOLET : [47, 106, 153], 1); }
+        else if (k < 22) { var ci = k - 4, drop = reduce ? 0 : Math.max(0, Math.sin(NOW / 900 - ci * 0.5)) * (ci === 17 ? 10 : 0); s2 = sp(430, 392 - ci * 15 - drop, 60, 14, 7, 0, ci % 2 ? VIOLET : [77, 93, 192], 1); }
         else s2 = k === 22 ? sp(210, 432, 70, 10, 5, 0, INK, 0.4) : sp(430, 432, 70, 10, 5, 0, INK, 0.4);
       } else if (MEASURE === "H") { // cohort retention grid: rows after launch hold on longer
         var row = Math.floor(k / 6), cl = k % 6, aft2 = row >= 2, v = (aft2 ? COH_A : COH_B)[cl] * (reduce ? 1 : 1 - 0.04 * Math.max(0, Math.sin(NOW / 800 - cl * 0.6)));
@@ -611,7 +611,7 @@
     if (typeof v !== "string" || document.documentElement.classList.contains("a11y-contrast")) return v;
     var m = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(v), c;
     if (m) c = [+m[1], +m[2], +m[3]]; else { m = /^#([0-9a-f]{6})$/i.exec(v); if (!m) return v; var x = parseInt(m[1], 16); c = [x >> 16, (x >> 8) & 255, x & 255]; }
-    var bg = dark ? [14, 28, 41] : [243, 239, 234], l = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+    var bg = dark ? [22, 26, 44] : [239, 239, 243], l = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
     var chroma = Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]);
     if ((!dark && l > 0.86) || (dark && l < 0.3 && chroma < 56) || Math.abs(c[0] - bg[0]) + Math.abs(c[1] - bg[1]) + Math.abs(c[2] - bg[2]) < 40) return v; /* panels and page-coloured marks stay flat */
     var key = (dark ? "d" : "l") + Math.round(c[0] / 3) + "_" + Math.round(c[1] / 3) + "_" + Math.round(c[2] / 3);
@@ -663,7 +663,7 @@
       if (reduce) { m.vx = m.vy = 0; } else { m.vx = m.vx * 0.8 + (cx - m.x) * 0.2; m.vy = m.vy * 0.8 + (cy - m.y) * 0.2; }
       m.x = cx; m.y = cy;
       var v = Math.sqrt(m.vx * m.vx + m.vy * m.vy), vs = Math.min(1, v / 8), mx = v ? m.vx / v : 0, my = v ? m.vy / v : 0;
-      var fl = (vs > 0.02 ? "brightness(" + (1 + 0.03 * vs).toFixed(3) + ") opacity(" + (1 - 0.08 * vs).toFixed(3) + ") drop-shadow(" + mvF(mx * vs * k) + "px " + mvF(my * vs * k) + "px 0 rgba(255,255,255," + (hia * vs).toFixed(3) + ")) " : "") +
+      var fl = (vs > 0.02 ? "brightness(" + (1 + 0.03 * vs).toFixed(3) + ") opacity(" + (1 - 0.08 * vs).toFixed(3) + ") drop-shadow(" + mvF(mx * vs * k) + "px " + mvF(my * vs * k) + "px 0 rgba(255, 255, 255," + (hia * vs).toFixed(3) + ")) " : "") +
         "drop-shadow(" + mvF(-mx * 3 * vs * k) + "px " + mvF((1 - my * 3 * vs) * k) + "px " + mvF((1.5 + 2 * vs) * k) + "px rgba(" + sh + "," + (sha * (1 - 0.35 * vs)).toFixed(3) + "))"; /* no pico de velocidade a sombra fica mais clara, não mais forte */
       if (e._mv !== fl) { e.style.filter = fl; e._mv = fl; }
     }
@@ -1053,7 +1053,7 @@
       // (the page, or the phone screen in the screen state)
       if (oo >= 0.995 || oo <= 0.01) { n.setAttribute("fill", tone(cc)); n.setAttribute("fill-opacity", oo <= 0.01 ? "0" : "1"); }
       else {
-        var pg0 = dark ? [14, 28, 41] : [243, 239, 234], sc0 = dark ? [28, 51, 73] : [255, 255, 255], f4 = ops[4] || 0;
+        var pg0 = dark ? [22, 26, 44] : [239, 239, 243], sc0 = dark ? [42, 47, 77] : [255, 255, 255], f4 = ops[4] || 0;
         var bgm = [lerp(pg0[0], sc0[0], f4), lerp(pg0[1], sc0[1], f4), lerp(pg0[2], sc0[2], f4)], tc = toneArr(cc);
         n.setAttribute("fill", "rgb(" + Math.round(lerp(bgm[0], tc[0], oo)) + "," + Math.round(lerp(bgm[1], tc[1], oo)) + "," + Math.round(lerp(bgm[2], tc[2], oo)) + ")");
         n.setAttribute("fill-opacity", "1");

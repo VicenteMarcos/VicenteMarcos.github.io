@@ -17,7 +17,7 @@
   var CW = 32, CH = 18, ck = document.createElement("canvas"); ck.width = CW; ck.height = CH;
   var cg = ck.getContext("2d"), cd = cg.createImageData(CW, CH);
   // monochrome: a single shade of the page colour (light: a touch darker than the paper; dark: a touch lighter than the navy)
-  var SHADES = { light: [[206, 199, 190], [206, 199, 190], [206, 199, 190], [206, 199, 190]], dark: [[32, 56, 80], [32, 56, 80], [32, 56, 80], [32, 56, 80]] };
+  var SHADES = { light: [[199, 199, 205], [199, 199, 205], [199, 199, 205], [199, 199, 205]], dark: [[46, 52, 85], [46, 52, 85], [46, 52, 85], [46, 52, 85]] };
 
   function rng(s) { return function () { s |= 0; s = s + 0x6d2b79f5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   var R = rng(11), PERM = new Uint8Array(512), VAL = new Float32Array(256);
@@ -34,7 +34,7 @@
   function isDark() { return root.getAttribute("data-theme") === "dark"; }
   var tile = null, pat = null, tileDark = null;
   function makeTile() { // grain in a darker shade of the page background
-    var dark = isDark(), c = dark ? [4, 11, 18] : [206, 199, 190]; // just a shade off the page colour
+    var dark = isDark(), c = dark ? [8, 10, 20] : [199, 199, 205]; // just a shade off the page colour
     tile = document.createElement("canvas"); tile.width = tile.height = TILE;
     var tg = tile.getContext("2d"), id = tg.createImageData(TILE, TILE), d = id.data, r = rng(3);
     for (var i = 0; i < TILE * TILE; i++) { d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2]; d[i * 4 + 3] = (0.16 + 0.84 * Math.pow(r(), 2.2)) * 255; } // every grain dot keeps some colour, so it never melts into the page

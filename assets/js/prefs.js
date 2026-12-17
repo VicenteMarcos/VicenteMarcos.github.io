@@ -61,7 +61,7 @@ window.mvView = (function () {
     root.classList.toggle("a11y-guide", !!prefs.guide);
     root.classList.toggle("a11y-cursor", !!prefs.cursor);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#0e1c29" : "#f3efea");
+    if (meta) meta.setAttribute("content", dark ? "#161a2c" : "#efeff3");
   }
   apply();
   // Home: esconde a frase de abertura até a animação começar (só se houver movimento)

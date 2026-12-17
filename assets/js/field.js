@@ -5,7 +5,7 @@
    Inspirado em ui.wensity.com/blocks/motion/animated-background-with-noise-field. */
 (function () {
   var R = document.documentElement;
-  var C = { pal: { l: ["#f3efea", "#8fb2d1", "#e2c587", "#b7cf93"], d: ["#0e1c29", "#24557f", "#6e5420", "#3f6a35"] }, speed: 0.15, scale: 1.8, warp: 0.65, amt: 0.55, grain: 0.07, vig: 0.25, mouse: 1 };
+  var C = { pal: { l: ["#efeff3", "#9eace2", "#bed086", "#84d5cd"], d: ["#161a2c", "#3d4aa0", "#515e1e", "#066c66"] }, speed: 0.15, scale: 1.8, warp: 0.65, amt: 0.55, grain: 0.07, vig: 0.25, mouse: 1 };
   var still = function () { return R.classList.contains("a11y-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches || (window.mvPrefs && window.mvPrefs.reduce && window.mvPrefs.reduce()); };
 
   var VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";

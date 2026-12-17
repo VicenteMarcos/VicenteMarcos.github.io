@@ -9,12 +9,12 @@
   // identity palette: tonal ladders of blue (base), olive and amarelo ouro, each tone with its dark-page version (same as the home hero)
   function ladder(a, b, da, db) { var out = []; for (var q = 0; q < 7; q++) { var f = q / 6; out.push({ l: [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)], d: [lerp(da[0], db[0], f), lerp(da[1], db[1], f), lerp(da[2], db[2], f)] }); } return out; }
   var SHADES = [
-    ladder([11, 72, 117], [200, 218, 232], [58, 104, 146], [216, 231, 243]),
-    ladder([86, 107, 22], [222, 230, 192], [104, 130, 36], [228, 238, 198]),
-    ladder([150, 108, 8], [245, 228, 180], [196, 150, 40], [250, 232, 186])
+    ladder([49, 58, 153], [210, 215, 236], [78, 94, 179], [224, 228, 247]),
+    ladder([3, 112, 105], [189, 235, 230], [6, 135, 128], [194, 243, 238]),
+    ladder([104, 123, 0], [221, 235, 180], [143, 167, 37], [225, 240, 186])
   ];
   // marks fade by moving toward the page colour, never by transparency
-  function col(c, w, dk) { var s = dk ? c.d : c.l, b = dk ? [14, 28, 41] : [243, 239, 234]; return "rgb(" + Math.round(lerp(s[0], b[0], w)) + "," + Math.round(lerp(s[1], b[1], w)) + "," + Math.round(lerp(s[2], b[2], w)) + ")"; }
+  function col(c, w, dk) { var s = dk ? c.d : c.l, b = dk ? [22, 26, 44] : [239, 239, 243]; return "rgb(" + Math.round(lerp(s[0], b[0], w)) + "," + Math.round(lerp(s[1], b[1], w)) + "," + Math.round(lerp(s[2], b[2], w)) + ")"; }
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6d2b79f5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, f) { return a + (b - a) * f; }
@@ -44,12 +44,12 @@
     function head() { if (p < 0) return lerp(ys[0] - 60, ys[0], p + 1); var k = Math.min(Math.floor(p), ys.length - 1), f = p - k; return k >= ys.length - 1 ? ys[k] : lerp(ys[k], ys[k + 1], ease(f)); }
 
     function render(now) {
-      var t = reduce ? 0 : now / 1000, dk = isDark(), NAVY = dk ? "#a6c8e6" : "#1d5a89", LIGHT = dk ? "#2c4357" : "#d6cbbd";
+      var t = reduce ? 0 : now / 1000, dk = isDark(), NAVY = dk ? "#b5c2f3" : "#3f4caf", LIGHT = dk ? "#353e68" : "#ccccd5";
       p = reduce ? tp : p + (tp - p) * .12;
       g.clearRect(0, 0, W, H);
       var top = ys[0] - 70, bot = ys[mainN - 1], last = ys[ys.length - 1], span = bot - top, hy = head(), maxA = W * .46;
       // rail
-      g.fillStyle = dk ? "rgba(223,232,239,.14)" : "rgba(16,39,59,.1)"; g.fillRect(lx - 1, ys[0], 2, bot - ys[0]);
+      g.fillStyle = dk ? "rgba(228, 230, 241,.14)" : "rgba(31, 35, 63,.1)"; g.fillRect(lx - 1, ys[0], 2, bot - ys[0]);
       // the river runs the whole length: widest scatter at the top (most recent), a single file at the bottom (oldest).
       // Points above the reading position are in colour; the stretch still to read stays pale.
       var rtop = ys[0] - 40, rspan = bot - rtop;
@@ -66,17 +66,17 @@
       // earlier experience: same continuous rail, but grey and quieter (small grey nodes, a few slow grey points, no palette)
       if (last > bot) {
         var sEnd = last, GREY = dk ? [111, 130, 148] : [150, 156, 162];
-        g.fillStyle = dk ? "rgba(223,232,239,.10)" : "rgba(16,39,59,.08)"; g.fillRect(lx - 1, bot, 2, sEnd - bot);
+        g.fillStyle = dk ? "rgba(228, 230, 241,.10)" : "rgba(31, 35, 63,.08)"; g.fillRect(lx - 1, bot, 2, sEnd - bot);
         for (var j = 0; j < 14; j++) { var yy = bot + 20 + ((j * 0.137 + t * .01) % 1) * (sEnd - bot - 10), xx = lx + Math.sin(j * 2.3 + t * .6) * 5;
           g.fillStyle = "rgba(" + GREY.join(",") + "," + (dk ? .45 : .5) + ")"; g.beginPath(); g.arc(xx, yy, 1.6, 0, 6.2832); g.fill(); }
       }
       // stage nodes
       // rings that fill as you read: unread = hollow ring, read = filled, current = filled + pulsing halo
-      var RING = dk ? "#5f8fb7" : "#7aa6cc", BG = dk ? "#0e1c29" : "#f3efea", kC = clamp(Math.round(p), -1, items.length - 1);
+      var RING = dk ? "#7486d7" : "#8d9ee4", BG = dk ? "#161a2c" : "#efeff3", kC = clamp(Math.round(p), -1, items.length - 1);
       ys.forEach(function (y, i) {
         var on = p >= i - .5;
         g.fillStyle = BG; g.beginPath(); g.arc(lx, y, 7, 0, 6.2832); g.fill();
-        var pre = i >= mainN, FILL = pre ? (dk ? "#6f8294" : "#969ca2") : NAVY, RG = pre ? FILL : RING;
+        var pre = i >= mainN, FILL = pre ? (dk ? "#757fa3" : "#999ba3") : NAVY, RG = pre ? FILL : RING;
         if (on) { g.fillStyle = FILL; g.beginPath(); g.arc(lx, y, 7, 0, 6.2832); g.fill(); }
         else { g.strokeStyle = RG; g.lineWidth = 2; g.beginPath(); g.arc(lx, y, 6, 0, 6.2832); g.stroke(); }
         if (i === kC && !reduce) { var ph = (t % 2) / 2; g.save(); g.globalAlpha = .45 * (1 - ph); g.strokeStyle = FILL; g.lineWidth = 2; g.beginPath(); g.arc(lx, y, 7 + 7 * ph, 0, 6.2832); g.stroke(); g.restore(); }

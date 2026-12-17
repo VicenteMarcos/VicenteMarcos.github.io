@@ -4,7 +4,7 @@
   var R = document.documentElement, EN = (R.lang || "pt").indexOf("en") === 0;
   var css = ".cue{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:30;display:flex;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;transition:opacity .4s,translate .4s;-webkit-tap-highlight-color:transparent}" +
     ".cue.off{opacity:0;translate:-50% 16px;pointer-events:none}" +
-    ".cue:focus-visible{outline:2px solid var(--blue,#5f8fb7);outline-offset:4px;border-radius:8px}" +
+    ".cue:focus-visible{outline:2px solid var(--blue,#7486d7);outline-offset:4px;border-radius:8px}" +
     ".cue svg{display:block}.cue__c{opacity:.3;animation:cueCascade 1.5s ease-in-out infinite}" +
     ".cue__c:nth-child(2){animation-delay:.2s}.cue__c:nth-child(3){animation-delay:.4s}" +
     "@keyframes cueCascade{0%,100%{opacity:.3}40%{opacity:1}}" +
