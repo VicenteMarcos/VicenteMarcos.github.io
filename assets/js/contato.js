@@ -34,7 +34,7 @@
   function setup() {
     clear(); on = !(R.classList.contains("a11y-motion") || mq.matches); R.classList.toggle("ct-on", on); if (!on) return;
     vh = window.mvView.lg(); vw = R.clientWidth; L = Math.round(vh * 1.1);
-    var H = (parseFloat(getComputedStyle(head).top) || 88) + head.offsetHeight, ch = C.offsetHeight, early = last.offsetHeight * (vw <= 760 ? 0.4 : 0.66); if (S.id !== "projetos") early = Math.max(early, vw <= 760 ? 260 : 380); /* bloco baixo: evita um trecho vazio */
+    var H = (parseFloat(getComputedStyle(head).top) || 88) + head.offsetHeight, ch = C.offsetHeight, early = last.offsetHeight * 0.4; if (S.id !== "projetos") early = Math.max(early, vw <= 760 ? 260 : 380); /* bloco baixo: evita um trecho vazio */
     /* a faixa começa quando o último case já sumiu; os cases ganham o espaço de rolagem que a animação ocupa */
     var gs = G.style.scale; G.style.scale = ""; /* mede no tamanho final, mesmo se os cases ainda estiverem crescendo */
     var tail = G.parentNode.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom; G.style.scale = gs;
@@ -45,7 +45,11 @@
   function draw() {
     queued = false; if (!on) return;
     var p = cl(-track.getBoundingClientRect().top / L);
-    if (track.getBoundingClientRect().top > vh * 2) { set(C, { clipPath: "inset(100% 0 0 0)" }); return; }
+    if (track.getBoundingClientRect().top > vh * 2) {
+      set(C, { clipPath: "inset(100% 0 0 0)" }); R.classList.remove("ct-full"); head.style.setProperty("--ct-line", 1);
+      if (mine) { mine = false; set(title, { opacity: "", filter: "", scale: "" }); dispatchEvent(new Event("cases:title")); } /* salto do fim para longe: devolve o título */
+      return;
+    }
     /* "Cases" e a divisória: dissolvem, perdem o foco e recuam */
     var k = ease(p / 0.42);
     if (k > 0.001) { mine = true; set(title, { opacity: (1 - k).toFixed(3), filter: "blur(" + (k * 10).toFixed(2) + "px)", scale: (1 - k * 0.3).toFixed(4) }); }

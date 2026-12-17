@@ -29,14 +29,14 @@
     while ((n = head.nextSibling)) body.appendChild(n);
     head.parentNode.appendChild(body); if (p) { p.className = "ab-sub"; body.insertBefore(p, body.firstChild); }
     return { s: s, head: head, title: head.querySelector("h2"), root: body, mask: body, own: false,
-      B: $(".ab-sub,.service,.ab-tools,.ab-flow,.tl__item,.ab-j,.ab-s", body).map(function (e) { return block(e, e.classList.contains("tl__item") ? ".tl__badge" : ".service__icon"); }) };
+      B: $(".ab-sub,.tl__item,.ab-s", body).map(function (e) { return block(e, e.classList.contains("tl__item") ? ".tl__badge" : ".service__icon"); }) };
   });
   if (!SEC.length) return;
   SEC[SEC.length - 1].last = true; SEC[SEC.length - 1].s.setAttribute("data-ct", ""); if (!SEC[SEC.length - 1].s.id) SEC[SEC.length - 1].s.id = "formacao";
   /* o topo da página: sem título fixo; cada parágrafo e o retrato saem por conta própria sob o menu */
   if (hero) {
-  var grid = hero.querySelector(".about-hero__grid"), text = grid.firstElementChild, face = grid.querySelector(".portrait");
-  var HB = $(".ab-id,.about-hero__title,.about-hero__lead,.ab-facts,.ab-cta", text).map(function (e) { return block(e); });
+  var grid = hero.querySelector(".about-hero__grid"), text = grid.querySelector("[data-mask]") || grid.firstElementChild, face = grid.querySelector(".portrait");
+  var HB = $(".ab-painel,.ab-foto,.ab-id,.about-hero__title,.about-hero__lead,.ab-facts,.ab-cta", grid).filter(function (e) { return !e.parentElement.closest(".ab-painel"); }).map(function (e) { return block(e); });
   if (face) { HB.push(block(face, ".portrait__img")); HB[HB.length - 1].face = true; }
   SEC.unshift({ s: hero, root: grid, mask: text, B: HB, top: true });
   }
@@ -77,7 +77,7 @@
     }
     set(S.mask, { maskImage: m, webkitMaskImage: m });
     S.B.forEach(function (b, i) {
-      var c = I[i], o = still || c.go <= 0 ? 0 : cl((c.go + c.f - Math.min(gap, c.run)) / Math.max(160, c.h * 0.92 + c.f - c.hold)), k = o * (2 - o), txt = !S.top && !b.e.matches(".service,.k-c"), ox = txt || S.top && !b.face ? "0 " : "50% "; /* txt: alinhado à esquerda, sem mudar de tamanho ao entrar */
+      var c = I[i], o = still || c.go <= 0 ? 0 : cl((c.go + c.f - Math.min(gap, c.run)) / Math.max(160, c.h * 0.92 + c.f - c.hold)), k = o * (2 - o), txt = !S.top, ox = txt || S.top && !b.face ? "0 " : "50% "; /* txt: alinhado à esquerda, sem mudar de tamanho ao entrar */
       if (k < 0.002) {
         /* chegada: menor e desfocado na borda de baixo; nítido quando o topo do bloco passa de 70% da tela. Lado a lado, um depois do outro */
         var w = still || (S.top && !(b.face && phone)) ? 0 : 1 - ease((lg * 0.96 - c.top - (b.e.offsetLeft / Math.max(1, rr.width)) * (phone ? 0 : 90)) / (lg * (txt ? 0.12 : 0.26)));

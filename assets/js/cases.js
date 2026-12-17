@@ -27,7 +27,7 @@
   function small(v) { return v > 0.002 ? (1 - v * 0.2).toFixed(4) : ""; }
   /* o thumbnail encolhe e cresce um pouco mais rápido que o resto do bloco (soma-se à escala do case);
      k: quanto falta para o tamanho normal — 1 à espera ou recuado por completo, 0 em repouso */
-  function thumb(i, k) { if (M[i]) set(M[i], { scale: k > 0.002 ? (1 - k * (phone ? 0.14 : 0.12)).toFixed(4) : "", transformOrigin: k > 0.002 ? (phone ? "50% 100%" : "50% 50%") : "" }); }
+  function thumb(i, k) { if (M[i]) set(M[i], { scale: k > 0.002 ? (1 - k * (phone ? 0.14 : 0.12)).toFixed(4) : "", transformOrigin: k > 0.002 ? "50% 100%" : "" }); }
   function setup() {
     phone = innerWidth <= 760; still = R.classList.contains("a11y-motion") || mq.matches;
     /* computador: "Cases" um pouco menor que a frase de apresentação ("Transformo dados em resultados") · celular: 32 px, o maior texto da seção */
@@ -56,18 +56,18 @@
       P.forEach(function (p, i) { thumb(i, i ? 1 : 1 - g); var bl = soft(i ? 1 : 1 - ease(g / 0.5)); set(p, { filter: bl && p.getBoundingClientRect().top < innerHeight + 60 ? bl : "", scale: i ? small(1) : "", translate: "", opacity: "", transformOrigin: i ? "50% 0" : "" }); }); return; }
     var H = head.getBoundingClientRect().bottom, gt = G.getBoundingClientRect().top, gap = phone ? 44 : 88;
     /* cada case sobe nítido até a distância padrão do título (gap, a mesma do primeiro em repouso); os efeitos só começam ali.
-       hold (celular): o bloco é mais alto que a tela, então ele segue em tamanho normal até o fim dele subir a 85% da altura visível — dá para ler tudo;
+       hold: o bloco é mais alto que a tela, então ele segue em tamanho normal até o fim dele subir a 85% da altura visível — dá para ler tudo;
        nessa espera só uma faixa estreita se dissolve sob o título. go: quanto rolou depois da espera
        run: quanto o case já rolou depois desse ponto · free: respiro vazio sob o título · f: até onde vai a dissolução */
     var act = -1, info = P.map(function (p, i) {
-      var h = p.offsetHeight, top = p.parentNode.getBoundingClientRect().bottom - h, run = Math.max(0, H + gap - top), hold = phone ? Math.max(0, H + gap + h - window.mvView.sm() * 0.85) : 0, go = Math.max(0, run - hold);
+      var h = p.offsetHeight, top = p.parentNode.getBoundingClientRect().bottom - h, run = Math.max(0, H + gap - top), hold = Math.max(0, H + gap + h - window.mvView.sm() * 0.85), go = Math.max(0, run - hold);
       if (run > 0.5) act = i;
-      return { h: h, top: top, run: run, hold: hold, go: go, f: Math.min(phone ? 250 : 340, (phone ? Math.min(gap, run) : gap) + go * 1.6) };
+      return { h: h, top: top, run: run, hold: hold, go: go, f: Math.min(phone ? 250 : 340, Math.min(gap, run) + go * 1.6) };
     });
     /* dissolver: máscara só sobre o case que está saindo; o de baixo fica inteiro até chegar a vez dele */
     var m = "none";
     if (act >= 0) {
-      var base = H - gt, A = info[act], free = still ? 0 : (phone ? Math.min(10, A.run * 0.8) + Math.min(26, A.go * 0.8) : Math.min(64, A.run * 0.8)), far = still ? 0 : A.f, mid = free + (far - free) * 0.42;
+      var base = H - gt, A = info[act], free = still ? 0 : Math.min(10, A.run * 0.8) + Math.min(phone ? 26 : 54, A.go * 0.8), far = still ? 0 : A.f, mid = free + (far - free) * 0.42;
       var nx = P[act + 1] ? P[act + 1].parentNode.getBoundingClientRect().top - H : 1e6;
       var al = function (y) { return y <= free ? 0 : y < mid ? 0.5 * (y - free) / (mid - free) : y < far ? 0.5 + 0.5 * (y - mid) / (far - mid) : 1; };
       var st2 = [[free, 0], [mid, 0.5], [far, 1]].filter(function (q) { return q[0] < nx; }); if (nx < far) st2.push([nx, al(nx)], [nx, 1]);
@@ -77,7 +77,7 @@
     P.forEach(function (p, i) {
       var c = info[i], h = c.h, o = still || c.go <= 0 ? 0 : cl((H + c.f - c.top - c.hold) / Math.max(160, h * 0.92 + c.f - c.hold)), k = o * (2 - o); /* encolhe de forma visível desde o começo do recuo */
       if (k < 0.002) { /* à espera: levemente desfocado e menor até o case de cima começar a sair; daí ganha foco e tamanho aos poucos */
-        var w = still || !i ? 0 : 1 - ease(phone ? info[i - 1].go / 220 : info[i - 1].run / 180);
+        var w = still || !i ? 0 : 1 - ease(info[i - 1].go / 220);
         thumb(i, w);
         set(p, { filter: soft(w), scale: small(w), translate: "", opacity: "", transformOrigin: w > 0.002 ? "50% 0" : "" }); return; }
       thumb(i, k);
