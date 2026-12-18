@@ -20,13 +20,13 @@
     /* quantas meias-telas de rolagem a história usa */
     var UNITS = 3 + STEPS, PACE = window.mvPace; /* PACE: acelera a rolagem depois da metade do anel (main.js) */
     var per = 0, cl = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
-    /* o bloco (frase + hero) ocupa a tela entre o menu e a borda de baixo: o hero cresce até onde couber
-       (no celular, até a largura da coluna, dentro das margens do site) e, se sobrar altura, o bloco fica no meio dela */
+    /* o bloco (frase + hero) ocupa a tela entre o menu e a borda de baixo: o hero usa 75% da altura que sobra no computador
+       e, no celular, vai até a largura da coluna, dentro das margens do site; o bloco fica no meio da altura */
     function layout() {
       var vh = window.mvView.sm(); per = Math.round(vh * 0.32); /* abertura curta: os Cases chegam em cerca de três telas */
       var nav = document.querySelector(".pill-nav"), navB = Math.max(nav ? nav.getBoundingClientRect().bottom : 64, innerWidth > 760 ? 76 : 0) /* no computador o menu desce um pouco quando vira pílula */, cv = stg.querySelector(".hx__canvas"),
         padTop = parseFloat(getComputedStyle(hx).paddingTop) || 0, W = document.documentElement.clientWidth, gapB = vh > 700 ? 32 : 16, gapT = vh > 700 ? 40 : 16;
-      var extra = blk.offsetHeight - cv.offsetHeight, room = vh - navB - gapT - gapB - extra, h = Math.max(120, Math.floor(Math.min(room, W > 760 ? 760 : cv.offsetWidth * 0.96)));
+      var extra = blk.offsetHeight - cv.offsetHeight, room = vh - navB - gapT - gapB - extra, h = Math.max(120, Math.floor(W > 760 ? Math.min(room, 760) * 0.75 : Math.min(room, cv.offsetWidth * 0.96)));
       cv.style.height = h + "px";
       var top = Math.round(navB + gapT + Math.max(0, room - h) / 2 - padTop);
       hx.style.top = top + "px"; hx.style.setProperty("padding-bottom", Math.max(44, vh - top - padTop - blk.offsetHeight) + "px", "important"); /* o palco vai até a borda de baixo, para os Cases só entrarem no fim da história */
