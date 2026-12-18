@@ -94,7 +94,7 @@
   }
   function ask() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
   addEventListener("scroll", ask, { passive: true }); addEventListener("cases:title", draw);
-  ["prefschange", "load"].forEach(function (e) { addEventListener(e, setup); }); window.mvView.on(setup);
+  ["prefschange", "load"].forEach(function (e) { addEventListener(e, function (v) { if (v.detail && v.detail.modo) ask(); else setup(); }); }); /* trocar só o modo não refaz as medidas: a posição da rolagem se mantém */ window.mvView.on(setup);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(setup);
   setup();
 })();

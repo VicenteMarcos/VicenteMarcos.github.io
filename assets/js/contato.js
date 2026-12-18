@@ -125,7 +125,7 @@
   function ask() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
   function end() { if (on) scrollTo({ top: R.scrollHeight, behavior: "instant" }); else C.scrollIntoView(); }
   addEventListener("scroll", ask, { passive: true });
-  ["prefschange", "load"].forEach(function (e) { addEventListener(e, setup); }); window.mvView.on(setup);
+  ["prefschange", "load"].forEach(function (e) { addEventListener(e, function (v) { if (v.detail && v.detail.modo) ask(); else setup(); }); }); /* trocar só o modo não refaz as medidas: a posição da rolagem se mantém */ window.mvView.on(setup);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(setup);
   new MutationObserver(setup).observe(R, { attributes: true, attributeFilter: ["data-text"] });
   /* teclado e links: chegar ao contato leva ao fim da animação */

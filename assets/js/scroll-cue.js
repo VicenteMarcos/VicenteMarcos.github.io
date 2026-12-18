@@ -1,12 +1,13 @@
-/* Indicação de rolagem (página inicial): um botão de vidro, como o menu, com uma seta que o atravessa. A mesma seta segue na tela seguinte, dentro do anel de rolagem (main.js).
+/* Indicação de rolagem (página inicial): um círculo vazado, com o mesmo traço do anel de rolagem, e uma seta que pulsa no centro e depois o atravessa. A mesma seta segue na tela seguinte, dentro do anel de rolagem (main.js).
    Tocar nela leva à frase e ao hero; some assim que a pessoa rola. Com "Pausar animações", fica parada. */
 (function () {
   var R = document.documentElement, EN = (R.lang || "pt").indexOf("en") === 0;
-  var css = ".cue{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:30;display:flex;align-items:center;justify-content:center;width:56px;height:56px;padding:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--ink) 38%,transparent);border-radius:50%;background:color-mix(in srgb,var(--menu-bg) 10%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);color:var(--ink);cursor:pointer;transition:opacity .4s,translate .4s;-webkit-tap-highlight-color:transparent}" +
+  var css = ".cue{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:30;display:flex;align-items:center;justify-content:center;width:56px;height:56px;padding:0;overflow:hidden;border:3px solid color-mix(in srgb,var(--ink) 38%,transparent);border-radius:50%;background:none;color:var(--ink);cursor:pointer;transition:opacity .4s,translate .4s;-webkit-tap-highlight-color:transparent}" +
     ".cue.off{opacity:0;translate:-50% 16px;pointer-events:none}" +
     ".cue:focus-visible{outline:2px solid var(--blue,#7486d7);outline-offset:4px}" +
-    ".cue svg{display:block;animation:seta-passa 2.6s cubic-bezier(.7,0,.3,1) infinite}.cue.off svg{animation-play-state:paused}" + /* seta-passa: styles.css, a mesma do anel */
+    ".cue svg{display:block;animation:seta-passa 3.6s cubic-bezier(.7,0,.3,1) infinite}.cue.off svg{animation-play-state:paused}" + /* seta-passa: styles.css, a mesma do anel */
     "@media (hover:hover){.cue:hover{border-color:var(--ink)}}.a11y-motion .cue svg{animation:none}@media (prefers-reduced-motion:reduce){.cue svg{animation:none}}" +
+    "@media (max-width:760px){.cue{border-width:2.25px}}" + /* mesma espessura do anel: 3 px; no celular o anel encolhe para 75% */
     "@media (max-height:480px){.cue{bottom:12px;width:48px;height:48px}}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   function init() {

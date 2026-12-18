@@ -1526,8 +1526,8 @@ section.hx{padding-top:108px!important}
 .pring__0{stroke:rgba(var(--ink-rgb),.14)}
 .pring__1{stroke:var(--ultramarine);stroke-dasharray:175.93;stroke-dashoffset:calc(175.93 * (1 - var(--p,0)))}
 .pring__ar{position:absolute;inset:6px;display:grid;place-items:center;overflow:hidden;border-radius:50%}
-@keyframes seta-passa{0%,45%{translate:0 0}64%{translate:0 44px}64.01%{translate:0 -44px}84%,100%{translate:0 0}} /* a seta sai por baixo e volta por cima: botão da primeira tela (scroll-cue.js) e anel */
-.pring__ar svg{animation:seta-passa 2.6s cubic-bezier(.7,0,.3,1) infinite paused}.pring.is-on .pring__ar svg{animation-play-state:running}
+@keyframes seta-passa{0%,24%,48%{scale:1;animation-timing-function:ease-in-out}12%,36%{scale:1.35;animation-timing-function:ease-in-out}54%{scale:1;translate:0 0}68%{translate:0 44px}68.01%{translate:0 -44px}84%,100%{scale:1;translate:0 0}} /* no centro, a seta pulsa duas vezes; depois sai por baixo e volta por cima: botão da primeira tela (scroll-cue.js) e anel */
+.pring__ar svg{animation:seta-passa 3.6s cubic-bezier(.7,0,.3,1) infinite paused}.pring.is-on .pring__ar svg{animation-play-state:running}
 .a11y-motion .pring__ar svg{animation:none}
 @media (prefers-reduced-motion:reduce){.pring__ar svg{animation:none}}
 @media (max-width:760px){.pring{right:16px;bottom:16px}}
@@ -1666,6 +1666,11 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 :root:root:root .hx .hx__bio{font-size:16px!important;line-height:24px!important}
 .hx__bm{display:inline}.hx__bd{display:none}:root:root:root .hx .hx__tagline{margin-bottom:36px!important;white-space:nowrap!important;font-size:round(down,min(36px,calc((100vw - 48px)/12.9)),2px)!important}
 :root:root:root .hx .hx__canvas{height:92vw}}
+/* 317 · troca de modo em círculo (prefs.js): o modo antigo fica parado e o novo abre por cima */
+::view-transition{pointer-events:none}
+::view-transition-group(root),::view-transition-image-pair(root){animation:none;isolation:auto}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+.troca-modo,.troca-modo *,.troca-modo ::before,.troca-modo ::after{transition:none!important}
 /* 313 · cases em perguntas e respostas: ficha técnica, depois cinco perguntas iguais em todos os cases, cada uma com a resposta curta em destaque.
    Cases só de pesquisa têm também a ficha da pesquisa, dentro de "Como investiguei?" */
 :root:root .case-qa .case3__head{padding-bottom:0;margin-bottom:0}:root:root .case-qa .case3__cover{margin-top:0;margin-bottom:56px}

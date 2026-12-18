@@ -53,7 +53,7 @@ window.mvView = (function () {
   function apply() {
     var dark = escuro();
     root.setAttribute("data-theme", dark ? "dark" : "light");
-    root.setAttribute("data-text", String(prefs.text || 1));
+    var tx = String(prefs.text || 1); if (root.getAttribute("data-text") !== tx) root.setAttribute("data-text", tx); /* só quando muda: os efeitos de rolagem refazem as medidas a cada aviso */
     root.classList.toggle("a11y-contrast", !!prefs.contrast);
     root.classList.toggle("a11y-motion", !!prefs.motion);
     root.classList.toggle("a11y-links", !!prefs.links);
@@ -73,7 +73,30 @@ window.mvView = (function () {
     dark: escuro,
     reduce: function () { return !!prefs.motion || !!(sysReduce && sysReduce.matches); }
   };
-  function changed() { save(); apply(); sync(); window.dispatchEvent(new CustomEvent("prefschange")); }
+  function changed(modo) { save(); apply(); sync(); window.dispatchEvent(new CustomEvent("prefschange", { detail: { modo: modo === true } })); } /* modo: mudou só claro/escuro */
+
+  /* Troca de modo: o novo modo abre em círculo a partir do botão (View Transitions). Com "Pausar animações", prefers-reduced-motion
+     ou navegador sem suporte, a troca é imediata. */
+  var vez = 0;
+  function abre(btn, troca) {
+    if (!document.startViewTransition || window.mvPrefs.reduce() || document.hidden) { troca(); return; }
+    var r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, n = ++vez;
+    var raio = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y) + 120); /* folga para a barra do navegador no celular */
+    root.classList.add("troca-modo"); /* sem as transições de cor dos elementos: quem anima é o círculo */
+    var t = document.startViewTransition(function () {
+      troca();
+      return new Promise(function (ok) { /* as imagens que mudam com o modo chegam antes de o círculo abrir (espera no máximo 0,3 s) */
+        setTimeout(function () {
+          var im = [].filter.call(document.images, function (i) { var b = i.getBoundingClientRect(); return !i.complete && b.bottom > 0 && b.top < innerHeight && b.width; });
+          Promise.all(im.map(function (i) { return i.decode().catch(function () {}); })).then(ok); setTimeout(ok, 300);
+        }, 0);
+      });
+    });
+    t.ready.then(function () {
+      root.animate({ clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + raio + "px at " + x + "px " + y + "px)"] }, { duration: 900, easing: "cubic-bezier(.6,0,.3,1)", fill: "both", pseudoElement: "::view-transition-new(root)" });
+    }).catch(function () {});
+    t.finished.catch(function () {}).then(function () { if (n === vez) root.classList.remove("troca-modo"); });
+  }
 
   var themeBtn, a11yBtn, panel, guideEl, guideOn = false;
   // reading guide: a soft band that follows the pointer to keep the eye on one line
@@ -104,7 +127,7 @@ window.mvView = (function () {
     a11yBtn = document.querySelector("[data-a11y-toggle]");
     panel = document.getElementById("a11y-panel");
     sync();
-    if (themeBtn) themeBtn.addEventListener("click", function () { prefs.theme = escuro() ? "light" : "dark"; changed(); });
+    if (themeBtn) themeBtn.addEventListener("click", function () { abre(themeBtn, function () { prefs.theme = escuro() ? "light" : "dark"; changed(true); }); });
     if (!a11yBtn || !panel) return;
 
     function open() {
