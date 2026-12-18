@@ -1650,8 +1650,8 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 /* 316 · início em duas telas: na primeira, quem sou (nome, função e apresentação); na segunda, só a frase e o hero, que ocupa a altura que sobra (story.js mede a tela) */
 :root:root:root .hx .hx__head{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 290px);margin:0 auto 96px} /* sem animações: a saudação ainda ocupa a primeira tela, e a frase com o hero vem na seguinte */
 :root:root:root .hx .hx__name{font-size:round(down,min(128px,calc((100vw - 96px)/9),20vh),4px)!important;margin:0 auto 8px!important}
-:root:root:root .hx .hx__role{margin:0 auto 64px}
-@media (max-height:480px){:root:root:root .hx .hx__role{margin-bottom:40px}}
+:root:root:root .hx .hx__role{margin:0 auto 64px;font-size:32px!important}
+@media (max-height:480px){:root:root:root .hx .hx__role{margin-bottom:32px;font-size:24px!important}}
 :root:root:root .hx .hx__bio{max-width:52ch;margin:0 auto!important;font-size:20px!important;line-height:28px!important;text-align:center;text-wrap:balance;transition:opacity .5s var(--ease) .5s}
 .hx-pre .hx__bio{opacity:0}
 @media (min-width:761px){:root:root:root .hx .hx__name{position:relative;left:50%;width:max-content;margin-left:0!important;margin-right:0!important;align-self:flex-start;transform:translateX(-50%)}}
@@ -1662,7 +1662,7 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 :root:root:root .hx .hx__canvas{height:clamp(210px,calc((100vh - 260px)*.75),570px)}
 @media (max-width:760px){:root:root:root .hx .hx__head{min-height:calc(100vh - 230px);margin-bottom:128px}
 :root:root:root .hx .hx__name{font-size:round(down,min(64px,calc((100vw - 48px)/4.9)),4px)!important;margin-bottom:12px!important}
-:root:root:root .hx .hx__role{margin-bottom:52px}
+:root:root:root .hx .hx__role{margin-bottom:52px;font-size:24px!important}
 :root:root:root .hx .hx__bio{font-size:16px!important;line-height:24px!important}
 .hx__bm{display:inline}.hx__bd{display:none}:root:root:root .hx .hx__tagline{margin-bottom:36px!important;white-space:nowrap!important;font-size:round(down,min(36px,calc((100vw - 48px)/12.9)),2px)!important}
 :root:root:root .hx .hx__canvas{height:92vw}}
