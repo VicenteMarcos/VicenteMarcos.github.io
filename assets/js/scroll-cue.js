@@ -2,7 +2,7 @@
    Tocar nela leva à frase e ao hero; some assim que a pessoa rola. Com "Pausar animações", fica parada. */
 (function () {
   var R = document.documentElement, EN = (R.lang || "pt").indexOf("en") === 0;
-  var css = ".cue{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:30;display:flex;align-items:center;justify-content:center;width:56px;height:56px;padding:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--ink) 38%,transparent);border-radius:50%;background:color-mix(in srgb,var(--menu-bg) 60%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);color:var(--ink);cursor:pointer;transition:opacity .4s,translate .4s;-webkit-tap-highlight-color:transparent}" +
+  var css = ".cue{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:30;display:flex;align-items:center;justify-content:center;width:56px;height:56px;padding:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--ink) 38%,transparent);border-radius:50%;background:color-mix(in srgb,var(--menu-bg) 10%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);color:var(--ink);cursor:pointer;transition:opacity .4s,translate .4s;-webkit-tap-highlight-color:transparent}" +
     ".cue.off{opacity:0;translate:-50% 16px;pointer-events:none}" +
     ".cue:focus-visible{outline:2px solid var(--blue,#7486d7);outline-offset:4px}" +
     ".cue svg{display:block;animation:seta-passa 2.6s cubic-bezier(.7,0,.3,1) infinite}.cue.off svg{animation-play-state:paused}" + /* seta-passa: styles.css, a mesma do anel */
