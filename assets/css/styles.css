@@ -1380,8 +1380,7 @@ html.viewer-open{overflow:hidden}
 .pc:focus-within .project-card__media,.pc:hover .project-card__media{border-color:color-mix(in srgb,var(--thumb-border) 88%,var(--ink))!important;box-shadow:0 16px 32px -16px rgba(102, 102, 116,.26),0 3px 6px -3px rgba(102, 102, 116,.1)!important}
 :root[data-theme=dark] .pc:focus-within .project-card__media,:root[data-theme=dark] .pc:hover .project-card__media{border-color:color-mix(in srgb,var(--thumb-border) 91%,var(--ink))!important;box-shadow:0 16px 32px -16px rgba(4, 5, 15,.6),0 3px 6px -3px rgba(4, 5, 15,.32)!important}
 .hx__tagline,.v2 .hx__tagline{white-space:nowrap;max-width:none!important;line-height:1.2!important;width:max-content!important;position:relative;left:50%;transform:translateX(-50%)}
-.hx__tagline .hx__l{white-space:nowrap}
-@media (max-width:760px){.hx__tagline,.v2 .hx__tagline{white-space:normal!important;width:auto!important;left:auto;transform:none;text-align:center;line-height:1.25!important}.hx__tagline .hx__l{display:block}html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:round(down,min(28px,calc((100vw - 48px)/14.3)),4px)!important}html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down,min(28px,calc((100vw - 48px)/11)),4px)!important}}
+@media (max-width:760px){.hx__tagline,.v2 .hx__tagline{white-space:normal!important;width:auto!important;left:auto;transform:none;text-align:center;line-height:1.25!important}html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:round(down,min(28px,calc((100vw - 48px)/14.3)),4px)!important}html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down,min(28px,calc((100vw - 48px)/11)),4px)!important}}
 @media (min-width:761px){.pc .pc__title a::after,.pc::before{top:-80px!important;bottom:-80px!important}.project-grid>li+li{margin-top:80px!important;padding-top:80px!important}.project-grid{margin-top:82px!important}.project-grid>li .pc .pc__title a::after,.project-grid>li .pc::before{top:-41px!important;bottom:-40px!important}.project-grid>li .pc .pc__title a::after,.project-grid>li .pc::before,.project-grid>li:first-child .pc .pc__title a::after,.project-grid>li:first-child .pc::before{top:-81px!important;bottom:-80px!important}}
 .hx-phone,:root[data-theme=dark] .hx-phone{stroke:none!important;stroke-width:0!important}
 @media (min-width:761px){.project-grid>li+li{margin-top:80px!important;padding-top:80px!important}.project-grid{margin-top:82px!important}.project-grid>li .pc .pc__title a::after,.project-grid>li .pc::before,.project-grid>li:first-child .pc .pc__title a::after,.project-grid>li:first-child .pc::before{top:-81px!important;bottom:-80px!important}.section:has(.project-grid){padding-bottom:174px!important}}
@@ -1502,7 +1501,7 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 .pc__title{font-size:32px!important;line-height:42px!important}
 @media (max-width:760px){html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline,html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:round(down,min(28px,calc((100vw - 48px)/12.2)),4px)!important}#projetos-title{font-size:28px!important;line-height:32px!important}.pc__title{font-size:20px!important;line-height:26px!important}}
 html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html .pill-header.is-undock .pill-nav{background:color-mix(in srgb,var(--menu-bg) 50%,transparent)!important}
-@media (max-width:760px){html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:round(down,min(28px,calc((100vw - 48px)/13.6)),4px)!important}.hx__tagline .hx__l{white-space:normal!important}.case3__head h1{font-size:round(down,min(48px,calc((100vw - 48px)/6.9)),4px)!important;line-height:1.16!important}.case3 .finding__num{left:0!important}}
+@media (max-width:760px){html[lang^=pt] .hx__tagline,html[lang^=pt] .v2 .hx__tagline{font-size:round(down,min(28px,calc((100vw - 48px)/13.6)),4px)!important}.case3__head h1{font-size:round(down,min(48px,calc((100vw - 48px)/6.9)),4px)!important;line-height:1.16!important}.case3 .finding__num{left:0!important}}
 @media (max-width:760px){.hx__bio{line-height:21px!important}}
 .case3__track--mobile{background:0 0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .case3__track--mobile::before{content:"";position:absolute;top:0;bottom:0;left:calc((100% - 100vw)/2);right:calc((100% - 100vw)/2);z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--menu-bg) 50%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%)}
@@ -1655,13 +1654,14 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 :root:root:root .hx .hx__bio{max-width:52ch;margin:0 auto!important;font-size:20px!important;line-height:28px!important;text-align:center;text-wrap:balance;transition:opacity .5s var(--ease) .5s}
 .hx-pre .hx__bio{opacity:0}
 @media (min-width:761px){:root:root:root .hx .hx__name{position:relative;left:50%;width:max-content;margin-left:0!important;margin-right:0!important;align-self:flex-start;transform:translateX(-50%)}}
-:root:root:root .hx .hx__tagline{margin:0 0 24px!important;font-size:round(down,min(56px,calc((100vw - 48px)/27)),4px)!important}
+.hx__bm{display:none}
+:root:root:root .hx .hx__tagline{margin:0 0 24px!important;font-size:round(down,min(80px,calc((100vw - 96px)/14.6),8vh),4px)!important;line-height:round(up,1.1em,4px)!important;text-align:center} /* duas linhas no computador, três no celular */
 :root:root:root .hx .hx__canvas{height:clamp(210px,calc((100vh - 260px)*.75),570px)}
 @media (max-width:760px){:root:root:root .hx .hx__head{min-height:calc(100vh - 230px);margin-bottom:128px}
 :root:root:root .hx .hx__name{font-size:round(down,min(64px,calc((100vw - 48px)/4.9)),4px)!important;margin-bottom:12px!important}
 :root:root:root .hx .hx__role{margin-bottom:32px}
 :root:root:root .hx .hx__bio{font-size:16px!important;line-height:24px!important}
-:root:root:root .hx .hx__tagline{margin-bottom:16px!important;font-size:round(down,min(32px,calc((100vw - 48px)/14.6)),2px)!important}
+.hx__bm{display:inline}.hx__bd{display:none}:root:root:root .hx .hx__tagline{margin-bottom:24px!important;white-space:nowrap!important;font-size:round(down,min(40px,calc((100vw - 48px)/11.9)),2px)!important}
 :root:root:root .hx .hx__canvas{height:92vw}}
 /* 313 · cases em perguntas e respostas: ficha técnica, depois cinco perguntas iguais em todos os cases, cada uma com a resposta curta em destaque.
    Cases só de pesquisa têm também a ficha da pesquisa, dentro de "Como investiguei?" */
