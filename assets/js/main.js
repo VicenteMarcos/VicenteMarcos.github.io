@@ -594,7 +594,7 @@ window.mvPace = (function () {
 })();
 
 /* Home · anel de progresso do palco: depois que o topo aparece por inteiro, a rolagem passa pelas fases do hero com
-   o topo parado; um anel no canto se fecha conforme a rolagem avança (com setas pulsando), para deixar claro que a
+   o topo parado; um anel no canto se fecha conforme a rolagem avança (com a seta do botão da primeira tela atravessando o centro), para deixar claro que a
    página continua andando. Aparece só nessa etapa e some quando os Cases chegam. Decorativo (aria-hidden). */
 (function () {
   "use strict";
@@ -603,7 +603,7 @@ window.mvPace = (function () {
     var hx = document.querySelector("section.hx"); if (!hx) return;
     var ring = document.createElement("div"); ring.className = "pring"; ring.setAttribute("aria-hidden", "true");
     ring.innerHTML = '<svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke-width="3"><circle class="pring__0" cx="32" cy="32" r="28"/><circle class="pring__1" cx="32" cy="32" r="28" stroke-linecap="round"/></svg>' +
-      '<span class="pring__ar"><svg width="14" height="26" viewBox="0 0 24 44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l6 6 6-6"/><path d="M6 18l6 6 6-6"/><path d="M6 30l6 6 6-6"/></svg></span>';
+      '<span class="pring__ar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></span>';
     document.body.appendChild(ring);
     var steps = window.mvSteps.length, UNITS = 3 + steps, U0 = 2.5, last = "";
     function frame() {
