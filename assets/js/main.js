@@ -482,7 +482,8 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
     parc: [[17.383, 15.688, 29.727, 82.188, "v2-l", "l"], [52.578, 15.688, 29.727, 82.188, "v2-r", "r"], [34.648, 6.438, 30.781, 88.625, "v2-c", "c"]],
     par: [[74.609, 29.875, 17.422, 48.312, "v3-r", "r"], [8.008, 29.875, 17.383, 48.312, "v3-l", "l"], [22.656, 21.5, 54.688, 57, "v3-c", "c"]],
     cdb: [[17.383, 15.688, 29.727, 82.188, "v2-l", "l"], [52.578, 15.688, 29.727, 82.188, "v2-r", "r"], [34.648, 6.438, 30.781, 88.625, "v2-c", "c"]],
-    brand: [[10, 15.25, 80, 72, "d0", "c"]]
+    brand: [[10, 15.25, 80, 72, "d0", "c"]],
+    parccena: [], parcena: [], cdbcena: [] // cenas: imagem única, que se aproxima e acompanha o cursor
   };
   var depth = { c: 1, l: .55, r: .7 };
   if (!window.matchMedia || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
@@ -494,7 +495,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
     function build() {
       if (built) return; built = true;
       var box = document.createElement("span"); box.className = "lx"; box.setAttribute("aria-hidden", "true");
-      bg = document.createElement("img"); bg.className = "lx__bg lx__bg--theme"; bg.alt = ""; bg.setAttribute("data-plate", base); bg.src = base + "-plate" + (document.documentElement.getAttribute("data-theme") === "dark" ? "-dark" : "") + ".webp" + "?v=c16"; box.appendChild(bg);
+      bg = document.createElement("img"); bg.className = "lx__bg lx__bg--theme"; bg.alt = ""; if (!L[key].length) { bg.className = "lx__bg lx__bg--cena"; bg.src = img.currentSrc || img.src; } else { bg.setAttribute("data-plate", base); bg.src = base + "-plate" + (document.documentElement.getAttribute("data-theme") === "dark" ? "-dark" : "") + ".webp" + "?v=c16"; } box.appendChild(bg);
       L[key].forEach(function (d) {
         var ly = document.createElement("span"), im = document.createElement("img");
         ly.className = "lx__ly" + (/^v2-/.test(d[4]) ? " lx__ly--baked" : ""); ly.dataset.r = d[5];
@@ -528,9 +529,10 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
   function apply() {
     var dk = root.getAttribute("data-theme") === "dark";
     document.querySelectorAll("img").forEach(function (im) {
-      var src = im.getAttribute("src") || "", m = /thumb-(parc|par|cdb|brand)(-dark)?\.webp/.exec(src);
+      var src = im.getAttribute("src") || "", m = /thumb-((?:parc|par|cdb)(?:cena)?|brand)(-dark)?\.webp/.exec(src);
       if (m) { var want = "thumb-" + m[1] + (dk ? "-dark" : "") + ".webp"; if (m[0] !== want) { if (im.srcset) im.srcset = im.srcset.replace(/(thumb-[a-z]+)(-dark)?(-1280)?\.webp/g, function (x, n, d, z) { return n + (dk ? "-dark" : "") + (z || "") + ".webp"; }); im.setAttribute("src", src.replace(m[0], want)); } }
     });
+    document.querySelectorAll("img.lx__bg--cena").forEach(function (bg) { var im = bg.closest(".project-card__media").querySelector("img"); if (bg.src !== im.src) bg.src = im.src; });
     document.querySelectorAll("img[data-layer]").forEach(function (li) { var want = li.getAttribute("data-layer") + (dk ? "-dark" : "") + ".webp"; if (li.getAttribute("src") !== want) li.setAttribute("src", want); });
     document.querySelectorAll("img.lx__bg--theme").forEach(function (bg) { var want = bg.getAttribute("data-plate") + "-plate" + (dk ? "-dark" : "") + ".webp" + "?v=c16"; if (bg.getAttribute("src") !== want) bg.setAttribute("src", want); });
   }
