@@ -7,8 +7,8 @@
     ".cue:focus-visible{outline:2px solid var(--blue,#7486d7);outline-offset:4px}" +
     ".cue svg{display:block;animation:seta-passa 3.6s cubic-bezier(.7,0,.3,1) infinite}.cue.off svg{animation-play-state:paused}" + /* seta-passa: styles.css, a mesma do anel */
     "@media (hover:hover){.cue:hover{border-color:var(--ink)}}.a11y-motion .cue svg{animation:none}@media (prefers-reduced-motion:reduce){.cue svg{animation:none}}" +
-    "@media (max-width:760px){.cue{border-width:2.25px}}" + /* mesma espessura do anel: 3 px; no celular o anel encolhe para 75% */
-    "@media (max-height:480px){.cue{bottom:12px;width:48px;height:48px}}";
+    "@media (max-width:760px),(max-height:480px){.cue{width:44px;height:44px;border-width:2px}.cue svg{width:18px;height:18px}}" + /* mesmo tamanho e traço do anel (.pring, styles.css) */
+    "@media (max-height:480px){.cue{bottom:12px}}";
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   function init() {
     if (!document.querySelector("section.hx")) return;

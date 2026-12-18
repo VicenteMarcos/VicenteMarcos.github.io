@@ -602,7 +602,7 @@ window.mvPace = (function () {
   function init() {
     var hx = document.querySelector("section.hx"); if (!hx) return;
     var ring = document.createElement("div"); ring.className = "pring"; ring.setAttribute("aria-hidden", "true");
-    ring.innerHTML = '<svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke-width="3"><circle class="pring__0" cx="32" cy="32" r="28"/><circle class="pring__1" cx="32" cy="32" r="28" stroke-linecap="round"/></svg>' +
+    ring.innerHTML = '<svg width="56" height="56" viewBox="0 0 56 56" fill="none"><circle class="pring__0" cx="28" cy="28" r="26.5"/><circle class="pring__1" cx="28" cy="28" r="26.5" stroke-linecap="round"/></svg>' +
       '<span class="pring__ar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></span>';
     document.body.appendChild(ring);
     var steps = window.mvSteps.length, UNITS = 3 + steps, U0 = 2.5, last = "";

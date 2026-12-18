@@ -1520,18 +1520,18 @@ section.hx{padding-top:108px!important}
 @keyframes nf-wave{0%,30%,100%{filter:blur(0);opacity:1}12.5%{filter:blur(.08em);opacity:.6}}
 .hx__name.is-wave .nf-w{animation:nf-wave 7.2s cubic-bezier(.45,0,.55,1) infinite}
 /* anel de progresso do palco do topo */
-.pring{position:fixed;right:28px;bottom:28px;z-index:40;width:64px;height:64px;color:var(--ink);pointer-events:none;opacity:0;scale:.85;transition:opacity .5s ease,scale .5s ease}
+.pring{position:fixed;right:28px;bottom:28px;z-index:40;width:56px;height:56px;color:var(--ink);pointer-events:none;opacity:0;scale:.85;transition:opacity .5s ease,scale .5s ease}
 .pring.is-on{opacity:1;scale:1}
-.pring svg{display:block}.pring>svg{rotate:-90deg}
+.pring svg{display:block}.pring>svg{rotate:-90deg;stroke-width:3} /* mesmo tamanho e traço do botão da primeira tela (scroll-cue.js): 56 px e 3 px; em telas pequenas, 44 px e 2 px */
 .pring__0{stroke:rgba(var(--ink-rgb),.14)}
-.pring__1{stroke:var(--ultramarine);stroke-dasharray:175.93;stroke-dashoffset:calc(175.93 * (1 - var(--p,0)))}
-.pring__ar{position:absolute;inset:6px;display:grid;place-items:center;overflow:hidden;border-radius:50%}
+.pring__1{stroke:var(--ultramarine);stroke-dasharray:166.5;stroke-dashoffset:calc(166.5 * (1 - var(--p,0)))}
+.pring__ar{position:absolute;inset:3px;display:grid;place-items:center;overflow:hidden;border-radius:50%}
 @keyframes seta-passa{0%,24%,48%{scale:1;animation-timing-function:ease-in-out}12%,36%{scale:1.35;animation-timing-function:ease-in-out}54%{scale:1;translate:0 0}68%{translate:0 44px}68.01%{translate:0 -44px}84%,100%{scale:1;translate:0 0}} /* no centro, a seta pulsa duas vezes; depois sai por baixo e volta por cima: botão da primeira tela (scroll-cue.js) e anel */
 .pring__ar svg{animation:seta-passa 3.6s cubic-bezier(.7,0,.3,1) infinite paused}.pring.is-on .pring__ar svg{animation-play-state:running}
 .a11y-motion .pring__ar svg{animation:none}
 @media (prefers-reduced-motion:reduce){.pring__ar svg{animation:none}}
 @media (max-width:760px){.pring{right:16px;bottom:16px}}
-@media (max-width:760px){.pring{width:48px;height:48px;right:16px;bottom:16px}.pring>svg{width:48px;height:48px}.pring__ar{inset:5px}.pring__ar svg{width:18px;height:18px}}
+@media (max-width:760px),(max-height:480px){.pring{width:44px;height:44px;right:16px;bottom:16px}.pring>svg{width:44px;height:44px;stroke-width:2.545}.pring__ar{inset:2px}.pring__ar svg{width:18px;height:18px}}
 /* 300 · todas as páginas, computador: no estado expandido (antes de rolar) o menu também fica translúcido, com o mesmo vidro da pílula depois de rolar */
 @media (min-width:761px){html .pill-header:not(.is-scrolled){background:color-mix(in srgb,var(--menu-bg) 50%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(1.2)!important;backdrop-filter:blur(16px) saturate(1.2)!important}}
 /* 301 · o desfoque fica só na faixa do menu; a barra interna não soma outro desfoque, para o fundo ser igual em toda a largura */
