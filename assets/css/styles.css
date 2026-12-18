@@ -326,8 +326,6 @@ mark{background:linear-gradient(transparent 55%,var(--lavender) 55%,var(--lavend
 .hx{overflow-x:clip}
 .hx__head{z-index:2}
 .hx__name{font-weight:700;line-height:.84;margin:0 0 var(--sp-48) -.04em;white-space:nowrap;--lh:0.84}
-.hx__info{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--s-4) var(--s-6)}
-.hx__info>div{display:grid;gap:12px}
 .hx__tagline{font-weight:700;--lh:1.1}
 .hx__mono{font-family:var(--mono);font-weight:400;background:var(--lavender-2)}
 .hx :focus-visible{outline:3px solid var(--ultramarine);outline-offset:3px}
@@ -575,7 +573,6 @@ svg circle.ix{transition:opacity .2s var(--ease),r .2s var(--ease)}
 .portrait__img{position:relative;z-index:1;display:block;width:100%;max-width:420px;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:16px;margin-left:auto;box-shadow:0 24px 50px -30px rgba(31, 35, 63,.55)}
 .hx__name{font-size:var(--t-80);margin-bottom:var(--sp-32)}
 .hx__nm{font-family:var(--serif);letter-spacing:-.025em;color:var(--ultramarine)}
-.hx__info{display:block}
 .hx__bio{font-size:var(--t-18);color:var(--ink-2);--lh:1.6}
 @media (max-width:760px){.hx__name{font-size:var(--t-80)}}
 .pc__media+.pc__title{margin-top:var(--s-5)}
@@ -999,7 +996,6 @@ html.viewer-open{overflow:hidden}
 .contact-band>.container{position:relative;z-index:1}
 .hx__head{text-align:center}
 .hx__head .hx__name{margin-left:auto;margin-right:auto}
-.hx__info{margin:0 auto;max-width:64ch}
 .hx__bio{max-width:48ch}
 @media (prefers-reduced-motion:reduce){.pc .project-card__media{transition:none}}
 .cb-list{list-style:none;margin:0;padding:0;max-width:560px;border-top:1px solid rgba(237, 239, 246,.2)}
@@ -1518,12 +1514,7 @@ html .pill-header.is-dock .pill-nav,html .pill-header.is-scrolled .pill-nav,html
 section.hx{padding-top:108px!important}
 @media (max-width:760px){section.hx{padding-top:62px!important}}
 /* 298 · topo: texto de apresentação logo abaixo do nome e todos os elementos do topo centralizados */
-.hx__info .hx__bio{margin:0 auto 24px!important;text-align:center}
-@media (max-width:760px){.hx__info .hx__bio{margin-bottom:16px!important}}
-.hx__info .hx__tagline{margin-left:auto;margin-right:auto}
 /* 299 · texto de apresentação maior (20px no computador, 16px no celular) e mais longe da frase de efeito (40px no computador, 32px no celular) */
-.hx__info .hx__bio{font-size:20px!important;line-height:28px!important;max-width:52ch;margin-bottom:40px!important}
-@media (max-width:760px){.hx__info .hx__bio{font-size:16px!important;line-height:24px!important;margin-bottom:32px!important}}
 /* saudação em "onda de foco" (estado inicial, antes de rolar) */
 .nf-w{display:inline-block;transition:filter .4s ease-out,opacity .4s ease-out}
 /* a onda leva cerca de 3 s e descansa 4 s com a frase nítida antes de recomeçar (ciclo de 7,2 s) */
@@ -1596,11 +1587,7 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 /* 309 · contato: título na mesma fonte dos demais */
 .contact-band h2,.v2 .contact-band h2{font-family:var(--display)!important}
 :root.a11y-font .contact-band h2{font-family:inherit!important}
-.hx__info .hx__bio{text-wrap:balance}
-/* 310 · topo em dois grupos: quem sou (nome, função e apresentação, próximos) e o que faço (frase e ilustração, próximas), com respiro maior entre eles */
-.hx .hx__info .hx__bio{margin-bottom:64px!important}
 .hx .hx__tagline,.v2 .hx .hx__tagline{margin-bottom:8px!important}
-@media (max-width:760px),(max-height:740px){.hx .hx__info .hx__bio{margin-bottom:44px!important}}
 :root:root[data-theme=dark]:not(.a11y-contrast) .pc .pc__tags li{background:color-mix(in srgb,#fff 8%,transparent)!important;border-color:transparent!important;color:var(--ink-2)!important}
 /* 311 · entrelinhas, sempre em múltiplos de 4 (as regras ficam juntas, na camada com round(); procure por "1.45em"): texto 12/16 · 14/20 · 16/24 · 18/28 · 20/28;
    títulos e textos grandes 20/24 · 24/28 · 28/32 · 32/36 · 36/40 · 40/44 · 44/48 · 48/52 · 56/64 · 80/88. A saudação é a única 1:1 (48/48 e 80/80).
@@ -1661,6 +1648,21 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 .about-hero{position:relative}.about-hero>.container{position:relative;z-index:1}
 .contorno--sobre{position:absolute;z-index:0;inset:-96px 0 0;overflow:hidden;pointer-events:none;opacity:.28;-webkit-mask:linear-gradient(#000 62%,#0000);mask:linear-gradient(#000 62%,#0000)}
 :root[data-theme=dark] .contorno--sobre{opacity:.2}
+/* 316 · início em duas telas: na primeira, quem sou (nome, função e apresentação); na segunda, só a frase e o hero, que ocupa a altura que sobra (story.js mede a tela) */
+:root:root:root .hx .hx__head{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 290px);margin:0 auto 96px} /* sem animações: a saudação ainda ocupa a primeira tela, e a frase com o hero vem na seguinte */
+:root:root:root .hx .hx__name{font-size:round(down,min(128px,calc((100vw - 96px)/9),20vh),4px)!important;margin:0 auto 8px!important}
+:root:root:root .hx .hx__role{margin:0 auto 24px}
+:root:root:root .hx .hx__bio{max-width:52ch;margin:0 auto!important;font-size:20px!important;line-height:28px!important;text-align:center;text-wrap:balance;transition:opacity .5s var(--ease) .5s}
+.hx-pre .hx__bio{opacity:0}
+@media (min-width:761px){:root:root:root .hx .hx__name{position:relative;left:50%;width:max-content;margin-left:0!important;margin-right:0!important;align-self:flex-start;transform:translateX(-50%)}}
+:root:root:root .hx .hx__tagline{margin:0 0 24px!important;font-size:round(down,min(56px,calc((100vw - 48px)/27)),4px)!important}
+:root:root:root .hx .hx__canvas{height:clamp(280px,calc(100vh - 260px),760px)}
+@media (max-width:760px){:root:root:root .hx .hx__head{min-height:calc(100vh - 230px);margin-bottom:128px}
+:root:root:root .hx .hx__name{font-size:round(down,min(64px,calc((100vw - 48px)/4.9)),4px)!important;margin-bottom:12px!important}
+:root:root:root .hx .hx__role{margin-bottom:16px}
+:root:root:root .hx .hx__bio{font-size:16px!important;line-height:24px!important}
+:root:root:root .hx .hx__tagline{margin-bottom:16px!important;font-size:round(down,min(32px,calc((100vw - 48px)/14.6)),2px)!important}
+:root:root:root .hx .hx__canvas{height:100vw;margin-inline:calc(50% - 50vw)}}
 /* 313 · cases em perguntas e respostas: ficha técnica, depois cinco perguntas iguais em todos os cases, cada uma com a resposta curta em destaque.
    Cases só de pesquisa têm também a ficha da pesquisa, dentro de "Como investiguei?" */
 :root:root .case-qa .case3__head{padding-bottom:0;margin-bottom:0}:root:root .case-qa .case3__cover{margin-top:0;margin-bottom:56px}

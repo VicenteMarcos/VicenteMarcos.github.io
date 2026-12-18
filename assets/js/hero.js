@@ -879,7 +879,7 @@
   function resize() {
     var bx = svg.getBoundingClientRect();
     if (!bx.width || !bx.height) return;
-    var core = { x: -10, y: -5, w: 660, h: 515 }, sc = Math.min(bx.width / core.w, bx.height / core.h);
+    var core = innerWidth > 760 ? { x: -10, y: -5, w: 660, h: 515 } : { x: 53, y: -5, w: 572, h: 515 }, sc = Math.min(bx.width / core.w, bx.height / core.h);
     vb.w = bx.width / sc; vb.h = bx.height / sc;
     vb.x = core.x + core.w / 2 - vb.w / 2; vb.y = core.y + core.h / 2 - vb.h / 2;
     var pw = document.documentElement.clientWidth || window.innerWidth; // page edges in viewBox units, so chaos can bleed past the column

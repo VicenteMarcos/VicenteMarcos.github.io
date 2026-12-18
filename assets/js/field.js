@@ -1,6 +1,6 @@
 
 /* Home · fundo do topo em curvas de nível (contorno.js): um mapa em linhas finas atrás da saudação, do texto e do hero.
-   Fica preso à tela durante toda a história do topo (saudação → texto → frase + hero → fases) e sai com o topo,
+   Fica preso à tela durante toda a história do topo (saudação → frase + hero → fases) e sai com o topo,
    quando os Cases chegam. Aqui ficam a posição, o recorte e a opacidade; o desenho é de mvCurvas. */
 (function () {
   var R = document.documentElement;
@@ -12,7 +12,7 @@
     var pin = document.querySelector(".sfx-pin") || hx; pin.parentNode.insertBefore(wrap, pin);
     function edge() { var PC = window.mvPace, B = Math.round(pin.getBoundingClientRect().bottom - ((PC && PC.lift) || 0)), m = B >= window.mvView.lg() + 96 ? "none" : "linear-gradient(#000 " + (B - 96) + "px,transparent " + B + "px)";
       wrap.style.webkitMaskImage = m; wrap.style.maskImage = m; wrap.style.visibility = B > 0 ? "" : "hidden";
-      /* intensidade: inteira na saudação; baixa enquanto ela sobe (u 0,3 → 1,25) e já está sutil (20% no escuro, 28% no claro) quando o texto chega,
+      /* intensidade: inteira na saudação; baixa enquanto ela sobe (u 0,3 → 1,25) e já está sutil (20% no escuro, 28% no claro) quando a frase chega,
          para não atrapalhar a leitura; some aos poucos enquanto os Cases tomam a tela (fim do palco subindo de 100% a 30% da altura) */
       var sp = Math.max(1, pin.offsetHeight - hx.offsetHeight), x0 = -pin.getBoundingClientRect().top / sp, u = PC ? PC.u(x0, 9) : Math.max(0, Math.min(1, x0)) * 9,
         ez = function (x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); },
