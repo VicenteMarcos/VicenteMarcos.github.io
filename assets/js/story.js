@@ -25,7 +25,7 @@
     function layout() {
       var vh = window.mvView.sm(); per = Math.round(vh * 0.32); /* abertura curta: os Cases chegam em cerca de três telas */
       var nav = document.querySelector(".pill-nav"), navB = Math.max(nav ? nav.getBoundingClientRect().bottom : 64, innerWidth > 760 ? 76 : 0) /* no computador o menu desce um pouco quando vira pílula */, cv = stg.querySelector(".hx__canvas"),
-        padTop = parseFloat(getComputedStyle(hx).paddingTop) || 0, W = document.documentElement.clientWidth, gapB = 8, gapT = Math.round(Math.min(160, vh * 0.16) / 4) * 4; /* respiro entre o menu e a frase: 16% da altura da tela */
+        padTop = parseFloat(getComputedStyle(hx).paddingTop) || 0, W = document.documentElement.clientWidth, gapB = 8, gapT = Math.round(Math.min(160, vh * (W > 760 ? 0.125 : 0.16)) / 4) * 4; /* respiro entre o menu e a frase: 12,5% da altura da tela no computador, 16% no celular */
       var extra = blk.offsetHeight - cv.offsetHeight, room = vh - navB - gapT - gapB - extra, h = Math.max(120, Math.floor(Math.min(room, W > 760 ? Math.min(vh - navB - (vh > 700 ? 154 : 138), 760) * 0.75 : cv.offsetWidth * 0.96)));
       cv.style.height = h + "px";
       var top = Math.round(navB + gapT - padTop);
