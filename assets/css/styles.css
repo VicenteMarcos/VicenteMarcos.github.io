@@ -1655,13 +1655,14 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 .hx-pre .hx__bio{opacity:0}
 @media (min-width:761px){:root:root:root .hx .hx__name{position:relative;left:50%;width:max-content;margin-left:0!important;margin-right:0!important;align-self:flex-start;transform:translateX(-50%)}}
 .hx__bm{display:none}
-:root:root:root .hx .hx__tagline{margin:0 0 24px!important;font-size:round(down,min(80px,calc((100vw - 96px)/14.6),8vh),4px)!important;line-height:round(up,1.1em,4px)!important;text-align:center} /* duas linhas no computador, três no celular */
+:root:root:root .hx .hx__tagline{margin:0 0 56px!important;font-size:round(down,min(80px,calc((100vw - 96px)/14.6),8vh),4px)!important;line-height:round(up,1.1em,4px)!important;text-align:center} /* duas linhas no computador, três no celular */
+@media (min-width:761px) and (max-height:700px){:root:root:root .hx .hx__tagline{margin-bottom:32px!important}}
 :root:root:root .hx .hx__canvas{height:clamp(210px,calc((100vh - 260px)*.75),570px)}
 @media (max-width:760px){:root:root:root .hx .hx__head{min-height:calc(100vh - 230px);margin-bottom:128px}
 :root:root:root .hx .hx__name{font-size:round(down,min(64px,calc((100vw - 48px)/4.9)),4px)!important;margin-bottom:12px!important}
 :root:root:root .hx .hx__role{margin-bottom:32px}
 :root:root:root .hx .hx__bio{font-size:16px!important;line-height:24px!important}
-.hx__bm{display:inline}.hx__bd{display:none}:root:root:root .hx .hx__tagline{margin-bottom:24px!important;white-space:nowrap!important;font-size:round(down,min(40px,calc((100vw - 48px)/11.9)),2px)!important}
+.hx__bm{display:inline}.hx__bd{display:none}:root:root:root .hx .hx__tagline{margin-bottom:48px!important;white-space:nowrap!important;font-size:round(down,min(40px,calc((100vw - 48px)/11.9)),2px)!important}
 :root:root:root .hx .hx__canvas{height:92vw}}
 /* 313 · cases em perguntas e respostas: ficha técnica, depois cinco perguntas iguais em todos os cases, cada uma com a resposta curta em destaque.
    Cases só de pesquisa têm também a ficha da pesquisa, dentro de "Como investiguei?" */
