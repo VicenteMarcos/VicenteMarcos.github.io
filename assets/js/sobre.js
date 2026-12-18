@@ -1,6 +1,6 @@
 /* Página Sobre · mesma linguagem de rolagem da página inicial: o título e a divisória de cada seção ficam fixos sob o menu;
    os blocos chegam um pouco menores e desfocados, ganham foco e, depois que puderam ser lidos inteiros, dissolvem, perdem o foco e recuam.
-   Ao fim da seção o título também dissolve. O contato abre em círculo (contato.js). Ícones e retrato se movem um pouco mais rápido que o bloco.
+   Ao fim da seção o título também dissolve. O contato nasce de três ilhas (contato.js). Ícones e retrato se movem um pouco mais rápido que o bloco.
    Com "Pausar animações" ou prefers-reduced-motion, os títulos continuam fixos e o conteúdo só é cortado, sem efeito. */
 (function () {
   "use strict";
