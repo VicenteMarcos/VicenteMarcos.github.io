@@ -76,12 +76,22 @@ window.mvView = (function () {
   function changed(modo) { save(); apply(); sync(); window.dispatchEvent(new CustomEvent("prefschange", { detail: { modo: modo === true } })); } /* modo: mudou só claro/escuro */
 
   /* Troca de modo: o novo modo abre em círculo a partir do botão (View Transitions). Com "Pausar animações", prefers-reduced-motion
-     ou navegador sem suporte, a troca é imediata. */
-  var vez = 0;
+     a troca é imediata. Navegador sem View Transitions: um círculo na cor do novo modo cobre a tela, a troca acontece por baixo e ele dissolve. */
+  var vez = 0, ocupado = false;
   function abre(btn, troca) {
-    if (!document.startViewTransition || window.mvPrefs.reduce() || document.hidden) { troca(); return; }
+    if (window.mvPrefs.reduce() || document.hidden || !root.animate) { troca(); return; }
     var r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, n = ++vez;
     var raio = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y) + 120); /* folga para a barra do navegador no celular */
+    var forma = ["circle(0px at " + x + "px " + y + "px)", "circle(" + raio + "px at " + x + "px " + y + "px)"];
+    if (!document.startViewTransition) {
+      if (ocupado) return; ocupado = true;
+      var c = document.createElement("div"); c.setAttribute("aria-hidden", "true"); c.style.cssText = "position:fixed;inset:0;z-index:9999;pointer-events:none;background:" + (escuro() ? "#efeff3" : "#161a2c"); document.body.appendChild(c);
+      c.animate({ clipPath: forma }, { duration: 650, easing: "cubic-bezier(.6,0,.3,1)", fill: "both" }).onfinish = function () {
+        root.classList.add("troca-modo"); troca();
+        c.animate({ opacity: [1, 0] }, { duration: 350, delay: 60, easing: "ease-out", fill: "both" }).onfinish = function () { c.remove(); root.classList.remove("troca-modo"); ocupado = false; };
+      };
+      return;
+    }
     root.classList.add("troca-modo"); /* sem as transições de cor dos elementos: quem anima é o círculo */
     var t = document.startViewTransition(function () {
       troca();
@@ -93,7 +103,7 @@ window.mvView = (function () {
       });
     });
     t.ready.then(function () {
-      root.animate({ clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + raio + "px at " + x + "px " + y + "px)"] }, { duration: 900, easing: "cubic-bezier(.6,0,.3,1)", fill: "both", pseudoElement: "::view-transition-new(root)" });
+      root.animate({ clipPath: forma }, { duration: 900, easing: "cubic-bezier(.6,0,.3,1)", fill: "both", pseudoElement: "::view-transition-new(root)" });
     }).catch(function () {});
     t.finished.catch(function () {}).then(function () { if (n === vez) root.classList.remove("troca-modo"); });
   }
