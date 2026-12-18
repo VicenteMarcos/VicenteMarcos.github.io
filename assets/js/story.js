@@ -25,8 +25,8 @@
     function layout() {
       var vh = window.mvView.sm(); per = Math.round(vh * 0.32); /* abertura curta: os Cases chegam em cerca de três telas */
       var nav = document.querySelector(".pill-nav"), navB = Math.max(nav ? nav.getBoundingClientRect().bottom : 64, innerWidth > 760 ? 76 : 0) /* no computador o menu desce um pouco quando vira pílula */, cv = stg.querySelector(".hx__canvas"),
-        padTop = parseFloat(getComputedStyle(hx).paddingTop) || 0, W = document.documentElement.clientWidth, gapB = vh > 700 ? 32 : 16, gapT = vh > 700 ? 72 : W > 760 ? 32 : 48; /* respiro entre o menu e a frase */
-      var extra = blk.offsetHeight - cv.offsetHeight, room = vh - navB - gapT - gapB - extra, h = Math.max(120, Math.floor(Math.min(room, W > 760 ? Math.min(vh - navB - gapB - 122, 760) * 0.75 : cv.offsetWidth * 0.96)));
+        padTop = parseFloat(getComputedStyle(hx).paddingTop) || 0, W = document.documentElement.clientWidth, gapB = vh > 700 ? 24 : 16, gapT = vh > 700 ? 96 : W > 760 ? 48 : 72; /* respiro entre o menu e a frase */
+      var extra = blk.offsetHeight - cv.offsetHeight, room = vh - navB - gapT - gapB - extra, h = Math.max(120, Math.floor(Math.min(room, W > 760 ? Math.min(vh - navB - (vh > 700 ? 154 : 138), 760) * 0.75 : cv.offsetWidth * 0.96)));
       cv.style.height = h + "px";
       var top = Math.round(navB + gapT - padTop);
       hx.style.top = top + "px"; hx.style.setProperty("padding-bottom", Math.max(44, vh - top - padTop - blk.offsetHeight) + "px", "important"); /* o palco vai até a borda de baixo, para os Cases só entrarem no fim da história */
