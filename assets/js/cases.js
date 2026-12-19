@@ -70,10 +70,16 @@
     /* dissolver: máscara só sobre o case que está saindo; o de baixo fica inteiro até chegar a vez dele */
     var m = OPEN; if (act < 0 && !still) act = 0; /* em repouso a dissolução já encosta no cartão do primeiro case: o degradê aparece desde o primeiro pixel de rolagem */
     if (act >= 0) {
-      var base = H - gt, A = info[act], free = still ? 0 : Math.min(10, A.run * 0.8) + Math.min(phone ? 26 : 54, A.go * 0.8), far = still ? 0 : A.f, mid = free + (far - free) * 0.42;
+      var base = H - gt, A = info[act], free = still ? 0 : Math.min(10, A.run * 0.8) + Math.min(phone ? 26 : 54, A.go * 0.8), far = still ? 0 : A.f;
+      /* enquanto o thumbnail passa pelo título, o degradê se alonga aos poucos; ele encolhe antes de a imagem acabar, para os textos seguirem legíveis */
+      if (!still && M[act]) {
+        var E = phone ? 125 : 240, mb = M[act].getBoundingClientRect().bottom - H;
+        far = Math.max(far, Math.min(phone ? 250 : 340, far + E * ease(A.run / (E * 0.9)) * ease((mb - far) / (E * 1.3))));
+      }
       var nx = P[act + 1] ? P[act + 1].getBoundingClientRect().top - H - ov : 1e6;
-      var al = function (y) { return y <= free ? 0 : y < mid ? 0.5 * (y - free) / (mid - free) : y < far ? 0.5 + 0.5 * (y - mid) / (far - mid) : 1; };
-      var st2 = [[free, 0], [mid, 0.5], [far, 1]].filter(function (q) { return q[0] < nx; }); if (nx < far) st2.push([nx, al(nx)], [nx, 1]);
+      /* curva em S com vários pontos: o degradê começa e termina sem linha aparente */
+      var al = function (y) { return far > free ? ease(Math.pow(cl((y - free) / (far - free)), 0.8)) : y < far ? 0 : 1; };
+      var st2 = [0, 0.1, 0.2, 0.32, 0.44, 0.56, 0.68, 0.8, 0.9, 1].map(function (t) { var y = free + (far - free) * t; return [y, t === 0 ? 0 : t === 1 ? 1 : al(y)]; }).filter(function (q) { return q[0] < nx; }); if (nx < far) st2.push([nx, al(nx)], [nx, 1]);
       m = "linear-gradient(to bottom," + st2.map(function (q) { return "rgba(0,0,0," + q[1].toFixed(3) + ") " + (base + q[0]).toFixed(1) + "px"; }).join(",") + ")";
     }
     set(G, { maskImage: m, webkitMaskImage: m });
