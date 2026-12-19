@@ -1729,3 +1729,17 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 :root{--thumb-sombra:rgba(52,56,84,.58);--thumb-sombra-2:rgba(52,56,84,.24)}
 :root[data-theme=dark]{--thumb-sombra:rgba(4,5,15,.3);--thumb-sombra-2:rgba(4,5,15,.14)}
 :root:root .pc:is(.pc,:hover,:focus-within) .project-card__media,:root:root[data-theme=dark] .pc:is(.pc,:hover,:focus-within) .project-card__media{box-shadow:0 14px 30px -14px var(--thumb-sombra),0 3px 8px -4px var(--thumb-sombra-2)!important}
+/* Hover das miniaturas com foto: a imagem se aproxima da cor do card. ::before puxa o matiz do fundo e das bordas e poupa o assunto
+   (--foco: onde ele está em cada foto), sem mexer na luz; ::after acende o canto de onde parte o gradiente do card.
+   Só na versão para computador (acima de 760 px e com cursor); some no modo de alto contraste */
+@media (min-width:761px) and (hover:hover) and (pointer:fine){
+:root:root .pc .project-card__media:has(>img[src*="cena"]){--foco:50% 50%;--meio:2%;--borda:18%;isolation:isolate}
+:root:root .pc .project-card__media:has(>img[src*="parccena"]){--foco:62% 48%;--meio:3%;--borda:24%}
+:root:root .pc .project-card__media:has(>img[src*="parcena"]){--foco:32% 56%;--meio:1%;--borda:13%}
+:root:root .pc .project-card__media:has(>img[src*="cdbcena"]){--foco:52% 60%;--meio:1%;--borda:19%}
+:root:root .pc .project-card__media:has(>img[src*="cena"])::before,:root:root .pc .project-card__media:has(>img[src*="cena"])::after{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .45s var(--ease)}
+:root:root .pc .project-card__media:has(>img[src*="cena"])::before{background:radial-gradient(82% 100% at var(--foco),color-mix(in srgb,var(--thumb-hue) var(--meio),transparent) 22%,color-mix(in srgb,var(--thumb-hue) var(--borda),transparent) 100%);mix-blend-mode:color}
+:root:root .pc .project-card__media:has(>img[src*="cena"])::after{background:linear-gradient(135deg,color-mix(in srgb,var(--thumb-hue) 24%,transparent),color-mix(in srgb,var(--thumb-hue) 5%,transparent) 42%,transparent 70%);mix-blend-mode:soft-light}
+:root:root .pc:is(:hover,:focus-within) .project-card__media:has(>img[src*="cena"])::before,:root:root .pc:is(:hover,:focus-within) .project-card__media:has(>img[src*="cena"])::after{opacity:1}
+:root:root.a11y-contrast .pc .project-card__media::before,:root:root.a11y-contrast .pc .project-card__media::after{display:none}
+}
