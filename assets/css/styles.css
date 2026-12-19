@@ -1725,3 +1725,7 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 /* Miniaturas com cena única: aproximação suave no hover, sem separar em camadas */
 :root:root .pc .lx__bg--cena{transform:scale(1)!important;transition:transform .6s var(--ease)}
 :root:root .pc .is-mv .lx__bg--cena{transform:scale(1.05) translate(var(--bx,0),var(--by,0))!important}
+/* Sombra das miniaturas: mesma forma nos dois modos; só a cor muda, calibrada para escurecer o fundo na mesma proporção (~22% junto à borda) */
+:root{--thumb-sombra:rgba(52,56,84,.58);--thumb-sombra-2:rgba(52,56,84,.24)}
+:root[data-theme=dark]{--thumb-sombra:rgba(4,5,15,.3);--thumb-sombra-2:rgba(4,5,15,.14)}
+:root:root .pc:is(.pc,:hover,:focus-within) .project-card__media,:root:root[data-theme=dark] .pc:is(.pc,:hover,:focus-within) .project-card__media{box-shadow:0 14px 30px -14px var(--thumb-sombra),0 3px 8px -4px var(--thumb-sombra-2)!important}
