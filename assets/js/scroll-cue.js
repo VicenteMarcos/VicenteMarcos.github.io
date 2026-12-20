@@ -1,8 +1,8 @@
-/* Indicação de rolagem (página inicial): um círculo vazado, com o mesmo traço do anel de rolagem, e uma seta que pulsa no centro e depois o atravessa. A mesma seta segue na tela seguinte, dentro do anel de rolagem (main.js).
+/* Indicação de rolagem (página inicial): um círculo vazado, com o mesmo traço e o mesmo cinza do trilho do anel de rolagem, e uma seta que pulsa no centro e depois o atravessa. A mesma seta segue na tela seguinte, dentro do anel de rolagem (main.js).
    Tocar nela leva à frase e ao hero; some assim que a pessoa rola. Com "Pausar animações", fica parada. */
 (function () {
   var R = document.documentElement, EN = (R.lang || "pt").indexOf("en") === 0;
-  var css = ".cue{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:30;display:flex;align-items:center;justify-content:center;width:56px;height:56px;padding:0;overflow:hidden;border:3px solid color-mix(in srgb,var(--ink) 38%,transparent);border-radius:50%;background:none;color:var(--ink);cursor:pointer;transition:opacity .4s,translate .4s;-webkit-tap-highlight-color:transparent}" +
+  var css = ".cue{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:30;display:flex;align-items:center;justify-content:center;width:56px;height:56px;padding:0;overflow:hidden;border:3px solid rgba(var(--ink-rgb),.14);border-radius:50%;background:none;color:var(--ink);cursor:pointer;transition:opacity .4s,translate .4s;-webkit-tap-highlight-color:transparent}" +
     ".cue.off{opacity:0;translate:-50% 16px;pointer-events:none}" +
     ".cue:focus-visible{outline:2px solid var(--blue,#7486d7);outline-offset:4px}" +
     ".cue svg{display:block;animation:seta-passa 3.6s cubic-bezier(.7,0,.3,1) infinite}.cue.off svg{animation-play-state:paused}" + /* seta-passa: styles.css, a mesma do anel */
