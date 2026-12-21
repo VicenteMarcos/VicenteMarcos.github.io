@@ -21,7 +21,7 @@
   function ease(f) { f = clamp(f, 0, 1); return f < .5 ? 4 * f * f * f : 1 - Math.pow(-2 * f + 2, 3) / 2; }
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-timeline]"), function (host) {
-    var cv = host.querySelector(".tl__canvas"), items = Array.prototype.slice.call(host.querySelectorAll(".tl__item")), mainN = host.querySelectorAll(".tl__item:not(.tl__item--sec)").length || items.length;
+    var cv = host.querySelector(".tl__canvas"), items = Array.prototype.slice.call(host.querySelectorAll(".tl__item")), mainN = items.length; /* todos os marcos com o mesmo ponto, trilho e rio de pontos, inclusive Compassiva e graduação */
     if (!cv || !cv.getContext || !items.length) return;
     var g = cv.getContext("2d"), W = 0, H = 0, lx = 0, ys = [], p = 0, tp = 0, visible = true, running = false, lastK = -1;
     var r = rng(2), Q = [];
