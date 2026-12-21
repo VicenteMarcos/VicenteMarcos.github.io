@@ -11,7 +11,7 @@
   st.textContent =
     "#projetos.section{padding-top:0!important;padding-bottom:40px!important;overflow-x:clip}#projetos::before{display:none}" +
     "#projetos .section-head{position:sticky;top:88px;z-index:3;margin:0!important;padding:28px 0 20px!important;opacity:1!important;transform:none!important;pointer-events:none}" +
-    "#projetos .section-head::before{content:\"\"!important;display:block!important;position:absolute!important;top:0;left:calc(50% - 50vw);width:100vw;height:1px;background:var(--thumb-line)!important;transform:none!important;opacity:var(--cs-line,1)!important}" +
+    "#projetos .section-head::before{display:none!important}" + /* sem divisória acima de Cases */
     "#projetos #projetos-title{font-size:var(--cases-fs,44px)!important;margin:0;width:max-content;transform-origin:0 50%}" +
     /* a área da lista cresce para todos os lados, para a máscara não cortar o cartão que aparece ao passar o mouse */
     "#projetos .project-grid{margin:28px -60px -60px!important;padding:60px}#projetos .pc{transition:none}#projetos .pc a{scroll-margin:260px 0 80px}" +
