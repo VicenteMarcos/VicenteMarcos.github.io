@@ -1,11 +1,15 @@
-/* Páginas inicial e Sobre · final da rolagem: depois do último bloco, o título da seção e a divisória dissolvem e recuam, e a faixa de contato
+/* Páginas inicial, Sobre e cases · final da rolagem: depois do último bloco, o título da seção e a divisória dissolvem e recuam (nos cases, que não têm
+   título fixo, o fim do texto e o link "Todos os cases" saem), e a faixa de contato
    toma a tela inteira, nascendo de três ilhas topográficas: uma sobre a frase, uma sobre os contatos e uma sobre o rodapé.
    A borda é uma curva de nível do mesmo relevo das linhas da faixa (contorno.js); o nível desce com a rolagem, as ilhas crescem e se juntam. Com "Pausar animações" ou prefers-reduced-motion,
    a faixa ocupa a tela inteira sem animação. */
 (function () {
   "use strict";
   var R = document.documentElement, S = document.querySelector("[data-ct]") || document.getElementById("projetos"), C = document.getElementById("contato"); if (!S || !C) return;
-  var head = S.querySelector(".section-head"), title = head && head.querySelector("h2"), G = S.querySelector(".project-grid,.ab-body"), Q = "#" + S.id; if (!title || !G) return;
+  var head = S.querySelector(".section-head"), title = head && head.querySelector("h2"), G = S.querySelector(".project-grid,.ab-body,.case3__body"); if ((head && !title) || !G) return;
+  if (!S.id) S.id = "ct-fim"; var Q = "#" + S.id, F = S.id === "projetos" ? [] : [G].concat([].slice.call(S.querySelectorAll(".case3__end"))); /* F: o que sai antes de as ilhas passarem */
+  function fade(v) { F.forEach(function (e) { set(e, { opacity: v }); }); }
+  function line(v) { if (head) head.style.setProperty("--ct-line", v); }
   var last = G.querySelector(".tl__item:last-child") || G.lastElementChild, inner = [C.querySelector(".contact-band__grid"), C.querySelector(".footer-slim")];
   var mq = matchMedia("(prefers-reduced-motion: reduce)"), on = false, L = 0, vh = 0, vw = 0, queued = false, mine = false; /* mine: o título está sob este efeito (na chegada, quem cuida dele é cases.js) */
   var st = document.createElement("style");
@@ -17,6 +21,8 @@
     ".ct-space{display:none}.ct-on .ct-space{display:block}.ct-on " + Q + " .section-head h2{width:max-content;transform-origin:0 50%}" +
     /* sobre a faixa escura o menu fica mais opaco, para manter o contraste */
     "html.ct-full .pill-header.is-scrolled .pill-nav{background:color-mix(in srgb,var(--menu-bg) 90%,transparent)!important}html.ct-full .pill-header .lang-switch{background:transparent!important}" +
+    /* cases: o progresso de leitura sai quando a faixa cobre a tela */
+    ".case3__track{transition:opacity .25s,visibility 0s}html.ct-full .case3__track{opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}" +
     ".ct-track #contato :is(h2,.kicker,.cb-list,.cb-row){opacity:1!important;transform:none!important}";
   document.head.appendChild(st);
   var track = document.createElement("div"); track.className = "ct-track"; C.parentNode.insertBefore(track, C); track.appendChild(C);
@@ -29,8 +35,7 @@
     R.classList.remove("ct-full");
     (mine ? [C, title] : [C]).concat(inner).forEach(function (e) { set(e, { clipPath: "", translate: "", scale: "", opacity: "", filter: "", borderRadius: "", transformOrigin: "" }); });
     if (mine) { mine = false; dispatchEvent(new Event("cases:title")); }
-    if (S.id !== "projetos") set(G, { opacity: "" });
-    head.style.removeProperty("--ct-line"); track.style.marginTop = ""; track.style.height = ""; space.style.height = "";
+    fade(""); if (head) head.style.removeProperty("--ct-line"); track.style.marginTop = ""; track.style.height = ""; space.style.height = "";
   }
 
   /* ---- as ilhas ---- */
@@ -93,7 +98,7 @@
   function setup() {
     clear(); ilhas = null; semLinhas(); on = !(R.classList.contains("a11y-motion") || mq.matches); R.classList.toggle("ct-on", on); if (!on) return;
     vh = window.mvView.lg(); vw = R.clientWidth; L = Math.round(vh * 1.1);
-    var H = (parseFloat(getComputedStyle(head).top) || 88) + head.offsetHeight, ch = C.offsetHeight, early = last.offsetHeight * 0.4; if (S.id !== "projetos") early = Math.max(early, vw <= 760 ? 260 : 380); /* bloco baixo: evita um trecho vazio */
+    var H = head ? (parseFloat(getComputedStyle(head).top) || 88) + head.offsetHeight : 88, /* sem título fixo: só o menu cobre o topo */ ch = C.offsetHeight, early = last.offsetHeight * 0.4; if (S.id !== "projetos") early = Math.max(early, vw <= 760 ? 260 : 380); /* bloco baixo: evita um trecho vazio */
     /* a faixa começa quando o último case já sumiu; os cases ganham o espaço de rolagem que a animação ocupa */
     var gs = G.style.scale; G.style.scale = ""; /* mede no tamanho final, mesmo se os cases ainda estiverem crescendo */
     var tail = G.parentNode.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom; G.style.scale = gs;
@@ -105,16 +110,16 @@
     queued = false; if (!on) return;
     var p = cl(-track.getBoundingClientRect().top / L);
     if (track.getBoundingClientRect().top > vh * 2) {
-      set(C, { clipPath: "inset(100% 0 0 0)" }); semLinhas(); if (S.id !== "projetos") set(G, { opacity: "" }); R.classList.remove("ct-full"); head.style.setProperty("--ct-line", 1);
+      set(C, { clipPath: "inset(100% 0 0 0)" }); semLinhas(); fade(""); R.classList.remove("ct-full"); line(1);
       if (mine) { mine = false; set(title, { opacity: "", filter: "", scale: "" }); dispatchEvent(new Event("cases:title")); } /* salto do fim para longe: devolve o título */
       return;
     }
     /* "Cases" e a divisória: dissolvem, perdem o foco e recuam */
     var k = ease(p / 0.42);
-    if (k > 0.001) { mine = true; set(title, { opacity: (1 - k).toFixed(3), filter: "blur(" + (k * 10).toFixed(2) + "px)", scale: (1 - k * 0.3).toFixed(4) }); }
+    if (k > 0.001 && title) { mine = true; set(title, { opacity: (1 - k).toFixed(3), filter: "blur(" + (k * 10).toFixed(2) + "px)", scale: (1 - k * 0.3).toFixed(4) }); }
     else if (mine) { mine = false; set(title, { opacity: "", filter: "", scale: "" }); dispatchEvent(new Event("cases:title")); /* devolve o título para cases.js */ }
-    head.style.setProperty("--ct-line", (1 - k).toFixed(3));
-    if (S.id !== "projetos") set(G, { opacity: p > 0 ? (1 - ease(p / 0.2)).toFixed(3) : "" }); /* Sobre: a última experiência sai antes de as ilhas passarem por ela */
+    line((1 - k).toFixed(3));
+    fade(p > 0 ? (1 - ease(p / 0.2)).toFixed(3) : ""); /* Sobre e cases: o último bloco sai antes de as ilhas passarem por ele */
     /* a faixa abre; cada parte do conteúdo clareia junto com a ilha que nasce sobre ela (sem path(): círculo a partir do centro) */
     var h = Math.max(vh, C.offsetHeight), show = TEM ? ease((p - 0.16) / 0.3) : ease((p - 0.5) / 0.4);
     set(C, { clipPath: p >= 1 ? (semLinhas(), "") : TEM ? abre(p, vw, h) : "circle(" + (ease((p - 0.12) / 0.83) * Math.hypot(vw / 2, h * 0.55) * 1.02).toFixed(1) + "px at 50% " + (vh * 0.52).toFixed(1) + "px)" });
