@@ -473,48 +473,29 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
   if (document.fonts && document.fonts.load) { document.fonts.load("700 80px Poppins").then(start, start); setTimeout(start, 400); } else start();
 })();
 
-/* ===== Thumbnails dos cases: paralaxe em camadas no hover =====
-   Cada mockup é uma camada recortada sobre um fundo limpo (as de celular já vêm com sombra própria). Com o mouse em cima,
-   a tela da frente acompanha mais o cursor, as de trás menos, e o fundo vai no sentido contrário.
+/* ===== Thumbnails dos cases: a foto se aproxima e acompanha o cursor no hover =====
+   Uma cópia da foto (a cena) entra por cima da original e se desloca no sentido contrário ao cursor.
    Só em dispositivos com mouse; desligado com movimento reduzido. */
 (function () {
-  var L = {
-    parc: [[17.383, 15.688, 29.727, 82.188, "v2-l", "l"], [52.578, 15.688, 29.727, 82.188, "v2-r", "r"], [34.648, 6.438, 30.781, 88.625, "v2-c", "c"]],
-    par: [[74.609, 29.875, 17.422, 48.312, "v3-r", "r"], [8.008, 29.875, 17.383, 48.312, "v3-l", "l"], [22.656, 21.5, 54.688, 57, "v3-c", "c"]],
-    cdb: [[17.383, 15.688, 29.727, 82.188, "v2-l", "l"], [52.578, 15.688, 29.727, 82.188, "v2-r", "r"], [34.648, 6.438, 30.781, 88.625, "v2-c", "c"]],
-    brand: [[10, 15.25, 80, 72, "d0", "c"]],
-    parccena: [], parcena: [], cdbcena: [] // cenas: imagem única, que se aproxima e acompanha o cursor
-  };
-  var depth = { c: 1, l: .55, r: .7 };
   if (!window.matchMedia || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   function off() { return innerWidth <= 760 || document.documentElement.classList.contains("a11y-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches; }
   document.querySelectorAll(".pc .project-card__media > img").forEach(function (img) {
-    var m = /thumb-([a-z]+)(?:-dark)?\.webp/.exec(img.getAttribute("src") || ""); if (!m || !L[m[1]]) return;
-    var key = m[1], base = img.getAttribute("src").replace(/thumb-[a-z]+(?:-dark)?\.webp.*$/, "layers/thumb-" + key);
-    var media = img.parentNode, card = media.closest(".pc"), built = false, lys = [], bg;
+    if (!/thumb-[a-z]+cena(?:-dark)?\.webp/.test(img.getAttribute("src") || "")) return;
+    var media = img.parentNode, card = media.closest(".pc"), bg;
     function build() {
-      if (built) return; built = true;
+      if (bg) return;
       var box = document.createElement("span"); box.className = "lx"; box.setAttribute("aria-hidden", "true");
-      bg = document.createElement("img"); bg.className = "lx__bg lx__bg--theme"; bg.alt = ""; if (!L[key].length) { bg.className = "lx__bg lx__bg--cena"; bg.src = img.currentSrc || img.src; } else { bg.setAttribute("data-plate", base); bg.src = base + "-plate" + (document.documentElement.getAttribute("data-theme") === "dark" ? "-dark" : "") + ".webp" + "?v=c16"; } box.appendChild(bg);
-      L[key].forEach(function (d) {
-        var ly = document.createElement("span"), im = document.createElement("img");
-        ly.className = "lx__ly" + (/^v2-/.test(d[4]) ? " lx__ly--baked" : ""); ly.dataset.r = d[5];
-        ly.style.cssText = "left:" + d[0] + "%;top:" + d[1] + "%;width:" + d[2] + "%;height:" + d[3] + "%";
-        im.alt = ""; if (/^v2-/.test(d[4])) im.setAttribute("data-layer", base + "-" + d[4]); im.src = base + "-" + d[4] + (/^v2-/.test(d[4]) && document.documentElement.getAttribute("data-theme") === "dark" ? "-dark" : "") + ".webp"; ly.appendChild(im); box.appendChild(ly); lys.push(ly);
-      });
-      var imgs = box.querySelectorAll("img"), left = imgs.length;
-      [].forEach.call(imgs, function (i) { function ok() { if (--left === 0) media.classList.add("is-lx"); } if (i.complete) ok(); else { i.onload = ok; i.onerror = function () {}; } });
-      media.appendChild(box);
+      bg = document.createElement("img"); bg.className = "lx__bg lx__bg--cena"; bg.alt = "";
+      bg.onload = function () { media.classList.add("is-lx"); }; bg.src = img.currentSrc || img.src; if (bg.complete) media.classList.add("is-lx");
+      box.appendChild(bg); media.appendChild(box);
     }
     function set(x, y) {
       if (!bg) return;
       bg.style.setProperty("--bx", (-x * 1.6).toFixed(2) + "%"); bg.style.setProperty("--by", (-y * 1.6).toFixed(2) + "%");
-      lys.forEach(function (ly) { var k = depth[ly.dataset.r];
-        ly.style.setProperty("--tx", (x * 20 * k).toFixed(1) + "px"); ly.style.setProperty("--ty", (y * 12 * k).toFixed(1) + "px"); });
     }
     card.addEventListener("mouseenter", function () { if (!off()) build(); });
     card.addEventListener("mousemove", function (e) {
-      if (off() || !built) return;
+      if (off() || !bg) return;
       var r = media.getBoundingClientRect();
       var x = Math.max(-.5, Math.min(.5, (e.clientX - r.left) / r.width - .5)), y = Math.max(-.5, Math.min(.5, (e.clientY - r.top) / r.height - .5));
       media.classList.add("is-mv"); set(x, y);
@@ -533,8 +514,6 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
       if (m) { var want = "thumb-" + m[1] + (dk ? "-dark" : "") + ".webp"; if (m[0] !== want) { if (im.srcset) im.srcset = im.srcset.replace(/(thumb-[a-z]+)(-dark)?(-1280)?\.webp/g, function (x, n, d, z) { return n + (dk ? "-dark" : "") + (z || "") + ".webp"; }); im.setAttribute("src", src.replace(m[0], want)); } }
     });
     document.querySelectorAll("img.lx__bg--cena").forEach(function (bg) { var im = bg.closest(".project-card__media").querySelector("img"); if (bg.src !== im.src) bg.src = im.src; });
-    document.querySelectorAll("img[data-layer]").forEach(function (li) { var want = li.getAttribute("data-layer") + (dk ? "-dark" : "") + ".webp"; if (li.getAttribute("src") !== want) li.setAttribute("src", want); });
-    document.querySelectorAll("img.lx__bg--theme").forEach(function (bg) { var want = bg.getAttribute("data-plate") + "-plate" + (dk ? "-dark" : "") + ".webp" + "?v=c16"; if (bg.getAttribute("src") !== want) bg.setAttribute("src", want); });
   }
   apply();
   if (window.MutationObserver) new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
