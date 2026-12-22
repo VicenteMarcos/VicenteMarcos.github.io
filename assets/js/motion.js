@@ -228,4 +228,21 @@
       });
     });
   }
+
+  /* ---------------- Formas do topo do case: os dados flutuam devagar, cada um no seu ritmo ---------------- */
+  (function () {
+    var shapes = $$(".field--head > circle, .field--head > rect"); if (!shapes.length) return;
+    var st = document.createElement("style");
+    st.textContent = "@keyframes fx-flutua{0%{translate:0 0}33%{translate:var(--fx1) var(--fy1)}66%{translate:var(--fx2) var(--fy2)}100%{translate:0 0}}" +
+      ".field--head>circle,.field--head>rect{animation:fx-flutua var(--fd) ease-in-out var(--fl) infinite}" +
+      ".a11y-motion .field--head>circle,.a11y-motion .field--head>rect{animation:none!important;translate:none}" +
+      "@media (prefers-reduced-motion:reduce){.field--head>circle,.field--head>rect{animation:none;translate:none}}";
+    document.head.appendChild(st);
+    var r = function (a, b) { return a + Math.random() * (b - a); }, v = function () { return (Math.random() < .5 ? -1 : 1) * r(2.5, 6).toFixed(1) + "px"; };
+    shapes.forEach(function (el) {
+      var d = r(7, 13);
+      el.style.setProperty("--fx1", v()); el.style.setProperty("--fy1", v()); el.style.setProperty("--fx2", v()); el.style.setProperty("--fy2", v());
+      el.style.setProperty("--fd", d.toFixed(1) + "s"); el.style.setProperty("--fl", (-r(0, d)).toFixed(1) + "s");
+    });
+  })();
 })();
