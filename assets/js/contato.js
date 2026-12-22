@@ -1,5 +1,5 @@
 /* Páginas inicial, Sobre e cases · final da rolagem: depois do último bloco, o título da seção e a divisória dissolvem e recuam (nos cases, que não têm
-   título fixo, o fim do texto e o link "Todos os cases" saem), e a faixa de contato
+   título fixo, o fim do texto sai), e a faixa de contato
    toma a tela inteira, nascendo de três ilhas topográficas: uma sobre a frase, uma sobre os contatos e uma sobre o rodapé.
    A borda é uma curva de nível do mesmo relevo das linhas da faixa (contorno.js); o nível desce com a rolagem, as ilhas crescem e se juntam. Com "Pausar animações" ou prefers-reduced-motion,
    a faixa ocupa a tela inteira sem animação. */
@@ -7,10 +7,10 @@
   "use strict";
   var R = document.documentElement, S = document.querySelector("[data-ct]") || document.getElementById("projetos"), C = document.getElementById("contato"); if (!S || !C) return;
   var head = S.querySelector(".section-head"), title = head && head.querySelector("h2"), G = S.querySelector(".project-grid,.ab-body,.case3__body"); if ((head && !title) || !G) return;
-  if (!S.id) S.id = "ct-fim"; var Q = "#" + S.id, F = S.id === "projetos" ? [] : [G].concat([].slice.call(S.querySelectorAll(".case3__end"))); /* F: o que sai antes de as ilhas passarem */
+  if (!S.id) S.id = "ct-fim"; var Q = "#" + S.id, F = S.id === "projetos" ? [] : [G]; /* F: o que sai antes de as ilhas passarem */
   function fade(v) { F.forEach(function (e) { set(e, { opacity: v }); }); }
   function line(v) { if (head) head.style.setProperty("--ct-line", v); }
-  var last = S.querySelector(".case3__end") || G.querySelector(".tl__item:last-child") || G.lastElementChild /* cases: a navegação do fim é o último bloco */, inner = [C.querySelector(".contact-band__grid"), C.querySelector(".footer-slim")];
+  var last = G.querySelector(".tl__item:last-child") || G.lastElementChild, inner = [C.querySelector(".contact-band__grid"), C.querySelector(".footer-slim")];
   var mq = matchMedia("(prefers-reduced-motion: reduce)"), on = false, L = 0, vh = 0, vw = 0, queued = false, mine = false; /* mine: o título está sob este efeito (na chegada, quem cuida dele é cases.js) */
   var st = document.createElement("style");
   st.textContent =
