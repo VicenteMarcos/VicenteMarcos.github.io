@@ -1742,3 +1742,9 @@ html[lang^=en] .hx__tagline,html[lang^=en] .v2 .hx__tagline{font-size:round(down
 }
 
 @media (max-height:480px){.pring{bottom:12px}}
+/* Menu · estado selecionado igual em todos os botões: página atual, idioma atual e painel de acessibilidade aberto
+   têm o mesmo preenchimento (tinta do tema), o mesmo texto/ícone (cor sobre destaque), o mesmo peso e a mesma altura. */
+html .pill-header .lang-switch__item.is-current{background:var(--ink)!important;color:var(--on-accent)!important;font-weight:700;height:36px;min-height:36px!important;box-shadow:none}
+html .pill-header .pill-nav__item[aria-current=page]{font-weight:700}
+html .pill-header .tool-btn{width:36px;height:36px}
+html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria-expanded=true]:hover{background:var(--ink)!important;color:var(--on-accent)!important;box-shadow:none!important}
