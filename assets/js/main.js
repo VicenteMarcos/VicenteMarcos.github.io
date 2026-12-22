@@ -595,27 +595,39 @@ window.mvPace = (function () {
   };
 })();
 
-/* Home · anel de progresso do palco: depois que o topo aparece por inteiro, a rolagem passa pelas fases do hero com
-   o topo parado; um anel no canto se fecha conforme a rolagem avança (com a seta do botão da primeira tela atravessando o centro), para deixar claro que a
-   página continua andando. Aparece só nessa etapa e some quando os Cases chegam. Decorativo (aria-hidden). */
+/* Home · anel de rolagem: aparece desde a primeira tela, no canto, e se fecha conforme a rolagem avança pelas fases do hero
+   (com a seta atravessando o centro), para deixar claro que a página continua andando. Some quando os Cases chegam.
+   É um botão: na primeira tela leva à frase e ao hero; depois, aos Cases. Com "Pausar animações", a seta fica parada. */
 (function () {
   "use strict";
-  var root = document.documentElement;
+  var root = document.documentElement, EN = (root.lang || "pt").indexOf("en") === 0;
+  function still() { return root.classList.contains("a11y-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches; }
   function init() {
     var hx = document.querySelector("section.hx"); if (!hx) return;
-    var ring = document.createElement("div"); ring.className = "pring"; ring.setAttribute("aria-hidden", "true");
-    ring.innerHTML = '<svg width="56" height="56" viewBox="0 0 56 56" fill="none"><circle class="pring__0" cx="28" cy="28" r="26.5"/><circle class="pring__1" cx="28" cy="28" r="26.5" stroke-linecap="round"/></svg>' +
-      '<span class="pring__ar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></span>';
+    var ring = document.createElement("button"); ring.type = "button"; ring.className = "pring";
+    ring.setAttribute("aria-label", EN ? "Scroll down" : "Role para baixo");
+    ring.innerHTML = '<svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle class="pring__0" cx="28" cy="28" r="26.5"/><circle class="pring__1" cx="28" cy="28" r="26.5" stroke-linecap="round"/></svg>' +
+      '<span class="pring__ar" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></span>';
     document.body.appendChild(ring);
-    var steps = window.mvSteps.length, UNITS = 3 + steps, U0 = 2.5, last = "";
+    ring.addEventListener("click", function () {
+      var pin = document.querySelector(".sfx-pin"), t = document.querySelector(".hx__tagline"), cs = document.getElementById("projetos"), top;
+      if (scrollY <= 24) /* primeira tela: até a frase e o hero inteiros (com a história ativa, a 0,62 da altura da tela) */
+        top = pin ? scrollY + pin.getBoundingClientRect().top + (window.mvView ? window.mvView.sm() : innerHeight) * 0.62 : (t ? scrollY + t.getBoundingClientRect().top - 120 : innerHeight);
+      else top = cs ? scrollY + cs.getBoundingClientRect().top : scrollY + innerHeight;
+      scrollTo({ top: Math.round(top), behavior: still() ? "auto" : "smooth" });
+    });
+    var steps = window.mvSteps.length, UNITS = 3 + steps, last = "";
     function frame() {
-      var pin = document.querySelector(".sfx-pin");
+      var pin = document.querySelector(".sfx-pin"), on, p;
       if (pin) {
         var span = Math.max(1, pin.offsetHeight - hx.offsetHeight), u = window.mvPace.u(-pin.getBoundingClientRect().top / span, UNITS);
-        var on = u > U0 + 0.15 && u < UNITS - 0.2, p = Math.max(0, Math.min(1, (u - U0) / (UNITS - U0 - 0.5)));
-        var key = (on ? 1 : 0) + ":" + p.toFixed(3);
-        if (key !== last) { last = key; ring.classList.toggle("is-on", on); ring.style.setProperty("--p", p.toFixed(4)); }
+        on = u < UNITS - 0.2; p = Math.max(0, Math.min(1, u / (UNITS - 0.5)));
+      } else { /* sem o palco: o anel acompanha a rolagem até os Cases */
+        var cs = document.getElementById("projetos"), end = cs ? Math.max(1, scrollY + cs.getBoundingClientRect().top - innerHeight) : 1;
+        on = scrollY < end; p = Math.max(0, Math.min(1, scrollY / end));
       }
+      var key = (on ? 1 : 0) + ":" + p.toFixed(3);
+      if (key !== last) { last = key; ring.classList.toggle("is-on", on); ring.tabIndex = on ? 0 : -1; ring.style.setProperty("--p", p.toFixed(4)); }
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
