@@ -448,8 +448,16 @@ mark{background:linear-gradient(transparent 55%,var(--lavender) 55%,var(--lavend
 .case3 .rec{background:0 0;border:0;padding:0}
 .case3 .chip{border-radius:999px}
 .case3 .chip-list{gap:8px}
-.case3__end{display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--s-4);padding-block:var(--s-6) var(--s-8)}
-.case3__all{font-weight:600;color:var(--ink-2);text-decoration:none}
+/* Fim do case · paginação: "Todos os cases" à esquerda, próximo case à direita */
+.case3__end{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding-block:var(--s-6) var(--s-8)}
+.case3__pg{display:flex;flex-direction:column;gap:6px;padding-block:28px;color:var(--ink);text-decoration:none;border-block:1px solid rgba(var(--ink-rgb),.38)}
+.case3__pg--next{align-items:flex-end;text-align:right;padding-left:var(--s-5);border-left:1px solid rgba(var(--ink-rgb),.38)}
+.case3__pg-k{font-family:var(--sans);font-size:var(--t-12);line-height:16px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.case3__pg-k span{display:inline-block;transition:transform .2s var(--ease)}
+.case3__pg-t{font-family:var(--display);font-size:var(--t-24);line-height:1.3;font-weight:700;text-wrap:balance}
+.case3__pg:hover .case3__pg-t{text-decoration:underline;text-decoration-color:var(--acc2-line);text-decoration-thickness:2px;text-underline-offset:.22em} /* só o título, como nos outros links */
+.case3__pg:hover .case3__pg-k span{transform:translateX(-4px)}
+.case3__pg--next:hover .case3__pg-k span{transform:translateX(4px)}
 @media (max-width:900px){.case3 .step{grid-template-columns:1fr;gap:var(--s-4)}.case3 .step__side{position:static}}
 @media (max-width:760px){.case3__track ol{display:flex;overflow-x:auto;gap:16px;scrollbar-width:none}.case3__track ol::-webkit-scrollbar{display:none}.case3__track li{flex:none;min-width:96px}.case3 .questions li>span{grid-template-columns:1fr;gap:4px}}
 .mo .rv{opacity:0;transform:translateY(16px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d, 0ms)}
@@ -886,9 +894,8 @@ a:hover{text-decoration-thickness:1px}
 .minimap{display:none}
 @media (max-width:760px){.minimap.is-on{display:block;position:relative;width:160px;margin:12px auto 4px;border-radius:8px;overflow:hidden;background:var(--card);box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.14);cursor:pointer;touch-action:none}.minimap__art{opacity:.55;pointer-events:none}.minimap__art svg{display:block;width:100%;height:auto}.minimap__win{position:absolute;top:0;bottom:0;left:0;border-radius:8px;background:rgba(49, 58, 153,.08);box-shadow:inset 0 0 0 2px var(--ic-fg);transition:left .08s linear}:root[data-theme=dark] .minimap__win{background:rgba(160, 175, 234,.12)}}
 :root[data-theme=dark] svg text[paint-order=stroke][stroke="#f8f8fa"]{stroke:var(--paper)}
-.case3__end{align-items:baseline}
-.case3__all{font-size:var(--t-14);line-height:20px}
-@media (max-width:760px){.case3__end{flex-direction:column;align-items:flex-start;gap:24px}}
+@media (max-width:760px){.case3__end{grid-template-columns:minmax(0,1fr)}.case3__pg{padding-block:20px}.case3__pg--next{align-items:flex-start;text-align:left;padding-left:0;border-left:0;border-top:0}}
+@media (prefers-reduced-motion:reduce){.case3__pg-k span{transition:none}}
 @media (min-width:761px){.case3__track--mobile{display:none!important}body:has(.case3__track--mobile) .progress{display:block}}
 @media (max-width:760px){.case3 .step__main{border-left:0;padding-left:0}.case3 .step__main h3.case3__sub::before{content:none}.case3 .figure .diverge__label{font-size:var(--t-14);line-height:20px}.case3 .figure .diverge__net{font-size:var(--t-14)}.case3 .figure .diverge__bar{height:20px;font-size:12px}.case3 .figure .diverge__row{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) 40px;padding:8px 0}.case3 .figure .diverge__no{padding-left:32px}}
 .case3 .rec>.chip-list+h3{margin-top:16px}
@@ -1448,7 +1455,7 @@ html .pill-header .pill-nav__item[aria-current=page],html .pill-header .pill-nav
 @media (max-width:760px){html .pill-header .pill-nav__item[aria-current=page],html .pill-header:not(.is-scrolled) .pill-nav__item[aria-current=page]{padding:0 12px!important}}
 :root{--hov-bg:color-mix(in srgb,var(--paper) 55%,#fff);--hov-ring:inset 0 0 0 1px rgba(31, 35, 63,.10)}
 :root[data-theme=dark]{--hov-bg:#272d4b;--hov-ring:inset 0 0 0 1px rgba(228, 230, 241,.08)}
-a:not(.btn):not(.hx__cta):not(.pc__more):not(.cb-act):not(.pill-nav__logo):not([aria-current]):not(.is-current):not(.lang-switch__item):not(.pill-nav__item):hover{text-decoration:underline!important;text-decoration-color:var(--acc2-line)!important;text-decoration-thickness:2px!important;text-underline-offset:.22em}
+a:not(.btn):not(.hx__cta):not(.pc__more):not(.cb-act):not(.pill-nav__logo):not([aria-current]):not(.is-current):not(.lang-switch__item):not(.pill-nav__item):not(.case3__pg):hover{text-decoration:underline!important;text-decoration-color:var(--acc2-line)!important;text-decoration-thickness:2px!important;text-underline-offset:.22em}
 .lang-switch a.lang-switch__item:hover,html .pill-header .pill-nav__item:not([aria-current]):hover,html .pill-header:not(.is-scrolled) .pill-nav__item:not([aria-current]):hover{background:var(--hov-bg)!important;box-shadow:var(--hov-ring);color:var(--ink)!important;text-decoration:underline!important;text-decoration-color:var(--acc2-line)!important;text-decoration-thickness:2px!important;text-underline-offset:.3em!important;border-radius:999px}
 .pc:hover .pc__more,.pc__more:focus-visible,.pc__more:hover{background:var(--hov-bg)!important;border-color:var(--acc2)!important;color:var(--acc2)!important;text-decoration:underline;text-decoration-color:var(--acc2-line);text-decoration-thickness:2px;text-underline-offset:.22em}
 .contact-band .cb-act:focus-visible,.contact-band .cb-act:hover,:root[data-theme=dark] .contact-band .cb-act:hover{background:rgba(255, 255, 255,.12)!important;color:#b9d44d!important;box-shadow:inset 0 0 0 1px #b9d44d!important;text-decoration:underline;text-decoration-color:#b9d44d;text-decoration-thickness:2px;text-underline-offset:.22em}

@@ -10,7 +10,7 @@
   if (!S.id) S.id = "ct-fim"; var Q = "#" + S.id, F = S.id === "projetos" ? [] : [G].concat([].slice.call(S.querySelectorAll(".case3__end"))); /* F: o que sai antes de as ilhas passarem */
   function fade(v) { F.forEach(function (e) { set(e, { opacity: v }); }); }
   function line(v) { if (head) head.style.setProperty("--ct-line", v); }
-  var last = G.querySelector(".tl__item:last-child") || G.lastElementChild, inner = [C.querySelector(".contact-band__grid"), C.querySelector(".footer-slim")];
+  var last = S.querySelector(".case3__end") || G.querySelector(".tl__item:last-child") || G.lastElementChild /* cases: a navegação do fim é o último bloco */, inner = [C.querySelector(".contact-band__grid"), C.querySelector(".footer-slim")];
   var mq = matchMedia("(prefers-reduced-motion: reduce)"), on = false, L = 0, vh = 0, vw = 0, queued = false, mine = false; /* mine: o título está sob este efeito (na chegada, quem cuida dele é cases.js) */
   var st = document.createElement("style");
   st.textContent =
