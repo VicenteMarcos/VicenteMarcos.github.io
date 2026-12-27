@@ -22,6 +22,7 @@
   }
   // instead of transparency, data marks fade by moving their colour toward the page background (always fully opaque)
   function toBg(c, w) { var t = toneArr(c), b = dark ? [22, 26, 44] : [239, 239, 243], o = [lerp(t[0], b[0], w), lerp(t[1], b[1], w), lerp(t[2], b[2], w)]; o.raw = true; return o; }
+  function toInk(c, w) { var t = toneArr(c), b = dark ? [236, 238, 246] : [22, 26, 44], o = [lerp(t[0], b[0], w), lerp(t[1], b[1], w), lerp(t[2], b[2], w)]; o.raw = true; return o; } /* o oposto do fundo: claro no tema escuro, escuro no claro */
   var PT_FADE = 0.6; // data points never move more than 60% toward the page colour, so every point stays minimally visible
   function desat(o, k) { var g = 0.299 * o[0] + 0.587 * o[1] + 0.114 * o[2], d = [lerp(o[0], g, k), lerp(o[1], g, k), lerp(o[2], g, k)]; d.raw = true; return d; }
   function tone(c) { var t = toneArr(c); return "rgb(" + Math.round(t[0]) + "," + Math.round(t[1]) + "," + Math.round(t[2]) + ")"; }
@@ -1112,7 +1113,7 @@
       trails[tq].setAttribute("d", dd);
       var gq = trGrad[tq], kq = K[tq] == null ? 1 : K[tq];
       // the trail is always a step closer to the background than its point, even at the tip (point: 1 - 0.85k / 1 - 0.8k)
-      var tcol = tone(desat(toBg(POP[tq].c, Math.min(0.58, 1 - (tq < N ? 0.85 : 0.8) * kq * 0.42)), 0.75)); /* tails are much less saturated than their points */ /* never closer than 58% to the page colour: trails keep their contrast in both themes */
+      var tcol = tone(desat(toInk(POP[tq].c, 0.6), 0.75)); /* rastros invertidos: claros no tema escuro e escuros no claro, bem menos saturados que os pontos */
       if (tp && tp.length > 6) { gq[0].setAttribute("x1", tp[0].toFixed(1)); gq[0].setAttribute("y1", tp[1].toFixed(1)); gq[0].setAttribute("x2", tp[tp.length - 2].toFixed(1)); gq[0].setAttribute("y2", tp[tp.length - 1].toFixed(1)); }
       if (gq[1].getAttribute("stop-color") !== tcol) { gq[1].setAttribute("stop-color", tcol); gq[2].setAttribute("stop-color", tcol); }
       trails[tq].setAttribute("stroke-opacity", clamp(kq * 1.25, 0, 1).toFixed(2)); /* a trail appears and goes by opacity, not by sinking into the background */
