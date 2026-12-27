@@ -212,8 +212,9 @@
     return data.map(function (d, i) {
       var gi = group(d.y), c = TONS[gi === 0 ? 1 : gi === 1 ? 0 : 2][(i * 5) % 4 + (dark ? 3 : 0)], px = X(d.x), py = Y(d.y); // the group hue, in any of six tones (the palest is left out so every point stays visible)
       var g = reduce ? 1 : 1 + 0.55 * Math.exp(-Math.pow((px - sx) / 22, 2)) + 0.06 * Math.sin(NOW / 900 + i * 1.3);
-      if (d.th === 0) return sp(px, py, 9 * g, 9 * g, 4.5 * g, 0, c, 1);
-      if (d.th === 1) return sp(px, py, 8.5 * g, 8.5 * g, 1.5, 0, c, 1);
+      var th = d.th === 0 || i % 5 !== 0 ? 0 : d.th; /* como no caos: quase todos são círculos; os formatos de tema aparecem na etapa seguinte */
+      if (th === 0) return sp(px, py, 9 * g, 9 * g, 4.5 * g, 0, c, 1);
+      if (th === 1) return sp(px, py, 8.5 * g, 8.5 * g, 1.5, 0, c, 1);
       return sp(px, py, 8 * g, 8 * g, 1.5, 45, c, 1);
     });
   }
@@ -451,7 +452,7 @@
   function layoutRing() {
     var out = [];
     for (var j = 0; j < N; j++) {
-      var q = ringPos(j, NOW), z = CZ(POP[j]) * (0.2 + 0.8 * ease(introP)) * sizeF(j), sh = data[j].th === 0 || j % 5 !== 0 ? 0 : data[j].th; // no caos, quase todos são círculos (só 1 em cada 5 já mostra o formato que terá em (b) Dados, para onde todos se transformam)
+      var q = ringPos(j, NOW), z = CZ(POP[j]) * (0.2 + 0.8 * ease(introP)) * sizeF(j), sh = data[j].th === 0 || j % 5 !== 0 ? 0 : data[j].th; // no caos e em (b) Dados, quase todos são círculos (só 1 em cada 5 mostra o formato do seu tema, que todos assumem na etapa seguinte)
       out.push(shape(q[0], q[1], z, sh, toBg(POP[j].c, Math.min(dark ? PT_FADE : 0.45, 1 - (dark ? 0.85 : 0.97) * (K[j] == null ? 1 : K[j]))), 1, spinOf(j)));
     }
     return out;
