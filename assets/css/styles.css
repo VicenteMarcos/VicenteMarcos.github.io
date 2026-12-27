@@ -1694,8 +1694,8 @@ section.hx{padding-top:108px!important}
 .pring>svg{width:44px;height:44px;stroke-width:2.545}
 .pring__ar{inset:2px}
 .pring__ar svg{width:18px;height:18px}}
-/* 300 · todas as páginas, computador: no estado expandido (antes de rolar) o menu também fica translúcido, com o mesmo vidro da pílula depois de rolar */
-@media (min-width:761px){html .pill-header:not(.is-scrolled){background:color-mix(in srgb,var(--menu-bg) 50%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(1.2)!important;backdrop-filter:blur(16px) saturate(1.2)!important}}
+/* 300 · todas as páginas, computador: no estado expandido (antes de rolar) o menu fica translúcido — fundo a 35% e desfoque leve (6px), para o fundo da página aparecer e o texto continuar legível */
+@media (min-width:761px){html .pill-header:not(.is-scrolled){background:color-mix(in srgb,var(--menu-bg) 35%,transparent)!important;-webkit-backdrop-filter:blur(6px) saturate(1.2)!important;backdrop-filter:blur(6px) saturate(1.2)!important}}
 /* 301 · o desfoque fica só na faixa do menu; a barra interna não soma outro desfoque, para o fundo ser igual em toda a largura */
 @media (min-width:761px){html .pill-header:not(.is-scrolled) .pill-nav{background:0 0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 /* 302 · Cases: sem divisória entre os blocos (o espaçamento continua o mesmo) */
@@ -2042,3 +2042,5 @@ html .pill-header .lang-switch__item.is-current{background:var(--ink)!important;
 html .pill-header .pill-nav__item[aria-current=page]{font-weight:700}
 html .pill-header .tool-btn{width:36px;height:36px}
 html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria-expanded=true]:hover{background:var(--ink)!important;color:var(--on-accent)!important;box-shadow:none!important}
+/* 318 · todas as páginas, celular: no estado inicial (antes de rolar) a pílula do menu também fica translúcida — fundo a 35% e desfoque leve (6px), como no computador */
+@media (max-width:760px){html .pill-header:not(.is-scrolled) .pill-nav{background:color-mix(in srgb,var(--menu-bg) 35%,transparent)!important;-webkit-backdrop-filter:blur(6px) saturate(1.2)!important;backdrop-filter:blur(6px) saturate(1.2)!important}}
