@@ -321,7 +321,7 @@
     var r = rng(41), out = [];
     for (var j = 0; j < N + AMB; j++) {
       out.push({
-        a: r() * Math.PI * 2, rr: 0.74 + r() * 0.44, size: (2 + Math.pow(r(), 2.2) * 8) * 0.7, fx: 0.7 + r() * 0.9, fy: 0.7 + r() * 0.9, sh: (function (u) { return u < 0.72 ? 0 : u < 0.86 ? 1 : 2; })(r()), // mostly circles
+        a: r() * Math.PI * 2, rr: 0.74 + r() * 0.44, size: (2 + Math.pow(r(), 2.2) * 8) * 0.7, fx: 0.7 + r() * 0.9, fy: 0.7 + r() * 0.9, sh: (function (u) { return u < 0.85 ? 0 : u < 0.93 ? 1 : 2; })(r()), // mostly circles
         cu: r(), get c() { var u = this.cu; return TONS[u < 0.5 ? 0 : u < 0.75 ? 1 : 2][Math.floor(u * 28) % 4 + (dark ? 3 : 0)]; }, /* recalculada: acompanha a troca de tema */ // base hue × tone: no near-page tones (the three palest in light, the three deepest in dark)
         su: r(), sv: r(), fu: r(), fv: r(), ph: r() * 6.28
       });
@@ -451,7 +451,7 @@
   function layoutRing() {
     var out = [];
     for (var j = 0; j < N; j++) {
-      var q = ringPos(j, NOW), z = CZ(POP[j]) * (0.2 + 0.8 * ease(introP)) * sizeF(j), sh = data[j].th; // same shape the point keeps in (b) Dados
+      var q = ringPos(j, NOW), z = CZ(POP[j]) * (0.2 + 0.8 * ease(introP)) * sizeF(j), sh = data[j].th === 0 || j % 5 !== 0 ? 0 : data[j].th; // no caos, quase todos são círculos (só 1 em cada 5 já mostra o formato que terá em (b) Dados, para onde todos se transformam)
       out.push(shape(q[0], q[1], z, sh, toBg(POP[j].c, Math.min(dark ? PT_FADE : 0.45, 1 - (dark ? 0.85 : 0.97) * (K[j] == null ? 1 : K[j]))), 1, spinOf(j)));
     }
     return out;
@@ -633,12 +633,14 @@
     fxDefs.appendChild(g);
     return (fxCache[key] = "url(#" + id + ")");
   }
+  function isPt(e) { var p = e.parentNode; return !!(e.classList && (e.classList.contains("hx-el") || (p && p.getAttribute && p.getAttribute("class") === "hx-amb"))); }
+  function isAmb(e) { var p = e.parentNode; return !!(p && p.getAttribute && p.getAttribute("class") === "hx-amb"); }
   var fxEls = [];
   function fxSet(n, v) {
     if (n !== "fill" || FX_SKIP[this.localName]) return setA.call(this, n, v);
     if (!this._fxT) { this._fxT = 1; fxEls.push(this); }
     this._raw = v;
-    var out = this._small ? v : fxFill(v); this._sat = out !== v; /* pontos pequenos ficam lisos, sem reflexo nem efeitos */
+    var out = this._small && !isPt(this) ? v : fxFill(v); this._sat = out !== v; /* formas pequenas ficam lisas, menos os pontos de dados e de fundo: esses sempre têm o reflexo */
     return setA.call(this, n, out);
   }
 
@@ -663,8 +665,9 @@
     for (i = 0; i < list.length; i++) rects.push(list[i].getBoundingClientRect()); /* lê tudo antes de escrever */
     for (i = 0; i < list.length; i++) {
       e = list[i]; var r = rects[i], m = mvMeta.get(e), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      var small = Math.max(r.width, r.height) < 14;
-      if (small !== !!e._small) { e._small = small; if (e._raw != null) { var o = small ? e._raw : fxFill(e._raw); e._sat = o !== e._raw; setA.call(e, "fill", o); } }
+      var small = Math.max(r.width, r.height) < 14, pt = isPt(e);
+      if (pt) { small = false; if (isAmb(e)) { if (e._mv) { e.style.filter = ""; e._mv = ""; } continue; } } /* pontos de dados: reflexo e sombra de movimento como as outras formas; os de fundo, só o reflexo (são muitos) */
+      else if (small !== !!e._small) { e._small = small; if (e._raw != null) { var o = small ? e._raw : fxFill(e._raw); e._sat = o !== e._raw; setA.call(e, "fill", o); } }
       if (small || !e._sat || !r.width) { if (e._mv) { e.style.filter = ""; e._mv = ""; } if (m) mvMeta.delete(e); continue; }
       if (!m) { m = { x: cx, y: cy, vx: 0, vy: 0 }; mvMeta.set(e, m); }
       if (reduce) { m.vx = m.vy = 0; } else { m.vx = m.vx * 0.8 + (cx - m.x) * 0.2; m.vy = m.vy * 0.8 + (cy - m.y) * 0.2; }
@@ -1113,10 +1116,10 @@
       trails[tq].setAttribute("d", dd);
       var gq = trGrad[tq], kq = K[tq] == null ? 1 : K[tq];
       // the trail is always a step closer to the background than its point, even at the tip (point: 1 - 0.85k / 1 - 0.8k)
-      var tcol = tone(desat(toInk(POP[tq].c, 0.6), 0.75)); /* rastros invertidos: claros no tema escuro e escuros no claro, bem menos saturados que os pontos */
+      var tcol = tone(desat(toInk(POP[tq].c, 0.45), 0.75)); /* rastros invertidos: claros no tema escuro e escuros no claro, bem menos saturados que os pontos */
       if (tp && tp.length > 6) { gq[0].setAttribute("x1", tp[0].toFixed(1)); gq[0].setAttribute("y1", tp[1].toFixed(1)); gq[0].setAttribute("x2", tp[tp.length - 2].toFixed(1)); gq[0].setAttribute("y2", tp[tp.length - 1].toFixed(1)); }
       if (gq[1].getAttribute("stop-color") !== tcol) { gq[1].setAttribute("stop-color", tcol); gq[2].setAttribute("stop-color", tcol); }
-      trails[tq].setAttribute("stroke-opacity", clamp(kq * 1.25, 0, 1).toFixed(2)); /* a trail appears and goes by opacity, not by sinking into the background */
+      trails[tq].setAttribute("stroke-opacity", (clamp(kq * 1.25, 0, 1) * (0.06 + 0.34 * Math.pow(((tq + 1) * 0.6180339887) % 1, 1.4))).toFixed(3)); /* rastros sutis: cada um tem a sua intensidade, entre 6% e 40%, e a maioria fica perto do mínimo */ /* a trail appears and goes by opacity, not by sinking into the background */
     }
     if (ops[2] > 0.01) { // threads from each note to its theme hub, and the hubs themselves
       /* each hub grows and shrinks on its own rhythm; the bigger it is, the more of its notes are connected to it */
