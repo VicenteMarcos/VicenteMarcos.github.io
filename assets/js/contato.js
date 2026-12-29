@@ -11,7 +11,7 @@
   function fade(v) { F.forEach(function (e) { set(e, { opacity: v }); }); }
   function line(v) { if (head) head.style.setProperty("--ct-line", v); }
   var last = G.querySelector(".tl__item:last-child") || G.lastElementChild, inner = [C.querySelector(".contact-band__grid"), C.querySelector(".footer-slim")];
-  var mq = matchMedia("(prefers-reduced-motion: reduce)"), on = false, L = 0, vh = 0, vw = 0, queued = false, mine = false; /* mine: o título está sob este efeito (na chegada, quem cuida dele é cases.js) */
+  var mq = matchMedia("(prefers-reduced-motion: reduce)"), FA = 0, on = false, L = 0, vh = 0, vw = 0, queued = false, mine = false; /* mine: o título está sob este efeito (na chegada, quem cuida dele é cases.js) */
   var st = document.createElement("style");
   st.textContent =
     "#contato.contact-band{display:flex;flex-direction:column;min-height:100vh;min-height:100lvh;box-sizing:border-box;padding:96px 0 0!important}" +
@@ -99,7 +99,8 @@
     clear(); ilhas = null; semLinhas(); on = !(R.classList.contains("a11y-motion") || mq.matches); R.classList.toggle("ct-on", on); if (!on) return;
     vh = window.mvView.lg(); vw = R.clientWidth; L = Math.round(vh * 1.1);
     var H = head ? (parseFloat(getComputedStyle(head).top) || 88) + head.offsetHeight : 88, /* sem título fixo: só o menu cobre o topo */ ch = C.offsetHeight, early = last.offsetHeight * 0.4; if (S.id !== "projetos") early = Math.max(early, vw <= 760 ? 260 : 380); /* bloco baixo: evita um trecho vazio */
-    if (S.classList.contains("ab-sec")) { early = Math.max(early, G.getBoundingClientRect().height * 0.5 + vh * 0.3); L = Math.round(vh * 0.6); } /* Sobre: o último bloco (recomendações) é baixo; as ilhas começam antes e a transição é mais curta, sem trecho vazio */
+    FA = 0; if (S.classList.contains("ab-sec")) { early = Math.max(early, G.getBoundingClientRect().height * 0.5 + vh * (vw > 760 ? 0.6 : 0.3)); L = Math.round(vh * 0.6); if (vw > 760) FA = 0.2; }
+    else if (S.id === "projetos") { early += vh * 0.3; L = Math.round(vh * 0.8); } /* página inicial: as ilhas começam antes e crescem mais rápido, sem trecho vazio depois do último case */ /* Sobre: o último bloco (recomendações) é baixo; as ilhas começam antes e a transição é mais curta, sem trecho vazio */
     /* a faixa começa quando o último case já sumiu; os cases ganham o espaço de rolagem que a animação ocupa */
     var gs = G.style.scale; G.style.scale = ""; /* mede no tamanho final, mesmo se os cases ainda estiverem crescendo */
     var tail = G.parentNode.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom; G.style.scale = gs;
@@ -120,7 +121,7 @@
     if (k > 0.001 && title) { mine = true; set(title, { opacity: (1 - k).toFixed(3), filter: "blur(" + (k * 10).toFixed(2) + "px)", scale: (1 - k * 0.3).toFixed(4) }); }
     else if (mine) { mine = false; set(title, { opacity: "", filter: "", scale: "" }); dispatchEvent(new Event("cases:title")); /* devolve o título para cases.js */ }
     line((1 - k).toFixed(3));
-    fade(p > 0 ? (1 - ease(p / 0.2)).toFixed(3) : ""); /* Sobre e cases: o último bloco sai antes de as ilhas passarem por ele */
+    fade(p > FA ? (1 - ease((p - FA) / 0.2)).toFixed(3) : ""); /* FA: no computador da Sobre, os cards ficam visíveis enquanto as ilhas começam */ /* Sobre e cases: o último bloco sai antes de as ilhas passarem por ele */
     /* a faixa abre; cada parte do conteúdo clareia junto com a ilha que nasce sobre ela (sem path(): círculo a partir do centro) */
     var h = Math.max(vh, C.offsetHeight), show = TEM ? ease((p - 0.16) / 0.3) : ease((p - 0.5) / 0.4);
     set(C, { clipPath: p >= 1 ? (semLinhas(), "") : TEM ? abre(p, vw, h) : "circle(" + (ease((p - 0.12) / 0.83) * Math.hypot(vw / 2, h * 0.55) * 1.02).toFixed(1) + "px at 50% " + (vh * 0.52).toFixed(1) + "px)" });
