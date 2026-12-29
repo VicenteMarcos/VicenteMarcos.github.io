@@ -2089,3 +2089,11 @@ html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria
 .dep-mq--js .dep-mq__row{animation:none!important}
 .dep-mq--js.is-drag{cursor:grabbing;user-select:none}
 .dep-mq--js:focus-visible{outline:2px solid var(--act);outline-offset:4px;border-radius:16px}
+
+/* 368 — ícones padronizados em todo o site: mesmo traço (1,8 px na tela, em qualquer tamanho) e tamanhos de 16 ou 24 px */
+:root svg[viewBox="0 0 24 24"][stroke="currentColor"],:root svg[viewBox="0 0 16 16"][stroke="currentColor"],
+:root svg[viewBox="0 0 24 24"][stroke="currentColor"] *,:root svg[viewBox="0 0 16 16"][stroke="currentColor"] *,
+:root svg.a11y-chk *{stroke-width:1.8px;vector-effect:non-scaling-stroke}
+:root:root .pring__ar svg{width:16px;height:16px}
+:root:root .service .service__icon svg{width:24px!important;height:24px!important}
+:root:root svg.a11y-chk{width:16px;height:16px}
