@@ -83,7 +83,8 @@ window.mvView = (function () {
     var r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, n = ++vez;
     var raio = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y) + 120); /* folga para a barra do navegador no celular */
     var forma = ["circle(0px at " + x + "px " + y + "px)", "circle(" + raio + "px at " + x + "px " + y + "px)"];
-    if (!document.startViewTransition) {
+    /* em telas de toque a captura das View Transitions sai deslocada pela barra do navegador (a página sobe e volta no fim): lá usa o círculo de cobertura */
+    if (!document.startViewTransition || matchMedia("(pointer: coarse)").matches) {
       if (ocupado) return; ocupado = true;
       var c = document.createElement("div"); c.setAttribute("aria-hidden", "true"); c.style.cssText = "position:fixed;inset:0;z-index:9999;pointer-events:none;background:" + (escuro() ? "#efeff3" : "#161a2c"); document.body.appendChild(c);
       c.animate({ clipPath: forma }, { duration: 650, easing: "cubic-bezier(.6,0,.3,1)", fill: "both" }).onfinish = function () {

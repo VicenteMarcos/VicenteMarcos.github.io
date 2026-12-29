@@ -2044,3 +2044,27 @@ html .pill-header .tool-btn{width:36px;height:36px}
 html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria-expanded=true]:hover{background:var(--ink)!important;color:var(--on-accent)!important;box-shadow:none!important}
 /* 318 · todas as páginas, celular: no estado inicial (antes de rolar) a pílula do menu também fica translúcida — fundo a 35% e desfoque leve (6px), como no computador */
 @media (max-width:760px){html .pill-header:not(.is-scrolled) .pill-nav{background:color-mix(in srgb,var(--menu-bg) 35%,transparent)!important;-webkit-backdrop-filter:blur(6px) saturate(1.2)!important;backdrop-filter:blur(6px) saturate(1.2)!important}}
+
+/* 361 — títulos de seção com o mesmo tamanho em todas as páginas: 40px no computador e 32px no celular
+   (seções com título próprio, títulos dos cases e a frase-título dos passos dos cases) */
+:root:root:root:root .section-head h2,:root:root:root:root .step__side h2:not(:has(+ .step__a)),:root:root:root:root .step__a{font-size:40px!important;line-height:44px!important;font-weight:700!important}
+@media (max-width:760px){:root:root:root:root .section-head h2,:root:root:root:root .step__side h2:not(:has(+ .step__a)),:root:root:root:root .step__a{font-size:32px!important;line-height:36px!important}}
+
+/* 362 — recomendações de colegas (página Sobre): faixa contínua de cartões; pausa com o cursor em cima */
+.dep__intro{margin:-24px 0 32px;font-size:18px;color:var(--ink-2)}
+.dep__intro a{color:var(--act);text-underline-offset:4px}
+.dep-card{position:relative;display:flex;flex-direction:column;gap:20px;margin:0;padding:32px;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px rgba(var(--ink-rgb),.08),0 16px 40px -24px rgba(10,12,30,.35)}
+.dep-q{margin:0;border:0!important;padding:0!important;background:none!important;font-size:18px;line-height:28px;color:var(--ink);text-wrap:pretty}
+.dep-q::before{content:"\201C";display:block;height:32px;margin-bottom:8px;font:700 64px/64px var(--display);color:var(--act)}
+.dep-who{display:flex;align-items:center;gap:12px;margin-top:auto}
+.dep-av{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--act) 14%,transparent);color:var(--act)}
+.dep-av svg{width:24px;height:24px}
+.dep-n{margin:0;font:700 16px/24px var(--display);color:var(--ink)}
+.dep-r{margin:0;font-size:16px;line-height:24px;color:var(--ink-3)}
+.dep-mq{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.dep-mq__row{display:flex;gap:24px;width:max-content;padding:8px 0 24px;animation:dep-mq 60s linear infinite}
+.dep-mq:hover .dep-mq__row,.dep-mq:focus-within .dep-mq__row{animation-play-state:paused}
+.dep-mq .dep-card{width:440px}
+@keyframes dep-mq{to{transform:translateX(calc(-50% - 12px))}}
+@media (prefers-reduced-motion:reduce){.dep-mq{overflow-x:auto}.dep-mq__row{animation:none}}
+@media (max-width:760px){.dep__intro{font-size:16px;margin:-16px 0 24px}.dep-card{padding:24px}.dep-q{font-size:16px;line-height:24px}.dep-mq .dep-card{width:300px}}
