@@ -1,30 +1,62 @@
 /* Recomendações (página Sobre): a faixa rola sozinha e também aceita rolagem manual
-   (arrastar, deslizar o dedo, trackpad ou teclado). Pausa enquanto a pessoa interage e volta depois. */
+   (setas, arrastar, deslizar o dedo, trackpad ou teclado). Pausa enquanto a pessoa interage e volta depois.
+   No computador a faixa corre devagar; no celular ela mostra um card inteiro por vez, centralizado,
+   e avança de card em card. */
 (function () {
   "use strict";
   var box = document.querySelector(".dep-mq"); if (!box) return;
   var row = box.querySelector(".dep-mq__row"); if (!row) return;
   box.classList.add("dep-mq--js");
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var SPEED = 28; /* px por segundo */
-  var hold = 0, pos = 0, last = 0, visible = false, drag = null;
-  function half() { return row.scrollWidth / 2; }
-  /* mantém a posição entre um card e meia faixa + um card, para poder rolar para os dois lados sem chegar às pontas */
-  function margin() { var c = row.children; return c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : 0; }
-  function wrap() { var h = half(), m = margin(); if (h <= 0) return; if (box.scrollLeft >= h + m) box.scrollLeft -= h; else if (box.scrollLeft < m) box.scrollLeft += h; }
+  var mobile = matchMedia("(max-width: 760px)");
+  var SPEED = 28, EVERY = 4500; /* px por segundo no computador; intervalo entre cards no celular */
+  var hold = 0, pos = 0, last = 0, visible = false, drag = null, animating = 0, lastStep = 0;
+
+  function stepW() { var c = row.children; return c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : box.clientWidth; }
+  /* largura de uma volta completa (os cards aparecem duas vezes, para o laço não ter emenda) */
+  function period() { return (row.children.length / 2) * stepW(); }
+  /* mantém a posição entre um card e uma volta + um card, para rolar para os dois lados sem chegar às pontas */
+  function wrap() { var p = period(), m = stepW(); if (p <= 0) return; if (box.scrollLeft >= p + m) box.scrollLeft -= p; else if (box.scrollLeft < m) box.scrollLeft += p; }
   function pause(ms) { hold = Math.max(hold, performance.now() + (ms || 2500)); }
+  function busy() { return drag || box.matches(":hover") || box.matches(":focus-visible") || !!box.querySelector(":focus-visible"); }
+  /* posição que deixa o card i centralizado */
+  function center(i) { var c = row.children[i]; return c.offsetLeft - row.offsetLeft + c.offsetWidth / 2 - box.clientWidth / 2; }
+  function nearest() { var best = 0, bd = 1e9; for (var i = 0; i < row.children.length; i++) { var d = Math.abs(center(i) - box.scrollLeft); if (d < bd) { bd = d; best = i; } } return best; }
+
+  function go(dir) {
+    var st = stepW(), p = period(), max = box.scrollWidth - box.clientWidth, target;
+    /* afasta a faixa da ponta antes de animar, para o laço não travar */
+    if (dir > 0 && box.scrollLeft + st > max - 2) box.scrollLeft -= p;
+    if (dir < 0 && box.scrollLeft - st < 2) box.scrollLeft += p;
+    target = mobile.matches ? center(Math.max(0, Math.min(row.children.length - 1, nearest() + dir))) : box.scrollLeft + dir * st;
+    clearTimeout(animating);
+    /* espera a animação terminar (o navegador avisa com scrollend; o tempo é a garantia) antes de reposicionar o laço */
+    var done = function () { if (!animating) return; clearTimeout(animating); animating = 0; box.removeEventListener("scrollend", done); wrap(); };
+    animating = setTimeout(done, reduce ? 50 : 1200);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { if (animating) box.addEventListener("scrollend", done); }); });
+    box.scrollTo({ left: target, behavior: reduce ? "auto" : "smooth" });
+  }
+
   function tick(t) {
     var dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
-    if (!reduce && visible && !drag && t > hold && !box.matches(":hover") && !box.matches(":focus-visible") && !box.querySelector(":focus-visible")) {
+    var free = !reduce && visible && t > hold && !busy();
+    if (mobile.matches) {
+      pos = 0;
+      if (free && !animating && t - lastStep > EVERY) { lastStep = t; go(1); }
+      if (!free) lastStep = t;
+    } else if (free) {
       pos += SPEED * dt; var step = Math.floor(pos); if (step) { box.scrollLeft += step; pos -= step; wrap(); }
     } else pos = 0;
     requestAnimationFrame(tick);
   }
-  /* começa no meio da faixa duplicada, para poder voltar para a esquerda */
-  requestAnimationFrame(function () { box.scrollLeft = 1; wrap(); });
-  var animating = 0;
+
+  /* começa numa volta adiante, para poder voltar para a esquerda */
+  function start() { box.scrollLeft = mobile.matches ? center(row.children.length / 2) : period(); }
+  requestAnimationFrame(start);
+  mobile.addEventListener && mobile.addEventListener("change", start);
   box.addEventListener("scroll", function () { if (!animating && (drag || performance.now() < hold)) wrap(); }, { passive: true });
-  ["wheel", "touchstart", "keydown"].forEach(function (ev) { box.addEventListener(ev, function () { pause(); }, { passive: true }); });
+  ["wheel", "touchstart", "keydown"].forEach(function (ev) { box.addEventListener(ev, function () { pause(ev === "touchstart" ? 5000 : 2500); }, { passive: true }); });
+
   /* arrastar com o mouse */
   box.addEventListener("pointerdown", function (e) {
     if (e.pointerType !== "mouse" || e.button !== 0) return;
@@ -42,21 +74,14 @@
   /* setas laterais: avançam ou voltam um card */
   var en = (document.documentElement.lang || "").slice(0, 2) === "en";
   var nav = document.createElement("div"); nav.className = "dep-nav"; box.parentNode.insertBefore(nav, box); nav.appendChild(box);
-  function stepW() { var c = row.children; return c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : box.clientWidth; }
   [-1, 1].forEach(function (dir) {
     var b = document.createElement("button"); b.type = "button"; b.className = "dep-arrow dep-arrow--" + (dir < 0 ? "l" : "r");
     b.setAttribute("aria-label", dir < 0 ? (en ? "Previous recommendation" : "Recomendação anterior") : (en ? "Next recommendation" : "Próxima recomendação"));
     b.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="' + (dir < 0 ? "M15 18l-6-6 6-6" : "M9 18l6-6-6-6") + '"/></svg>';
-    b.addEventListener("click", function () {
-      pause(3500); var st = stepW(), h = half(), max = box.scrollWidth - box.clientWidth;
-      /* afasta a faixa da ponta antes de animar, para o laço não travar */
-      if (dir > 0 && box.scrollLeft + st > max - 2) box.scrollLeft -= h;
-      if (dir < 0 && box.scrollLeft - st < 2) box.scrollLeft += h;
-      clearTimeout(animating); animating = setTimeout(function () { animating = 0; wrap(); }, reduce ? 50 : 700);
-      box.scrollBy({ left: dir * st, behavior: reduce ? "auto" : "smooth" });
-    });
+    b.addEventListener("click", function () { pause(4000); go(dir); });
     nav.appendChild(b);
   });
+
   if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(box); else visible = true;
   requestAnimationFrame(tick);
 })();

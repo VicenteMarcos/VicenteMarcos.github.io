@@ -2106,3 +2106,12 @@ html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria
 .dep-arrow svg{width:24px;height:24px}
 .dep-arrow--l{left:-8px}.dep-arrow--r{right:-8px}
 @media (max-width:760px){.dep-arrow{width:40px;height:40px}.dep-arrow--l{left:-4px}.dep-arrow--r{right:-4px}}
+
+/* 370 — recomendações: texto menor; no celular, um card inteiro por vez, centralizado, com as setas nas sobras laterais */
+:root:root .dep-q{font-size:12px;line-height:20px}
+@media (max-width:760px){
+  :root:root .dep-mq{-webkit-mask-image:none;mask-image:none;scroll-snap-type:x mandatory}
+  :root:root .dep-mq .dep-card{width:calc(100vw - 48px - 96px);scroll-snap-align:center}
+  :root:root .dep-mq__row{padding-left:48px;padding-right:48px}
+  :root:root .dep-arrow--l{left:0}:root:root .dep-arrow--r{right:0}
+}
