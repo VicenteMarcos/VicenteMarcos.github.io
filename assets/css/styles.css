@@ -2136,3 +2136,6 @@ html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria
 :root:root .dep-link{border:0;background:none;padding:8px 0;min-height:32px;box-sizing:border-box;color:var(--act);font-size:12px;line-height:16px}
 :root:root .dep-link:hover{border:0;background:none;color:var(--act);text-decoration:underline!important;text-decoration-color:var(--acc2-line)!important;text-decoration-thickness:2px!important;text-underline-offset:.22em}
 :root:root .dep-link:focus-visible{outline:2px solid var(--act);outline-offset:2px;border-radius:4px}
+
+/* 374 — texto da recomendação no mesmo tamanho da descrição das experiências (16/24) */
+:root:root .dep-q{font-size:16px;line-height:24px}
