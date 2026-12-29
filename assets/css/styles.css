@@ -2170,3 +2170,6 @@ html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria
 /* 378 — terciário sem sublinhado: texto lima em negrito (com ícone quando houver); no hover, a cor escurece/clareia levemente */
 :root:root :is(.ab-cta__s,.dep-link):not(#_):not(#_),:root:root :is(.ab-cta__s,.dep-link):not(#_):not(#_):is(:hover,:focus-visible,:visited){text-decoration:none!important}
 :root:root :is(.ab-cta__s,.dep-link):not(#_):not(#_):is(:hover,:focus-visible){color:color-mix(in srgb,var(--acc2) 78%,var(--ink))!important}
+
+/* 379 — botões do contato com a mesma largura (cabe "Copiado" sem mudar o tamanho ao copiar) */
+:root:root .cb-act:not(#_):not(#_){width:136px!important;padding:0 16px!important;justify-content:center}
