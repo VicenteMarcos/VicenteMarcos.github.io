@@ -2097,3 +2097,12 @@ html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria
 :root:root .pring__ar svg{width:16px;height:16px}
 :root:root .service .service__icon svg{width:24px!important;height:24px!important}
 :root:root svg.a11y-chk{width:16px;height:16px}
+
+/* 369 — setas laterais da faixa de recomendações */
+.dep-nav{position:relative}
+.dep-arrow{position:absolute;top:50%;z-index:3;display:grid;place-items:center;width:48px;height:48px;margin-top:-36px;padding:0;border-radius:50%;border:1px solid rgba(var(--ink-rgb),.2);background:color-mix(in srgb,var(--card) 70%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--ink);cursor:pointer;transition:border-color .2s,color .2s,transform .2s}
+.dep-arrow:hover{border-color:var(--act);color:var(--act);transform:scale(1.06)}
+.dep-arrow:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.dep-arrow svg{width:24px;height:24px}
+.dep-arrow--l{left:-8px}.dep-arrow--r{right:-8px}
+@media (max-width:760px){.dep-arrow{width:40px;height:40px}.dep-arrow--l{left:-4px}.dep-arrow--r{right:-4px}}
