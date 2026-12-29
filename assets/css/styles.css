@@ -2128,3 +2128,6 @@ html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria
   .dep-dots button[aria-current=true]{width:24px;background:var(--act)}
   .dep-dots button:focus-visible{outline:2px solid var(--act);outline-offset:4px}
 }
+
+/* 372 — contorno do card de recomendação desenhado por dentro: não é cortado nas laterais e respeita a margem da página */
+:root:root .dep-card{box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),.14),0 16px 40px -28px rgba(10,12,30,.22)}
