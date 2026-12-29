@@ -2115,3 +2115,16 @@ html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria
   :root:root .dep-mq__row{padding-left:48px;padding-right:48px}
   :root:root .dep-arrow--l{left:0}:root:root .dep-arrow--r{right:0}
 }
+
+/* 371 — celular: cards na largura toda e pontos de navegação no lugar das setas */
+.dep-dots{display:none}
+@media (max-width:760px){
+  :root:root .dep-mq .dep-card{width:calc(100vw - 48px)}
+  :root:root .dep-mq__row{padding-left:0;padding-right:0}
+  :root:root .dep-arrow{display:none}
+  .dep-dots{display:flex;justify-content:center;gap:8px;margin-top:8px}
+  .dep-dots button{appearance:none;width:8px;height:8px;padding:0;border:0;border-radius:4px;background:rgba(var(--ink-rgb),.28);cursor:pointer;transition:width .3s,background-color .3s;position:relative}
+  .dep-dots button::after{content:"";position:absolute;inset:-12px -6px}
+  .dep-dots button[aria-current=true]{width:24px;background:var(--act)}
+  .dep-dots button:focus-visible{outline:2px solid var(--act);outline-offset:4px}
+}

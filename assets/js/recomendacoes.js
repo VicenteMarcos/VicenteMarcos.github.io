@@ -82,6 +82,27 @@
     nav.appendChild(b);
   });
 
+
+  /* pontos de navegação (celular): um por recomendação; o ativo acompanha o card centralizado */
+  var N = row.children.length / 2, dots = document.createElement("div");
+  dots.className = "dep-dots"; dots.setAttribute("role", "group"); dots.setAttribute("aria-label", en ? "Recommendations" : "Recomendações");
+  for (var k = 0; k < N; k++) (function (k) {
+    var d = document.createElement("button"); d.type = "button";
+    d.setAttribute("aria-label", (en ? "Recommendation " : "Recomendação ") + (k + 1) + (en ? " of " : " de ") + N);
+    d.addEventListener("click", function () {
+      pause(4000); var cur = nearest(), base = cur - (cur % N), i = base + k;
+      if (i < 0) i += N; if (i >= row.children.length) i -= N;
+      clearTimeout(animating); animating = setTimeout(function () { animating = 0; wrap(); }, reduce ? 50 : 1200);
+      box.scrollTo({ left: center(i), behavior: reduce ? "auto" : "smooth" });
+    });
+    dots.appendChild(d);
+  })(k);
+  nav.after(dots);
+  var lastOn = -1;
+  (function mark() {
+    var on = nearest() % N; if (on !== lastOn) { lastOn = on; dots.querySelectorAll("button").forEach(function (d, j) { d.setAttribute("aria-current", j === on ? "true" : "false"); }); }
+    requestAnimationFrame(mark);
+  })();
   if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(box); else visible = true;
   requestAnimationFrame(tick);
 })();
