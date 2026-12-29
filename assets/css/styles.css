@@ -2139,3 +2139,11 @@ html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria
 
 /* 374 — texto da recomendação no mesmo tamanho da descrição das experiências (16/24) */
 :root:root .dep-q{font-size:16px;line-height:24px}
+
+/* 375 — máscara de degradê sobre os cards ao rolar: no celular aparece enquanto os cards se movem e some quando o card centraliza */
+@property --dep-fade{syntax:"<length>";inherits:false;initial-value:0px}
+@media (max-width:760px){
+  :root:root .dep-mq{--dep-fade:0px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--dep-fade),#000 calc(100% - var(--dep-fade)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--dep-fade),#000 calc(100% - var(--dep-fade)),transparent);transition:--dep-fade .35s ease}
+  :root:root .dep-mq.is-moving{--dep-fade:48px}
+}
+@media (prefers-reduced-motion:reduce){:root:root .dep-mq{transition:none}}

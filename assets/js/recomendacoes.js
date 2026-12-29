@@ -54,6 +54,12 @@
   function start() { box.scrollLeft = mobile.matches ? center(row.children.length / 2) : period(); }
   requestAnimationFrame(start);
   mobile.addEventListener && mobile.addEventListener("change", start);
+  /* máscara de degradê nas bordas enquanto os cards se movem (no celular some quando o card para) */
+  var movingT = 0;
+  box.addEventListener("scroll", function () {
+    if (!box.classList.contains("is-moving")) box.classList.add("is-moving");
+    clearTimeout(movingT); movingT = setTimeout(function () { box.classList.remove("is-moving"); }, 220);
+  }, { passive: true });
   box.addEventListener("scroll", function () { if (!animating && (drag || performance.now() < hold)) wrap(); }, { passive: true });
   ["wheel", "touchstart", "keydown"].forEach(function (ev) { box.addEventListener(ev, function () { pause(ev === "touchstart" ? 5000 : 2500); }, { passive: true }); });
 
