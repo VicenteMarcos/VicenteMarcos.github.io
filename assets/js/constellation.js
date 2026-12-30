@@ -51,7 +51,7 @@
 
   function tone(c, w) { var dk = dark(), t = dk ? c.d : c.l, b = dk ? [22, 26, 44] : [239, 239, 243]; return [lerp(t[0], b[0], w), lerp(t[1], b[1], w), lerp(t[2], b[2], w)]; }
   var mx = 0, my = 0, inside = false, tapUntil = 0, hov = 0;
-  var W = 0, H = 0, cx = 0, cy = 0, hole = 0, sc = 1, visible = true, raf = 0, last = 0, tick = 0, NOW = 0, ready = false;
+  var OA = null, W = 0, H = 0, cx = 0, cy = 0, hole = 0, sc = 1, visible = true, raf = 0, last = 0, tick = 0, NOW = 0, ready = false;
 
   function spawn(p, first) {
     // reappear in a ring around the photo: denser near it, sparser toward the edges
@@ -75,7 +75,7 @@
     cx = img.offsetLeft - cv.offsetLeft + img.offsetWidth / 2; cy = img.offsetTop - cv.offsetTop + img.offsetHeight / 2; hole = img.offsetWidth / 2 + 10;
     sc = clamp(Math.max(W, H) / 640, 0.7, 1.6);
     P.forEach(function (p) { spawn(p, true); });
-    M.forEach(function (m) { var a = -0.5 + m.k * 2.4, R = hole + 64 * sc; m.x = clamp(cx + Math.cos(a) * R * 1.7, W * 0.24, W * 0.76); m.y = clamp(cy + Math.sin(a) * R * 0.6, 28, H - 28); m.vx = m.vy = null; m.put = true; place(m); });
+    M.forEach(function (m) { var a = -0.5 + m.k * 2.1, R = hole + 64 * sc; m.x = clamp(cx + Math.cos(a) * R * 1.7, W * 0.24, W * 0.76); m.y = clamp(cy + Math.sin(a) * R * 0.6, 28, H - 28); m.vx = m.vy = null; m.put = true; place(m); });
     ready = true;
   }
 
@@ -122,18 +122,21 @@
       [cx + hole * 1.5 + Math.sin(now / 2200) * 28 * sc, cy + hole * 1.1, 1]
     ];
     var x0 = W * 0.22, x1 = W * 0.78, y0 = 22, y1 = H - 22;
+    /* um só relógio de órbita para todos: cada símbolo ocupa a sua fatia do círculo (espaçados por igual) e só oscila um pouco
+       em volta dela, então quase nunca se encontram; as trajetórias são diferentes (raio, achatamento e oscilação de cada um) */
+    var nMin = 1; if (inside) M.forEach(function (q) { if (q.put) nMin = Math.min(nMin, clamp((Math.hypot(mx - q.x, my - q.y) - 24) / 140, 0.15, 1)); });
+    var spf = 0.55 + 0.9 * (0.5 + 0.5 * Math.sin(now / 2900));
+    if (OA == null) OA = M.length && M[0].put ? Math.atan2(M[0].y - cy, M[0].x - cx) : 0;
+    OA += dt * 0.2 * spf * nMin;
     for (var j = 0; j < M.length; j++) {
       var m = M[j]; if (!m.put) continue;
       if (m.el.matches(":hover") || m.el.matches(":focus-visible") || m.el.getAttribute("aria-expanded") === "true") { m.vx = m.vy = 0; continue; }
       var x = m.x, y = m.y;
       /* órbita guiada por um ângulo que nunca para de avançar: o símbolo persegue um alvo que gira em volta da foto,
          numa elipse que cabe na área (raio que respira devagar, cada símbolo no seu) — assim ele nunca fica preso num equilíbrio */
-      var spf = 0.55 + 0.9 * (0.5 + 0.5 * Math.sin(now / (2600 * (0.8 + 0.35 * m.k)) + m.k * 1.7));
-      var near = 1; if (inside) { var pd = Math.hypot(mx - x, my - y); near = clamp((pd - 24) / 140, 0.15, 1); } /* desacelera perto do ponteiro, sem parar */
-      if (m.a == null) m.a = Math.atan2(y - cy, x - cx);
-      m.a += dt * (0.2 + 0.05 * m.k) * spf * near;
-      var keep = hole + 26 * sc, R = hole + (40 + 26 * m.k) * sc + Math.sin(now / (4200 + 900 * m.k) + m.k * 3) * 12 * sc,
-        rx = Math.max(keep + 8, Math.min(R * 1.2, cx - x0, x1 - cx)), ry = Math.max(keep + 8, Math.min(R, cy - y0, y1 - cy)),
+      m.a = OA + m.k * 6.2832 / M.length + Math.sin(now / (5200 + 1300 * m.k) + m.k * 2.1) * 0.35; /* a sua fatia + uma oscilação própria (±20°) */
+      var keep = hole + 26 * sc, R = hole + (40 + 18 * m.k) * sc + Math.sin(now / (4200 + 900 * m.k) + m.k * 3) * 12 * sc, fl = [1.2, 0.95, 1.1][m.k % 3], fy = [1, 1.12, 0.9][m.k % 3],
+        rx = Math.max(keep + 8, Math.min(R * fl, cx - x0, x1 - cx)), ry = Math.max(keep + 8, Math.min(R * fy, cy - y0, y1 - cy)),
         tx = cx + Math.cos(m.a) * rx, ty = cy + Math.sin(m.a) * ry;
       var vx = (tx - x) * 2.4 + Math.sin(y / (110 * sc) + now / 1600) * 6 * sc, vy = (ty - y) * 2.4 + Math.cos(x / (130 * sc) + now / 1900) * 6 * sc; /* + um tremor leve, como o dos pontos */
       var ia = 1 - Math.exp(-dt * 3), pvx = m.vx == null ? vx : m.vx, pvy = m.vy == null ? vy : m.vy;
@@ -201,7 +204,7 @@
   function openPhoto(btn) {
     if (!dlg) {
       dlg = document.createElement("dialog"); dlg.className = "pf-dlg";
-      dlg.innerHTML = '<figure class="pf-dlg__fig"><img class="pf-dlg__img" alt=""><figcaption class="pf-dlg__txt"><strong class="pf-dlg__cap"></strong><p class="pf-dlg__desc"></p></figcaption></figure>' +
+      dlg.innerHTML = '<figure class="pf-dlg__fig"><div class="pf-dlg__frame"><img class="pf-dlg__img" alt=""></div><figcaption class="pf-dlg__txt"><strong class="pf-dlg__cap"></strong><p class="pf-dlg__desc"></p></figcaption></figure>' +
         '<button type="button" class="pf-dlg__x" aria-label="' + (en ? "Close photo" : "Fechar foto") + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
       document.body.appendChild(dlg);
       dlg.querySelector(".pf-dlg__x").addEventListener("click", function () { shut(); });
@@ -228,7 +231,7 @@
   function play(open, done) {
     anim.forEach(function (a) { a.cancel(); }); anim = [];
     if (quiet()) { if (done) done(); return; }
-    var im = dlg.querySelector(".pf-dlg__img"), r = im.getBoundingClientRect(), b = from.getBoundingClientRect();
+    var im = dlg.querySelector(".pf-dlg__frame"), r = im.getBoundingClientRect(), b = from.getBoundingClientRect(); /* a moldura cresce junto com a foto */
     if (!r.width) { if (done) done(); return; }
     var dx = b.left + b.width / 2 - (r.left + r.width / 2), dy = b.top + b.height / 2 - (r.top + r.height / 2), sc = Math.max(0.06, 48 / Math.max(r.width, r.height)),
       big = Math.hypot(r.width, r.height) / 2 + 2, small = Math.min(r.width, r.height) / 2,
