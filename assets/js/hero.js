@@ -696,7 +696,6 @@
   var ambG = el("g", { "class": "hx-amb" }, svg), amb = [];
 
   for (var aj = 0; aj < AMB; aj++) amb.push(el("rect", {}, ambG));
-  ambG.style.opacity = "0"; /* os pontos de fundo são desenhados em 3D no canvas */
   var under = [], over = [];
   for (var k = 0; k < 6; k++) { under.push(el("g", { "class": "hx-l hx-u" + k }, svg)); }
   var elems = el("g", { "class": "hx-elems" }, svg);
@@ -767,8 +766,7 @@
   var synthGr = [];
   for (var sl = 0; sl < N; sl++) { var sg = lgrad(0, 0, 1, 1); synthGr.push(sg); synthLinks.push(el("line", { "class": "hx-link", "stroke-width": 1.5, style: "stroke:" + sg.url }, conn[2])); }
   HUBS.forEach(function (h) { synthHubs.push(el("circle", { cx: h[0], cy: h[1], r: 0 }, conn[2])); });
-  synthHubs.forEach(function (hc) { hc.style.opacity = "0"; }); /* os centros dos temas também são desenhados em 3D no canvas */
-  var HUBP = HUBS.map(function () { var R0 = Math.random; return { la: R0() * 6.28, lw: (R0() < 0.5 ? -1 : 1) * (0.5 + R0() * 0.9), lf2: 0.6 + R0() * 0.8, lp: R0() * 6.28 }; });
+  var HUBP = HUBS.map(function () { return window.mvPt3D.init({}); });
   var noteLines = [];
   for (var nl = 0; nl < N; nl++) {
     var ng = el("g", { "class": "hx-note-l" }, over[2]);
@@ -885,43 +883,8 @@
      a ser formas planas quando viram dados nas etapas seguintes; os pontos de fundo ficam em 3D em todas as etapas. */
   var cv3 = document.createElement("canvas"); cv3.className = "hx__3d"; cv3.setAttribute("aria-hidden", "true"); svg.parentNode.insertBefore(cv3, svg);
   var g3 = cv3.getContext("2d"), D3 = [], D3a = [], cvS = 1, cvD = 1;
-  POP.forEach(function (p) { var R0 = Math.random; p.ax = R0() * 6.28; p.ay = R0() * 6.28; p.az = R0() * 6.28; p.wx = (R0() - 0.5) * 2; p.wy = (R0() - 0.5) * 2; p.wz = (R0() - 0.5) * 2; p.la = R0() * 6.2832; p.lw = (R0() < 0.5 ? -1 : 1) * (0.5 + R0() * 0.9); p.lf2 = 0.6 + R0() * 0.8; p.lp = R0() * 6.28; });
-  var CUBE3 = { v: [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]], f: [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]] };
-  var OCT3 = { v: [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], f: [[0, 2, 4], [2, 1, 4], [1, 3, 4], [3, 0, 4], [2, 0, 5], [1, 2, 5], [3, 1, 5], [0, 3, 5]] };
-  function nrm3(v) { var l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
-  function rot3(q, ax, ay, az) { var x = q[0], y = q[1], z = q[2], c, s2, t2; c = Math.cos(ax); s2 = Math.sin(ax); t2 = y * c - z * s2; z = y * s2 + z * c; y = t2; c = Math.cos(ay); s2 = Math.sin(ay); t2 = x * c + z * s2; z = -x * s2 + z * c; x = t2; c = Math.cos(az); s2 = Math.sin(az); t2 = x * c - y * s2; y = x * s2 + y * c; x = t2; return [x, y, z]; }
-  function rgb2hsl(c) { var r = c[0] / 255, gg = c[1] / 255, b = c[2] / 255, mx2 = Math.max(r, gg, b), mn = Math.min(r, gg, b), h = 0, s2 = 0, l = (mx2 + mn) / 2; if (mx2 !== mn) { var d = mx2 - mn; s2 = l > 0.5 ? d / (2 - mx2 - mn) : d / (mx2 + mn); h = mx2 === r ? (gg - b) / d + (gg < b ? 6 : 0) : mx2 === gg ? (b - r) / d + 2 : (r - gg) / d + 4; h /= 6; } return [h, s2, l]; }
-  function hue3(p, q, t2) { if (t2 < 0) t2 += 1; if (t2 > 1) t2 -= 1; return t2 < 1 / 6 ? p + (q - p) * 6 * t2 : t2 < 1 / 2 ? q : t2 < 2 / 3 ? p + (q - p) * (2 / 3 - t2) * 6 : p; }
-  function hsl2rgb(h, s2, l) { if (s2 <= 0) return [l * 255, l * 255, l * 255]; var q = l < 0.5 ? l * (1 + s2) : l + s2 - l * s2, p = 2 * l - q; return [hue3(p, q, h + 1 / 3) * 255, hue3(p, q, h) * 255, hue3(p, q, h - 1 / 3) * 255]; }
-  function tint3(H, v, sp) { var h = H[0], s2 = H[1], l = H[2]; if (dark) { s2 = Math.min(1, s2 * 1.25 + 0.08); l = Math.min(l, 0.72); } if (v >= 0) { l = l + ((dark ? 0.8 : 0.9) - l) * v * (dark ? 0.32 : 0.5); s2 = Math.min(1, s2 + v * 0.06); } else { l = l * (1 + v * (dark ? 0.42 : 0.24)); s2 = Math.min(1, s2 - v * (dark ? 0.22 : 0.14)); } /* no tema claro, sombra mais sutil */ l = l + (0.96 - l) * sp * (dark ? 0.7 : 1); return hsl2rgb(h, clamp(s2, 0, 1), clamp(l, 0, 1)); }
-  function lit3(H, nx, ny, nz, L, Hv) { var nl = nx * L[0] + ny * L[1] + nz * L[2], sp = Math.pow(Math.max(0, nx * Hv[0] + ny * Hv[1] + nz * Hv[2]), 18) * 0.42 * (nl > 0 ? 1 : 0); return tint3(H, clamp((nl + 0.25) / 1.25 * 1.3 - 0.55, -1, 1), sp); }
-  var SPR3 = document.createElement("canvas"), SPG3 = SPR3.getContext("2d");
-  function spr3(S) { if (SPR3.width !== S || SPR3.height !== S) { SPR3.width = S; SPR3.height = S; } return SPG3.createImageData(S, S); }
-  function light3(p) { var el3 = reduce ? 0.4 : 0.1 + 0.6 * (0.5 + 0.5 * Math.sin(NOW / 1000 * p.lf2 + p.lp)), L = nrm3([Math.cos(p.la), Math.sin(p.la), el3]), hx = L[0], hy = L[1], hz = L[2] + 1, hl = Math.hypot(hx, hy, hz); return [L, [hx / hl, hy / hl, hz / hl]]; }
-  function sphere3(x, y, r, c, p) { /* x, y, r em pixels do canvas */
-    var R = r * cvD, S = Math.ceil(R * 2) + 2, ce = S / 2, H = rgb2hsl(c), LL = light3(p);
-    if (R < 1.4) { var o0 = lit3(H, 0, 0, 1, LL[0], LL[1]); g3.fillStyle = "rgb(" + (o0[0] | 0) + "," + (o0[1] | 0) + "," + (o0[2] | 0) + ")"; g3.beginPath(); g3.arc(x, y, Math.max(0.5, r), 0, 6.2832); g3.fill(); return; }
-    var img = spr3(S), D = img.data;
-    for (var j = 0; j < S; j++) for (var i = 0; i < S; i++) {
-      var dx = (i + 0.5 - ce) / R, dy = (j + 0.5 - ce) / R, d2 = dx * dx + dy * dy, d = Math.sqrt(d2), cov = clamp((1 - d) * R + 0.5, 0, 1);
-      if (cov <= 0) continue; if (d > 1) { dx /= d; dy /= d; d2 = 1; }
-      var o = lit3(H, dx, dy, Math.sqrt(Math.max(0, 1 - d2)), LL[0], LL[1]), k = (i + j * S) * 4; D[k] = o[0]; D[k + 1] = o[1]; D[k + 2] = o[2]; D[k + 3] = 255 * cov;
-    }
-    SPG3.putImageData(img, 0, 0); g3.drawImage(SPR3, 0, 0, S, S, x - ce / cvD, y - ce / cvD, S / cvD, S / cvD);
-  }
-  function solid3(S0, x, y, r, ax, ay, az, c, p) {
-    var Vt = S0.v.map(function (q) { return rot3(q, ax, ay, az); }), H = rgb2hsl(c), LL = light3(p);
-    var F = S0.f.map(function (f) { var a = Vt[f[0]], b = Vt[f[1]], d = Vt[f[2]], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [d[0] - a[0], d[1] - a[1], d[2] - a[2]], z = 0; f.forEach(function (k) { z += Vt[k][2]; }); return { f: f, n: nrm3([u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]), z: z / f.length }; });
-    F.sort(function (a, b) { return a.z - b.z; });
-    F.forEach(function (fc) { var n = fc.n; if (n[2] <= 0) return; var o = lit3(H, n[0], n[1], n[2], LL[0], LL[1]), cs = "rgb(" + Math.round(o[0]) + "," + Math.round(o[1]) + "," + Math.round(o[2]) + ")";
-      g3.beginPath(); fc.f.forEach(function (i, j) { var q = Vt[i]; if (j) g3.lineTo(x + q[0] * r, y + q[1] * r); else g3.moveTo(x + q[0] * r, y + q[1] * r); }); g3.closePath(); g3.fillStyle = cs; g3.fill(); g3.strokeStyle = cs; g3.lineWidth = 0.5; g3.stroke(); });
-  }
-  function draw3(p, x, y, z, sh, c) { /* x, y, z em unidades do SVG; z = raio do círculo equivalente */
-    var px = (x - vb.x) * cvS, py = (y - vb.y) * cvS, R3 = Math.max(0.6, z * cvS * 1.15);
-    if (sh === 0) sphere3(px, py, R3, c, p);
-    else if (sh === 1) solid3(CUBE3, px, py, R3 * 0.72, -0.62 + p.ax * 0.15, 0.78 + p.ay * 0.4, p.az * 0.5, c, p);
-    else solid3(OCT3, px, py, R3 * 1.05, 0.5, p.ay * 0.6, 0.2, c, p);
-  }
+  var PT = window.mvPt3D; POP.forEach(function (p) { PT.init(p); }); /* desenho 3D compartilhado com a página Sobre (pt3d.js) */
+  function draw3(p, x, y, z, sh, c) { PT.draw(g3, cvD, p, (x - vb.x) * cvS, (y - vb.y) * cvS, z * cvS, sh, c, NOW, dark, reduce); } /* x, y, z em unidades do SVG */
   var tip = el("g", { "class": "hx-tip", opacity: 0 }, svg);
   var tipBg = el("rect", { rx: 6, height: 26, "class": "hx-tip-bg" }, tip);
   var tipT = txt(0, 0, "", "hx-tip-t", tip, "middle");
@@ -1150,16 +1113,14 @@
       c2.setAttribute("fill-opacity", "1");
     }
     /* 3D: gira as peças, move o foco de luz e desenha (fundo em todas as etapas; pontos principais só na etapa Caos) */
-    if (!reduce && dt) { var ds = Math.min(0.05, dt / 1000); for (var r3 = 0; r3 < N + AMB; r3++) { var p3 = POP[r3]; p3.la += p3.lw * ds; p3.ax += p3.wx * ds * 0.9; p3.ay += p3.wy * ds * 0.9; p3.az += p3.wz * ds * 0.6; } }
+    if (!reduce && dt) { var ds = Math.min(0.05, dt / 1000); for (var r3 = 0; r3 < N + AMB; r3++) PT.step(POP[r3], ds); }
     g3.clearRect(0, 0, cv3.width, cv3.height);
-    for (var a3 = 0; a3 < Math.min(AMB, ambLim); a3++) { var A3 = D3a[a3]; if (A3) draw3(POP[N + a3], A3[0], A3[1], A3[2], POP[N + a3].sh, A3[3]); }
-    if ((ops[2] || 0) > 0.01) for (var h3 = 0; h3 < HUBS.length; h3++) { /* centros dos temas na síntese */
-      var hp3 = HUBP[h3]; if (!reduce && dt) hp3.la += hp3.lw * Math.min(0.05, dt / 1000);
-      g3.globalAlpha = ops[2]; draw3(hp3, HUBS[h3][0], HUBS[h3][1], 30 * (1 + 0.3 * (reduce ? 0 : Math.sin(NOW / (430 + 90 * h3) + h3 * 2.1))) / 1.15, 0, toneArr(NOTE_C[h3])); g3.globalAlpha = 1;
-    }
+    var w3d = clamp((ops[0] || 0) + (ops[1] || 0), 0, 1); /* 3D só no caos e nos dados; na síntese, no fluxo, na tela e nos resultados, os pontos voltam ao desenho plano */
+    ambG.style.opacity = (1 - w3d).toFixed(3);
+    if (w3d > 0.01) { g3.globalAlpha = w3d; for (var a3 = 0; a3 < Math.min(AMB, ambLim); a3++) { var A3 = D3a[a3]; if (A3) draw3(POP[N + a3], A3[0], A3[1], A3[2], POP[N + a3].sh, A3[3]); } g3.globalAlpha = 1; }
     for (var m3 = 0; m3 < N; m3++) { /* todo ponto de dados (forma pequena e quadrada: círculo, quadrado ou losango) é desenhado em 3D; quando vira barra, cartão ou tela, volta a ser forma plana */
       var M3 = D3[m3]; if (!M3) continue;
-      var pw3 = M3[4], ph3 = M3[5], w3 = clamp(1 - Math.abs(pw3 - ph3) / 3, 0, 1) * clamp((34 - Math.max(pw3, ph3)) / 8, 0, 1);
+      var pw3 = M3[4], ph3 = M3[5], w3 = w3d * clamp(1 - Math.abs(pw3 - ph3) / 3, 0, 1) * clamp((34 - Math.max(pw3, ph3)) / 8, 0, 1);
       nodes[m3].style.opacity = w3 > 0.01 ? (1 - w3).toFixed(3) : "";
       if (w3 <= 0.01) continue;
       var circ = M3[6] >= Math.min(pw3, ph3) / 2 - 0.6, sh3 = circ ? 0 : (data[m3].th === 2 ? 2 : 1);
