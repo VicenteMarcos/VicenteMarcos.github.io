@@ -64,9 +64,10 @@
   function hue(p, q, t) { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }
   function hsl2rgb(h, s2, l) { if (s2 <= 0) return [l * 255, l * 255, l * 255]; var q = l < 0.5 ? l * (1 + s2) : l + s2 - l * s2, p = 2 * l - q; return [hue(p, q, h + 1 / 3) * 255, hue(p, q, h) * 255, hue(p, q, h - 1 / 3) * 255]; }
   function tint(H, v, sp) { /* v: -1 sombra .. 0 cor do ponto .. +1 luz; sp: reflexo */
-    var h = H[0], s2 = H[1], l = H[2];
-    if (v >= 0) { l = l + (0.9 - l) * v * 0.5; s2 = Math.min(1, s2 + v * 0.06); } else { var dk2 = dark(); l = l * (1 + v * (dk2 ? 0.42 : 0.24)); s2 = Math.min(1, s2 - v * (dk2 ? 0.22 : 0.14)); } /* no tema claro, sombra mais sutil */
-    l = l + (0.96 - l) * sp;
+    var h = H[0], s2 = H[1], l = H[2], dk1 = dark();
+    if (dk1) { s2 = Math.min(1, s2 * 1.25 + 0.08); l = Math.min(l, 0.72); } /* tema escuro: cores mais cheias, sem lavar para o branco */
+    if (v >= 0) { l = l + ((dk1 ? 0.8 : 0.9) - l) * v * (dk1 ? 0.32 : 0.5); s2 = Math.min(1, s2 + v * 0.06); } else { var dk2 = dark(); l = l * (1 + v * (dk2 ? 0.42 : 0.24)); s2 = Math.min(1, s2 - v * (dk2 ? 0.22 : 0.14)); } /* no tema claro, sombra mais sutil */
+    l = l + (0.96 - l) * sp * (dk1 ? 0.7 : 1);
     return hsl2rgb(h, clamp(s2, 0, 1), clamp(l, 0, 1));
   }
   /* esferas e sólidos calculados pixel a pixel (luz difusa, reflexo e borda suavizada), sem textura */

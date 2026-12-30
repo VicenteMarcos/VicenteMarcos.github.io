@@ -767,6 +767,8 @@
   var synthGr = [];
   for (var sl = 0; sl < N; sl++) { var sg = lgrad(0, 0, 1, 1); synthGr.push(sg); synthLinks.push(el("line", { "class": "hx-link", "stroke-width": 1.5, style: "stroke:" + sg.url }, conn[2])); }
   HUBS.forEach(function (h) { synthHubs.push(el("circle", { cx: h[0], cy: h[1], r: 0 }, conn[2])); });
+  synthHubs.forEach(function (hc) { hc.style.opacity = "0"; }); /* os centros dos temas também são desenhados em 3D no canvas */
+  var HUBP = HUBS.map(function () { var R0 = Math.random; return { la: R0() * 6.28, lw: (R0() < 0.5 ? -1 : 1) * (0.5 + R0() * 0.9), lf2: 0.6 + R0() * 0.8, lp: R0() * 6.28 }; });
   var noteLines = [];
   for (var nl = 0; nl < N; nl++) {
     var ng = el("g", { "class": "hx-note-l" }, over[2]);
@@ -891,7 +893,7 @@
   function rgb2hsl(c) { var r = c[0] / 255, gg = c[1] / 255, b = c[2] / 255, mx2 = Math.max(r, gg, b), mn = Math.min(r, gg, b), h = 0, s2 = 0, l = (mx2 + mn) / 2; if (mx2 !== mn) { var d = mx2 - mn; s2 = l > 0.5 ? d / (2 - mx2 - mn) : d / (mx2 + mn); h = mx2 === r ? (gg - b) / d + (gg < b ? 6 : 0) : mx2 === gg ? (b - r) / d + 2 : (r - gg) / d + 4; h /= 6; } return [h, s2, l]; }
   function hue3(p, q, t2) { if (t2 < 0) t2 += 1; if (t2 > 1) t2 -= 1; return t2 < 1 / 6 ? p + (q - p) * 6 * t2 : t2 < 1 / 2 ? q : t2 < 2 / 3 ? p + (q - p) * (2 / 3 - t2) * 6 : p; }
   function hsl2rgb(h, s2, l) { if (s2 <= 0) return [l * 255, l * 255, l * 255]; var q = l < 0.5 ? l * (1 + s2) : l + s2 - l * s2, p = 2 * l - q; return [hue3(p, q, h + 1 / 3) * 255, hue3(p, q, h) * 255, hue3(p, q, h - 1 / 3) * 255]; }
-  function tint3(H, v, sp) { var h = H[0], s2 = H[1], l = H[2]; if (v >= 0) { l = l + (0.9 - l) * v * 0.5; s2 = Math.min(1, s2 + v * 0.06); } else { l = l * (1 + v * (dark ? 0.42 : 0.24)); s2 = Math.min(1, s2 - v * (dark ? 0.22 : 0.14)); } /* no tema claro, sombra mais sutil */ l = l + (0.96 - l) * sp; return hsl2rgb(h, clamp(s2, 0, 1), clamp(l, 0, 1)); }
+  function tint3(H, v, sp) { var h = H[0], s2 = H[1], l = H[2]; if (dark) { s2 = Math.min(1, s2 * 1.25 + 0.08); l = Math.min(l, 0.72); } if (v >= 0) { l = l + ((dark ? 0.8 : 0.9) - l) * v * (dark ? 0.32 : 0.5); s2 = Math.min(1, s2 + v * 0.06); } else { l = l * (1 + v * (dark ? 0.42 : 0.24)); s2 = Math.min(1, s2 - v * (dark ? 0.22 : 0.14)); } /* no tema claro, sombra mais sutil */ l = l + (0.96 - l) * sp * (dark ? 0.7 : 1); return hsl2rgb(h, clamp(s2, 0, 1), clamp(l, 0, 1)); }
   function lit3(H, nx, ny, nz, L, Hv) { var nl = nx * L[0] + ny * L[1] + nz * L[2], sp = Math.pow(Math.max(0, nx * Hv[0] + ny * Hv[1] + nz * Hv[2]), 18) * 0.42 * (nl > 0 ? 1 : 0); return tint3(H, clamp((nl + 0.25) / 1.25 * 1.3 - 0.55, -1, 1), sp); }
   var SPR3 = document.createElement("canvas"), SPG3 = SPR3.getContext("2d");
   function spr3(S) { if (SPR3.width !== S || SPR3.height !== S) { SPR3.width = S; SPR3.height = S; } return SPG3.createImageData(S, S); }
@@ -1099,7 +1101,7 @@
       cc.raw = true; // already toned per end, so contrast colours blend cleanly in both themes
       cur.push(sp(cx, cy, w, h, r, rot, cc, oo));
       cx += off[j][0]; cy += off[j][1];
-      D3[j] = [cx, cy, w / 2, cc];
+      D3[j] = [cx, cy, w / 2, cc, w, h, r];
       var n = nodes[j];
       if (j === hover && isData()) { w += 6; h += 6; r += 3; }
       n.setAttribute("x", (cx - w / 2).toFixed(1));
@@ -1151,11 +1153,17 @@
     if (!reduce && dt) { var ds = Math.min(0.05, dt / 1000); for (var r3 = 0; r3 < N + AMB; r3++) { var p3 = POP[r3]; p3.la += p3.lw * ds; p3.ax += p3.wx * ds * 0.9; p3.ay += p3.wy * ds * 0.9; p3.az += p3.wz * ds * 0.6; } }
     g3.clearRect(0, 0, cv3.width, cv3.height);
     for (var a3 = 0; a3 < Math.min(AMB, ambLim); a3++) { var A3 = D3a[a3]; if (A3) draw3(POP[N + a3], A3[0], A3[1], A3[2], POP[N + a3].sh, A3[3]); }
-    var w0 = ops[0] || 0;
-    for (var m3 = 0; m3 < N; m3++) {
-      var M3 = D3[m3]; nodes[m3].style.opacity = w0 > 0.01 ? (1 - w0).toFixed(3) : "";
-      if (!M3 || w0 <= 0.01) continue;
-      g3.globalAlpha = w0; draw3(POP[m3], M3[0], M3[1], M3[2], data[m3].th === 0 || m3 % 5 !== 0 ? 0 : data[m3].th, toneArr(M3[3])); g3.globalAlpha = 1;
+    if ((ops[2] || 0) > 0.01) for (var h3 = 0; h3 < HUBS.length; h3++) { /* centros dos temas na síntese */
+      var hp3 = HUBP[h3]; if (!reduce && dt) hp3.la += hp3.lw * Math.min(0.05, dt / 1000);
+      g3.globalAlpha = ops[2]; draw3(hp3, HUBS[h3][0], HUBS[h3][1], 30 * (1 + 0.3 * (reduce ? 0 : Math.sin(NOW / (430 + 90 * h3) + h3 * 2.1))) / 1.15, 0, toneArr(NOTE_C[h3])); g3.globalAlpha = 1;
+    }
+    for (var m3 = 0; m3 < N; m3++) { /* todo ponto de dados (forma pequena e quadrada: círculo, quadrado ou losango) é desenhado em 3D; quando vira barra, cartão ou tela, volta a ser forma plana */
+      var M3 = D3[m3]; if (!M3) continue;
+      var pw3 = M3[4], ph3 = M3[5], w3 = clamp(1 - Math.abs(pw3 - ph3) / 3, 0, 1) * clamp((34 - Math.max(pw3, ph3)) / 8, 0, 1);
+      nodes[m3].style.opacity = w3 > 0.01 ? (1 - w3).toFixed(3) : "";
+      if (w3 <= 0.01) continue;
+      var circ = M3[6] >= Math.min(pw3, ph3) / 2 - 0.6, sh3 = circ ? 0 : (data[m3].th === 2 ? 2 : 1);
+      g3.globalAlpha = w3; draw3(POP[m3], M3[0], M3[1], circ ? pw3 / 2 : (sh3 === 1 ? pw3 / 1.8 : pw3 / 1.7), sh3, toneArr(M3[3])); g3.globalAlpha = 1;
     }
     synthSep.setAttribute("opacity", synthG.toFixed(2));
     if (ops[0] > 0.01) for (var tq = 0; tq < N + AMB; tq++) {
