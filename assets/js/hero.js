@@ -331,7 +331,8 @@
   })();
   /* tamanho dos pontos só na fase Caos: três faixas com cauda longa — 10% pequenos, 80% médios e 10% grandes;
      entre os grandes, poucos chegam um pouco mais longe (até ~11) */
-  function CZ(P) {
+  function CZ(P) { return CZ0(P) * 0.7; } /* elementos menores na etapa Caos (70% do tamanho anterior) */
+  function CZ0(P) {
     var s = P.size, u = P.su;
     if (u < 0.1) return s;                                   /* pequenos */
     if (u < 0.9) return s * 1.35 + 0.6;                       /* médios */

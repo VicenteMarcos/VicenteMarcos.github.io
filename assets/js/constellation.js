@@ -180,7 +180,7 @@
       g.lineTo(tp[tp.length - 2], tp[tp.length - 1]); g.stroke(); g.setLineDash([]);
     }
     for (var i = 0; i < N; i++) {
-      var q = P[i], z = q.size * sizeF(q) * sc, esc = dark(), c = tone(q.c, esc ? 1 - (q.long ? 0.85 : 0.8) * q.K : 0.05); /* no claro, quase a cor cheia; a entrada é por transparência, sem pontos brancos no caminho */
+      var q = P[i], z = q.size * sizeF(q) * sc * 0.7 /* pontos menores, como no Caos da página inicial */, esc = dark(), c = tone(q.c, esc ? 1 - (q.long ? 0.85 : 0.8) * q.K : 0.05); /* no claro, quase a cor cheia; a entrada é por transparência, sem pontos brancos no caminho */
       g.globalAlpha = esc ? 1 : q.K;
       PT.draw(g, Math.min(2, window.devicePixelRatio || 1), q, q.x, q.y, z, q.sh, c, NOW, esc, reduce);
     }

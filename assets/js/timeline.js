@@ -66,7 +66,7 @@
         var read = y <= hy + 4, fade = clamp((hy + 30 - y) / 30, 0, 1);
         // read stretch in the identity colours; the stretch still to read sits close to the background (tone, not opacity)
         // each point keeps its own tone (as in the hero's Caos stage: 1 - 0.8 toward the page); unread points sit closer to the page
-        PT.draw(g, DPR, d, x, y, lerp(d.z, 2.2, calm) / 1.15, d.sh, colA(d.c, read ? lerp(.5, dk ? .2 : .04, fade) : (dk ? .6 : .55), dk), t * 1000, dk, reduce);
+        PT.draw(g, DPR, d, x, y, lerp(d.z, 2.2, calm) / 1.15 * 0.7, d.sh, colA(d.c, read ? lerp(.5, dk ? .2 : .04, fade) : (dk ? .6 : .55), dk), t * 1000, dk, reduce);
       });
       // earlier experience: same continuous rail, but grey and quieter (small grey nodes, a few slow grey points, no palette)
       if (last > bot) {
