@@ -201,7 +201,7 @@
   function openPhoto(btn) {
     if (!dlg) {
       dlg = document.createElement("dialog"); dlg.className = "pf-dlg";
-      dlg.innerHTML = '<figure class="pf-dlg__fig"><img class="pf-dlg__img" alt=""><figcaption class="pf-dlg__cap"></figcaption></figure>' +
+      dlg.innerHTML = '<figure class="pf-dlg__fig"><img class="pf-dlg__img" alt=""><figcaption class="pf-dlg__txt"><strong class="pf-dlg__cap"></strong><p class="pf-dlg__desc"></p></figcaption></figure>' +
         '<button type="button" class="pf-dlg__x" aria-label="' + (en ? "Close photo" : "Fechar foto") + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
       document.body.appendChild(dlg);
       dlg.querySelector(".pf-dlg__x").addEventListener("click", function () { shut(); });
@@ -212,7 +212,9 @@
     var im = dlg.querySelector(".pf-dlg__img"), cap = btn.getAttribute("data-foto-cap") || "";
     im.src = btn.getAttribute("data-foto"); im.alt = btn.getAttribute("data-foto-alt") || "";
     im.width = +btn.getAttribute("data-foto-w") || 0; im.height = +btn.getAttribute("data-foto-h") || 0;
-    dlg.querySelector(".pf-dlg__cap").textContent = cap; dlg.setAttribute("aria-label", cap || (en ? "Personal photo" : "Foto pessoal"));
+    dlg.querySelector(".pf-dlg__cap").textContent = cap;
+    var ds = dlg.querySelector(".pf-dlg__desc"), dt = btn.getAttribute("data-foto-desc") || ""; ds.textContent = dt; /* texto descritivo abaixo da foto */
+    if (dt && dt === im.alt) ds.setAttribute("aria-hidden", "true"); else ds.removeAttribute("aria-hidden"); /* igual à descrição da imagem: não lê duas vezes */ dlg.setAttribute("aria-label", cap || (en ? "Personal photo" : "Foto pessoal"));
     btn.setAttribute("aria-expanded", "true");
     document.documentElement.classList.add("pf-open");
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
@@ -234,7 +236,7 @@
       k1 = { transform: "translate(0,0) scale(1)", clipPath: "circle(" + big.toFixed(1) + "px at 50% 50%)", filter: "saturate(1) blur(0px)", opacity: 1 },
       E = "cubic-bezier(.22,.9,.24,1)", T = open ? 620 : 420, o = { duration: T, easing: open ? E : "cubic-bezier(.5,0,.75,0)", fill: "both" };
     anim.push(im.animate(open ? [k0, k1] : [k1, k0], o));
-    var rest = [dlg.querySelector(".pf-dlg__cap"), dlg.querySelector(".pf-dlg__x")];
+    var rest = [dlg.querySelector(".pf-dlg__cap"), dlg.querySelector(".pf-dlg__desc"), dlg.querySelector(".pf-dlg__x")];
     rest.forEach(function (el, i) { anim.push(el.animate(open ? [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }] : [{ opacity: 1 }, { opacity: 0 }],
       { duration: open ? 320 : 160, delay: open ? 360 + i * 80 : 0, easing: E, fill: "both" })); });
     try { anim.push(dlg.animate(open ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], { duration: T * 0.6, delay: open ? 0 : T * 0.4, pseudoElement: "::backdrop", fill: "both" })); } catch (e) {}

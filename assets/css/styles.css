@@ -2276,3 +2276,12 @@ html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria
 /* 397 — halo ainda mais sutil: menos branco no centro e queda mais longa e gradual até sumir */
 :root:root .ab-foto .pfoto::before{inset:-12px;background:radial-gradient(circle closest-side,rgba(255,255,255,.16) 0%,rgba(255,255,255,.13) 18%,rgba(255,255,255,.09) 36%,rgba(255,255,255,.055) 54%,rgba(255,255,255,.028) 70%,rgba(255,255,255,.01) 86%,transparent 100%)}
 :root[data-theme=light] .ab-foto .pfoto::before{background:radial-gradient(circle closest-side,rgba(255,255,255,.58) 0%,rgba(255,255,255,.47) 18%,rgba(255,255,255,.33) 36%,rgba(255,255,255,.2) 54%,rgba(255,255,255,.1) 70%,rgba(255,255,255,.035) 86%,transparent 100%)}
+/* 398 — fotos pessoais no mesmo tamanho (4:5, recorte central) e espaço para um texto descritivo abaixo */
+:root:root .pf-dlg{--pf-w:min(92vw,440px,calc((92vh - 176px) * .8));width:var(--pf-w);max-width:none;max-height:none}
+:root:root .pf-dlg__fig{width:var(--pf-w);align-items:stretch;gap:0}
+:root:root .pf-dlg__img{width:100%;height:auto;max-width:none;max-height:none;aspect-ratio:4/5;object-fit:cover;object-position:50% 40%}
+.pf-dlg__txt{display:flex;flex-direction:column;gap:4px;padding:16px 4px 0;text-align:left}
+:root:root .pf-dlg__cap{font:700 20px/28px var(--display);color:var(--ink)}
+.pf-dlg__desc{margin:0;font:400 16px/24px var(--sans);color:var(--ink-2,var(--ink))}
+.pf-dlg__desc:empty{display:none}
+@media (max-width:760px){:root:root .pf-dlg__cap{font-size:16px;line-height:24px}.pf-dlg__desc{font-size:16px;line-height:24px}}
