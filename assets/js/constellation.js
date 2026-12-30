@@ -126,20 +126,21 @@
       var m = M[j]; if (!m.put) continue;
       if (m.el.matches(":hover") || m.el.matches(":focus-visible") || m.el.getAttribute("aria-expanded") === "true") { m.vx = m.vy = 0; continue; }
       var x = m.x, y = m.y;
-      var vx = Math.sin(y / (110 * sc) + now / 1600) * 12 * sc, vy = Math.cos(x / (130 * sc) + now / 1900) * 12 * sc;
-      for (var v = 0; v < 3; v++) { var sw = swirl(x, y, V[v][0], V[v][1], 9000 * sc * sc * V[v][2], 90 * sc); vx += sw[0]; vy += sw[1]; }
-      var dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) || 1, keep = hole + 26 * sc;
-      if (d < keep + 20) { var k2 = (keep + 20 - d) * 3.2; vx += dx / d * k2; vy += dy / d * k2; }
-      if (x < x0) vx += (x0 - x) * 3; if (x > x1) vx -= (x - x1) * 3; if (y < y0) vy += (y0 - y) * 3; if (y > y1) vy -= (y - y1) * 3;
-      var ia = 1 - Math.exp(-dt * 1.1), pvx = m.vx == null ? vx : m.vx, pvy = m.vy == null ? vy : m.vy;
+      /* órbita guiada por um ângulo que nunca para de avançar: o símbolo persegue um alvo que gira em volta da foto,
+         numa elipse que cabe na área (raio que respira devagar, cada símbolo no seu) — assim ele nunca fica preso num equilíbrio */
+      var spf = 0.55 + 0.9 * (0.5 + 0.5 * Math.sin(now / (2600 * (0.8 + 0.35 * m.k)) + m.k * 1.7));
+      var near = 1; if (inside) { var pd = Math.hypot(mx - x, my - y); near = clamp((pd - 24) / 140, 0.15, 1); } /* desacelera perto do ponteiro, sem parar */
+      if (m.a == null) m.a = Math.atan2(y - cy, x - cx);
+      m.a += dt * (0.2 + 0.05 * m.k) * spf * near;
+      var keep = hole + 26 * sc, R = hole + (40 + 26 * m.k) * sc + Math.sin(now / (4200 + 900 * m.k) + m.k * 3) * 12 * sc,
+        rx = Math.max(keep + 8, Math.min(R * 1.2, cx - x0, x1 - cx)), ry = Math.max(keep + 8, Math.min(R, cy - y0, y1 - cy)),
+        tx = cx + Math.cos(m.a) * rx, ty = cy + Math.sin(m.a) * ry;
+      var vx = (tx - x) * 2.4 + Math.sin(y / (110 * sc) + now / 1600) * 6 * sc, vy = (ty - y) * 2.4 + Math.cos(x / (130 * sc) + now / 1900) * 6 * sc; /* + um tremor leve, como o dos pontos */
+      var ia = 1 - Math.exp(-dt * 3), pvx = m.vx == null ? vx : m.vx, pvy = m.vy == null ? vy : m.vy;
       vx = pvx + (vx - pvx) * ia; vy = pvy + (vy - pvy) * ia;
-      var spd = Math.hypot(vx, vy), cap = 140 * sc; if (spd > cap) { vx *= cap / spd; vy *= cap / spd; }
+      var spd = Math.hypot(vx, vy), cap = 160 * sc; if (spd > cap) { vx *= cap / spd; vy *= cap / spd; }
       m.vx = vx; m.vy = vy;
-      var spf = 0.35 + 1.3 * (0.5 + 0.5 * Math.sin(now / (2600 * (0.8 + 0.35 * m.k)) + m.k * 1.7));
-      /* sem dificultar o clique: desacelera à medida que o ponteiro se aproxima */
-      var near = 1; if (inside) { var pd = Math.hypot(mx - x, my - y); near = clamp((pd - 24) / 140, 0.06, 1); }
-      var f = 0.6 * spf * near; /* um pouco mais devagar que os pontos */
-      m.x = clamp(x + vx * dt * f, 16, W - 16); m.y = clamp(y + vy * dt * f, 16, H - 16);
+      m.x = clamp(x + vx * dt, 16, W - 16); m.y = clamp(y + vy * dt, 16, H - 16);
       place(m);
     }
   }
@@ -203,8 +204,9 @@
       dlg.innerHTML = '<figure class="pf-dlg__fig"><img class="pf-dlg__img" alt=""><figcaption class="pf-dlg__cap"></figcaption></figure>' +
         '<button type="button" class="pf-dlg__x" aria-label="' + (en ? "Close photo" : "Fechar foto") + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
       document.body.appendChild(dlg);
-      dlg.querySelector(".pf-dlg__x").addEventListener("click", function () { dlg.close(); });
-      dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+      dlg.querySelector(".pf-dlg__x").addEventListener("click", function () { shut(); });
+      dlg.addEventListener("click", function (e) { if (e.target === dlg) shut(); });
+      dlg.addEventListener("cancel", function (e) { e.preventDefault(); shut(); }); /* Esc também fecha com a animação */
       dlg.addEventListener("close", function () { document.documentElement.classList.remove("pf-open"); M.forEach(function (m) { m.el.setAttribute("aria-expanded", "false"); }); kick(); });
     }
     var im = dlg.querySelector(".pf-dlg__img"), cap = btn.getAttribute("data-foto-cap") || "";
@@ -214,6 +216,33 @@
     btn.setAttribute("aria-expanded", "true");
     document.documentElement.classList.add("pf-open");
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+    from = btn; var go = function () { im.style.opacity = ""; play(true); };
+    if (im.complete && im.naturalWidth) go(); else { im.style.opacity = "0"; (im.decode ? im.decode() : Promise.reject()).then(go, function () { im.onload = go; if (im.complete) go(); }); } /* a foto só cresce do símbolo depois de carregada */
+  }
+  /* abertura: a foto nasce do símbolo clicado — sai dele como um círculo do tamanho do símbolo e se abre até o retângulo; o fundo desfoca junto.
+     fechamento: o caminho inverso, de volta ao símbolo (que pode ter se movido) */
+  var from = null, anim = [], closing = false;
+  function quiet() { return reduce || !Element.prototype.animate; }
+  function play(open, done) {
+    anim.forEach(function (a) { a.cancel(); }); anim = [];
+    if (quiet()) { if (done) done(); return; }
+    var im = dlg.querySelector(".pf-dlg__img"), r = im.getBoundingClientRect(), b = from.getBoundingClientRect();
+    if (!r.width) { if (done) done(); return; }
+    var dx = b.left + b.width / 2 - (r.left + r.width / 2), dy = b.top + b.height / 2 - (r.top + r.height / 2), sc = Math.max(0.06, 48 / Math.max(r.width, r.height)),
+      big = Math.hypot(r.width, r.height) / 2 + 2, small = Math.min(r.width, r.height) / 2,
+      k0 = { transform: "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) scale(" + sc.toFixed(3) + ")", clipPath: "circle(" + small.toFixed(1) + "px at 50% 50%)", filter: "saturate(1.4) blur(6px)", opacity: 0.4 },
+      k1 = { transform: "translate(0,0) scale(1)", clipPath: "circle(" + big.toFixed(1) + "px at 50% 50%)", filter: "saturate(1) blur(0px)", opacity: 1 },
+      E = "cubic-bezier(.22,.9,.24,1)", T = open ? 620 : 420, o = { duration: T, easing: open ? E : "cubic-bezier(.5,0,.75,0)", fill: "both" };
+    anim.push(im.animate(open ? [k0, k1] : [k1, k0], o));
+    var rest = [dlg.querySelector(".pf-dlg__cap"), dlg.querySelector(".pf-dlg__x")];
+    rest.forEach(function (el, i) { anim.push(el.animate(open ? [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }] : [{ opacity: 1 }, { opacity: 0 }],
+      { duration: open ? 320 : 160, delay: open ? 360 + i * 80 : 0, easing: E, fill: "both" })); });
+    try { anim.push(dlg.animate(open ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], { duration: T * 0.6, delay: open ? 0 : T * 0.4, pseudoElement: "::backdrop", fill: "both" })); } catch (e) {}
+    anim[0].onfinish = function () { if (open) anim.forEach(function (a) { a.cancel(); }); if (done) done(); };
+  }
+  function shut() {
+    if (!dlg || !dlg.open || closing) return; closing = true;
+    play(false, function () { closing = false; dlg.close(); anim.forEach(function (a) { a.cancel(); }); anim = []; });
   }
   M.forEach(function (m) { m.el.setAttribute("aria-expanded", "false"); m.el.addEventListener("click", function () { openPhoto(m.el); }); });
 

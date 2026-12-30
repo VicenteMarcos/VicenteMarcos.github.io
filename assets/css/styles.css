@@ -2217,7 +2217,7 @@ html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria
 /* janela da foto */
 .pf-dlg{border:0;padding:0;margin:auto;background:transparent;color:var(--ink);max-width:min(92vw,720px);max-height:92vh;overflow:visible}
 .pf-dlg::backdrop{background:color-mix(in srgb,var(--paper) 72%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.pf-dlg[open]{animation:pf-in .28s var(--ease)}
+
 @keyframes pf-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 .pf-dlg__fig{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px}
 .pf-dlg__img{display:block;width:auto;height:auto;max-width:min(92vw,720px);max-height:calc(92vh - 48px);border-radius:24px;box-shadow:0 24px 64px -24px rgba(10,12,30,.5)}
@@ -2250,11 +2250,23 @@ html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria
 
 /* 389 — símbolos % e ∞: "halo que respira" — um brilho leve aparece só no pico da pulsação e some quando o símbolo encolhe */
 :root:root .ab-foto .pfoto{isolation:isolate}
-.ab-foto .pfoto::before{content:"";position:absolute;inset:-2px;z-index:-1;border-radius:50%;pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--hi) 22%,transparent) 0%,transparent 64%);animation:pf-breathe 3.2s ease-in-out infinite}
-@keyframes pf-breathe{0%,100%{opacity:0;transform:scale(.75)}50%{opacity:.6;transform:scale(.95)}}
+.ab-foto .pfoto::before{content:"";position:absolute;inset:-2px;z-index:-1;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.14) 0%,transparent 64%);animation:pf-breathe 3.2s ease-in-out infinite}
+@keyframes pf-breathe{0%,100%{opacity:0;transform:scale(.75)}50%{opacity:var(--pf-peak,.6);transform:scale(.95)}}
 @media (prefers-reduced-motion:reduce){.ab-foto .pfoto::before{animation:none;opacity:.35}}
 :root.a11y-motion .ab-foto .pfoto::before{animation:none;opacity:.35}
 
 /* 390 — hero: canvas dos pontos de dados em 3D, atrás do SVG */
 .hx__3d{display:none}
 .hx.is-live .hx__3d{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* 391 — abertura das fotos pessoais: a animação sai do símbolo clicado (constellation.js); a imagem não tem mais o fade genérico */
+:root:root .pf-dlg__img{will-change:transform,clip-path}
+
+/* 392 — tema claro: halo dos símbolos % e ∞ mais visível (o teal sobre o fundo claro quase sumia) */
+:root[data-theme=light] .ab-foto .pfoto::before{--pf-peak:.9;inset:-4px;background:radial-gradient(circle,rgba(255,255,255,.6) 0%,rgba(255,255,255,.28) 46%,transparent 68%)}
+@media (prefers-reduced-motion:reduce){:root[data-theme=light] .ab-foto .pfoto::before{opacity:.6}}
+:root[data-theme=light].a11y-motion .ab-foto .pfoto::before{opacity:.6}
+/* 393 — halo branco nos dois temas, sem competir com o degradê do símbolo */
+/* 395 — halo com borda difusa: o branco cai em curva suave (vários pontos) até sumir, sem anel aparente */
+:root:root .ab-foto .pfoto::before{inset:-10px;background:radial-gradient(circle closest-side,rgba(255,255,255,0.238) 0%,rgba(255,255,255,0.187) 22%,rgba(255,255,255,0.119) 44%,rgba(255,255,255,0.06) 64%,rgba(255,255,255,0.02) 82%,transparent 100%)}
+:root[data-theme=light] .ab-foto .pfoto::before{background:radial-gradient(circle closest-side,rgba(255,255,255,0.84) 0%,rgba(255,255,255,0.644) 20%,rgba(255,255,255,0.42) 40%,rgba(255,255,255,0.224) 60%,rgba(255,255,255,0.084) 80%,transparent 100%)}

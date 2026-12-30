@@ -17,12 +17,13 @@
   function tint(H, v, sp, dk) {
     var h = H[0], s = H[1], l = H[2];
     if (dk) { s = Math.min(1, s * 1.25 + 0.08); l = Math.min(l, 0.72); } /* tema escuro: cores cheias, sem lavar para o branco */
-    if (v >= 0) { l = l + ((dk ? 0.8 : 0.86) - l) * v * (dk ? 0.32 : 0.3); /* tema claro: luz mais suave */ s = Math.min(1, s + v * 0.06); }
-    else { l = l * (1 + v * (dk ? 0.42 : 0.14)); s = Math.min(1, s - v * (dk ? 0.22 : 0.08)); } /* tema claro: sombra mais sutil */
-    l = l + (0.96 - l) * sp * (dk ? 0.7 : 0.55);
+    /* a mesma iluminação nos dois temas (luz, sombra e brilho); só a cor de base muda com o tema */
+    if (v >= 0) { l = l + (0.86 - l) * v * 0.3; s = Math.min(1, s + v * 0.06); }
+    else { l = l * (1 + v * 0.14); s = Math.min(1, s - v * 0.08); }
+    l = l + (0.96 - l) * sp * 0.55;
     return hsl2rgb(h, clamp(s, 0, 1), clamp(l, 0, 1));
   }
-  function lit(H, nx, ny, nz, L, Hv, dk) { var nl = nx * L[0] + ny * L[1] + nz * L[2], sp = Math.pow(Math.max(0, nx * Hv[0] + ny * Hv[1] + nz * Hv[2]), 18) * 0.42 * (nl > 0 ? 1 : 0); return tint(H, clamp((nl + 0.25) / 1.25 * 1.3 - 0.55, -1, 1), sp, dk); }
+  function lit(H, nx, ny, nz, L, Hv, dk) { var nl = nx * L[0] + ny * L[1] + nz * L[2], sp = Math.pow(Math.max(0, nx * Hv[0] + ny * Hv[1] + nz * Hv[2]), 18) * 0.42 * (nl > 0 ? 1 : 0); return tint(H, clamp((nl + 0.25) / 1.25 * 1.3 - 0.55, -1, 1) * 0.7, sp * 0.6, dk); } /* iluminação mais sutil: luz e sombra a 70%, brilho a 60% */
   var SPR = document.createElement("canvas"), SPG = SPR.getContext("2d");
   function sprite(S) { if (SPR.width !== S || SPR.height !== S) { SPR.width = S; SPR.height = S; } return SPG.createImageData(S, S); }
 
