@@ -69,9 +69,10 @@
     if (act) {
       var mr = S.mask === S.root ? rr.top : rr.top + off(S.mask, S.root), base = H - mr, nx = 1e6;
       I.forEach(function (c, i) { if (!S.B[i].face && c.top >= act.top + act.h - 1) nx = Math.min(nx, c.top - H); });
-      var free = still ? 0 : Math.min(10, act.run * 0.8) + Math.min(phone ? 26 : 54, act.go * 0.8), far = still ? 0 : Math.max(act.f, free), mid = free + (far - free) * 0.42;
-      var al = function (y) { return y <= free ? 0 : y < mid ? 0.5 * (y - free) / (mid - free) : y < far ? 0.5 + 0.5 * (y - mid) / (far - mid) : 1; };
-      var q = [[free, 0], [mid, 0.5], [far, 1]].filter(function (p) { return p[0] < nx; });
+      /* degradê sutil desde o começo da rolagem: a faixa de transição já nasce larga (e cresce aos poucos) e segue uma curva suave em vários pontos, sem borda definida */
+      var free = still ? 0 : Math.min(10, act.run * 0.8) + Math.min(phone ? 26 : 54, act.go * 0.8), far = still ? 0 : Math.max(act.f, free + (phone ? 88 : 140) * ease(act.run / 24));
+      var al = function (y) { return far > free ? ease(Math.pow(cl((y - free) / (far - free)), 0.85)) : y < far ? 0 : 1; };
+      var q = [0, 0.12, 0.25, 0.38, 0.5, 0.62, 0.75, 0.88, 1].map(function (t) { var y = free + (far - free) * t; return [y, al(y)]; }).filter(function (p) { return p[0] < nx; });
       if (nx < far && nx > 0) q.push([nx, al(nx)], [nx, 1]); else if (nx <= 0) q = [[0, 0], [0, 1]];
       m = "linear-gradient(to bottom," + q.map(function (p) { return "rgba(0,0,0," + p[1].toFixed(3) + ") " + (base + p[0]).toFixed(1) + "px"; }).join(",") + ")";
     }
