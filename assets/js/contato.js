@@ -99,8 +99,8 @@
     clear(); ilhas = null; semLinhas(); on = !(R.classList.contains("a11y-motion") || mq.matches); R.classList.toggle("ct-on", on); if (!on) return;
     vh = window.mvView.lg(); vw = R.clientWidth; L = Math.round(vh * 1.1);
     var H = head ? (parseFloat(getComputedStyle(head).top) || 88) + head.offsetHeight : 88, /* sem título fixo: só o menu cobre o topo */ ch = C.offsetHeight, early = last.offsetHeight * 0.4; if (S.id !== "projetos") early = Math.max(early, vw <= 760 ? 260 : 380); /* bloco baixo: evita um trecho vazio */
-    FA = 0; if (S.classList.contains("ab-sec")) { early = Math.max(early, G.getBoundingClientRect().height * 0.5 + vh * (vw > 760 ? 0.6 : 0.3)); L = Math.round(vh * 0.6); if (vw > 760) FA = 0.2; }
-    else if (S.id === "projetos") { early += vh * 0.3; L = Math.round(vh * 0.8); } /* página inicial: as ilhas começam antes e crescem mais rápido, sem trecho vazio depois do último case */ /* Sobre: o último bloco (recomendações) é baixo; as ilhas começam antes e a transição é mais curta, sem trecho vazio */
+    FA = 0; if (S.classList.contains("ab-sec")) { early = Math.max(early, G.getBoundingClientRect().height * 0.5 + vh * (vw > 760 ? 0.3 : 0.3)); L = Math.round(vh * (vw > 760 ? 0.75 : 0.6)); if (vw > 760) FA = 0.3; } /* computador: as ilhas começam mais tarde e os cards ficam legíveis por mais tempo */
+    else if (S.id === "projetos") { early += vh * (vw > 760 ? 0.1 : 0.3); L = Math.round(vh * 0.8); if (vw > 760) FA = 0.25; } /* página inicial: as ilhas começam antes e crescem mais rápido, sem trecho vazio depois do último case */ /* Sobre: o último bloco (recomendações) é baixo; as ilhas começam antes e a transição é mais curta, sem trecho vazio */
     /* a faixa começa quando o último case já sumiu; os cases ganham o espaço de rolagem que a animação ocupa */
     var gs = G.style.scale; G.style.scale = ""; /* mede no tamanho final, mesmo se os cases ainda estiverem crescendo */
     var tail = G.parentNode.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom; G.style.scale = gs;

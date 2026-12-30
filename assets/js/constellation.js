@@ -65,7 +65,7 @@
   function hsl2rgb(h, s2, l) { if (s2 <= 0) return [l * 255, l * 255, l * 255]; var q = l < 0.5 ? l * (1 + s2) : l + s2 - l * s2, p = 2 * l - q; return [hue(p, q, h + 1 / 3) * 255, hue(p, q, h) * 255, hue(p, q, h - 1 / 3) * 255]; }
   function tint(H, v, sp) { /* v: -1 sombra .. 0 cor do ponto .. +1 luz; sp: reflexo */
     var h = H[0], s2 = H[1], l = H[2];
-    if (v >= 0) { l = l + (0.9 - l) * v * 0.5; s2 = Math.min(1, s2 + v * 0.06); } else { l = l * (1 + v * 0.42); s2 = Math.min(1, s2 - v * 0.22); }
+    if (v >= 0) { l = l + (0.9 - l) * v * 0.5; s2 = Math.min(1, s2 + v * 0.06); } else { var dk2 = dark(); l = l * (1 + v * (dk2 ? 0.42 : 0.24)); s2 = Math.min(1, s2 - v * (dk2 ? 0.22 : 0.14)); } /* no tema claro, sombra mais sutil */
     l = l + (0.96 - l) * sp;
     return hsl2rgb(h, clamp(s2, 0, 1), clamp(l, 0, 1));
   }
