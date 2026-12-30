@@ -2173,3 +2173,15 @@ html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria
 
 /* 379 — botões do contato com a mesma largura (cabe "Copiado" sem mudar o tamanho ao copiar) */
 :root:root .cb-act:not(#_):not(#_){width:136px!important;padding:0 16px!important;justify-content:center}
+
+/* 380 — celular: o degradê nunca cobre os dois lados ao mesmo tempo; fica só no lado por onde o card sai (definido pela direção do movimento) */
+@media (max-width:760px){
+  :root:root .dep-mq,:root:root .dep-mq.fade-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--dep-fade),#000);mask-image:linear-gradient(90deg,transparent,#000 var(--dep-fade),#000)}
+  :root:root .dep-mq.fade-r{-webkit-mask-image:linear-gradient(270deg,transparent,#000 var(--dep-fade),#000);mask-image:linear-gradient(270deg,transparent,#000 var(--dep-fade),#000)}
+}
+
+/* 381 — celular: a faixa dos cards vai até as bordas da tela, e o degradê (24px) fica só na margem, nunca sobre o card centralizado */
+@media (max-width:760px){
+  :root:root .dep-mq{margin-left:-24px!important;margin-right:-24px!important;width:auto!important;max-width:none!important}
+  :root:root .dep-mq.is-moving{--dep-fade:24px}
+}

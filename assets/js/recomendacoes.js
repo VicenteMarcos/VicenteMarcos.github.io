@@ -55,9 +55,16 @@
   requestAnimationFrame(start);
   mobile.addEventListener && mobile.addEventListener("change", start);
   /* máscara de degradê nas bordas enquanto os cards se movem (no celular some quando o card para) */
-  var movingT = 0;
+  var movingT = 0, lastX = box.scrollLeft;
   box.addEventListener("scroll", function () {
-    if (!box.classList.contains("is-moving")) box.classList.add("is-moving");
+    /* degradê só no lado por onde o card sai: o lado é escolhido no início do movimento e não muda até ele parar */
+    var x = box.scrollLeft, d = x - lastX; lastX = x;
+    if (Math.abs(d) > box.clientWidth / 2) return; /* salto do laço infinito: não é movimento */
+    if (!box.classList.contains("is-moving")) {
+      if (Math.abs(d) < 1) return;
+      box.classList.toggle("fade-l", d > 0); box.classList.toggle("fade-r", d < 0);
+      box.classList.add("is-moving");
+    }
     clearTimeout(movingT); movingT = setTimeout(function () { box.classList.remove("is-moving"); }, 220);
   }, { passive: true });
   box.addEventListener("scroll", function () { if (!animating && (drag || performance.now() < hold)) wrap(); }, { passive: true });
