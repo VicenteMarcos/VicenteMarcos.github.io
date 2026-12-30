@@ -63,7 +63,7 @@
        nessa espera só uma faixa estreita se dissolve sob o título. go: quanto rolou depois da espera
        run: quanto o case já rolou depois desse ponto · free: respiro vazio sob o título · f: até onde vai a dissolução */
     var act = -1, info = P.map(function (p, i) {
-      var h = p.offsetHeight, top = p.parentNode.getBoundingClientRect().bottom - h, run = Math.max(0, H + gap - top), hold = Math.max(0, H + gap + h - window.mvView.sm() * 0.85), go = Math.max(0, run - hold);
+      var h = p.offsetHeight, top = p.parentNode.getBoundingClientRect().bottom - h, run = Math.max(0, H + gap - top), hold = Math.max(0, H + gap + h - window.mvView.sm() * (!phone && i === P.length - 1 ? 0.5 : 0.85)) /* computador: o último case fica inteiro por mais tempo antes das ilhas do contato */, go = Math.max(0, run - hold);
       if (run > 0.5) act = i;
       return { h: h, top: top, run: run, hold: hold, go: go, f: Math.min(phone ? 250 : 340, gap - ov + Math.min(ov, run * 2) + go * 1.6) };
     });
