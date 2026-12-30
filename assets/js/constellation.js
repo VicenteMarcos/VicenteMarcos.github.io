@@ -77,7 +77,7 @@
     cx = img.offsetLeft - cv.offsetLeft + img.offsetWidth / 2; cy = img.offsetTop - cv.offsetTop + img.offsetHeight / 2; hole = img.offsetWidth / 2 + 10;
     sc = clamp(Math.max(W, H) / 640, 0.7, 1.6);
     P.forEach(function (p) { spawn(p, true); });
-    M.forEach(function (m) { var a = -0.5 + m.k * 2.1, R = hole + 64 * sc; m.x = clamp(cx + Math.cos(a) * R * 1.7, W * 0.24, W * 0.76); m.y = clamp(cy + Math.sin(a) * R * 0.6, 28, H - 28); m.vx = m.vy = null; m.put = true; place(m); });
+    M.forEach(function (m) { var a = -0.5 + m.k * 6.2832 / M.length, R = hole + 64 * sc; m.x = clamp(cx + Math.cos(a) * R * 1.7, W * 0.24, W * 0.76); m.y = clamp(cy + Math.sin(a) * R * 0.6, 28, H - 28); m.vx = m.vy = null; m.put = true; place(m); });
     ready = true;
   }
 
@@ -138,7 +138,7 @@
          numa elipse que cabe na área (raio que respira devagar, cada símbolo no seu) — assim ele nunca fica preso num equilíbrio */
       /* cada um na sua fatia do círculo, mas com uma oscilação larga e própria (±50°) e um raio que vai e volta entre perto da foto
          e a borda da área, em ritmos diferentes no eixo x e no y: as trajetórias não se repetem e os símbolos se espalham pela região */
-      m.a = OA + m.k * 6.2832 / M.length + Math.sin(now / (5200 + 1700 * m.k) + m.k * 2.1) * 0.6 + Math.sin(now / (2300 + 800 * m.k) + m.k) * 0.28;
+      m.a = OA + m.k * 6.2832 / M.length + (Math.sin(now / (5200 + 1700 * m.k) + m.k * 2.1) * 0.6 + Math.sin(now / (2300 + 800 * m.k) + m.k) * 0.28) * Math.min(1, 3 / M.length); /* com mais símbolos, a fatia é menor e a oscilação também */
       var keep = hole + 26 * sc, mn = keep + 8,
         ux = 0.5 + 0.5 * Math.sin(now / (3700 + 1100 * m.k) + m.k * 1.3), uy = 0.5 + 0.5 * Math.sin(now / (4900 + 700 * m.k) + m.k * 2.6 + 1),
         rx = mn + Math.max(0, Math.min(cx - x0, x1 - cx) - mn) * (0.15 + 0.85 * ux), ry = mn + Math.max(0, Math.min(cy - y0, y1 - cy) - mn) * (0.15 + 0.85 * uy),
