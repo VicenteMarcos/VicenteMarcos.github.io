@@ -127,7 +127,7 @@
       [cx + hole * 0.3, cy - hole * 1.5 + Math.cos(now / 2600) * 34 * sc, -1],
       [cx + hole * 1.5 + Math.sin(now / 2200) * 28 * sc, cy + hole * 1.1, 1]
     ];
-    var x0 = W * 0.22, x1 = W * 0.78, y0 = 22, y1 = H - 22;
+    var x0 = W * 0.1, x1 = W * 0.9, y0 = 22, y1 = H - 22; /* área maior: os símbolos podem ir até perto das bordas */
     /* um só relógio de órbita para todos: cada símbolo ocupa a sua fatia do círculo (espaçados por igual) e só oscila um pouco
        em volta dela, então quase nunca se encontram; as trajetórias são diferentes (raio, achatamento e oscilação de cada um) */
     var nMin = 1; if (inside) M.forEach(function (q) { if (q.put) nMin = Math.min(nMin, clamp((Math.hypot(mx - q.x, my - q.y) - 24) / 140, 0.15, 1)); });
@@ -145,8 +145,10 @@
       m.a = OA + m.k * 6.2832 / M.length + (Math.sin(now / (5200 + 1700 * m.k) + m.k * 2.1) * 0.6 + Math.sin(now / (2300 + 800 * m.k) + m.k) * 0.28) * Math.min(1, 3 / M.length); /* com mais símbolos, a fatia é menor e a oscilação também */
       var keep = hole + 26 * sc, mn = keep + 8,
         ux = 0.5 + 0.5 * Math.sin(now / (3700 + 1100 * m.k) + m.k * 1.3), uy = 0.5 + 0.5 * Math.sin(now / (4900 + 700 * m.k) + m.k * 2.6 + 1),
-        rx = mn + Math.max(0, Math.min(cx - x0, x1 - cx) - mn) * (0.15 + 0.85 * ux), ry = mn + Math.max(0, Math.min(cy - y0, y1 - cy) - mn) * (0.15 + 0.85 * uy),
-        tx = cx + Math.cos(m.a) * rx, ty = cy + Math.sin(m.a) * ry;
+        rx = mn + Math.max(0, Math.min(cx - x0, x1 - cx) - mn) * (0.25 + 0.75 * ux), ry = mn + Math.max(0, Math.min(cy - y0, y1 - cy) - mn) * (0.25 + 0.75 * uy),
+        ca = Math.cos(m.a), sa = Math.sin(m.a), sq = function (v) { return (v < 0 ? -1 : 1) * Math.pow(Math.abs(v), 0.55); }, /* curva "quadrada": nas diagonais o alvo vai até os cantos */
+        tx = cx + sq(ca) * rx, ty = cy + sq(sa) * ry;
+      if (Math.hypot(tx - cx, ty - cy) < keep + 8) { var kk = (keep + 8) / (Math.hypot(tx - cx, ty - cy) || 1); tx = cx + (tx - cx) * kk; ty = cy + (ty - cy) * kk; } /* nunca sobre a foto */
       var vx = (tx - x) * 2.4 + Math.sin(y / (110 * sc) + now / 1600) * 6 * sc, vy = (ty - y) * 2.4 + Math.cos(x / (130 * sc) + now / 1900) * 6 * sc; /* + um tremor leve, como o dos pontos */
       for (var o2 = 0; o2 < M.length; o2++) { var q2 = M[o2]; if (q2 === m || !q2.put) continue; var ex = x - q2.x, ey = y - q2.y, ed = Math.hypot(ex, ey) || 1, D = 130 * sc;
         if (ed < D) { var kr = (D - ed) * 3; vx += ex / ed * kr; vy += ey / ed * kr; } } /* se dois se aproximam, se afastam */

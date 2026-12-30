@@ -2322,3 +2322,6 @@ html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria
 :root[data-theme=light] .ab-foto .pfoto-halo i{--pf-peak:.9;background:radial-gradient(circle closest-side,rgba(255,255,255,.9) 0%,rgba(255,255,255,.76) 18%,rgba(255,255,255,.55) 36%,rgba(255,255,255,.34) 54%,rgba(255,255,255,.17) 70%,rgba(255,255,255,.06) 86%,transparent 100%)}
 @media (prefers-reduced-motion:reduce){.ab-foto .pfoto-halo i{animation:none;opacity:.6}}
 :root.a11y-motion .ab-foto .pfoto-halo i{animation:none;opacity:.6}
+/* 409 — mais espaço entre a foto da Sobre e o título abaixo */
+:root:root .ab-foto{margin-bottom:48px}
+@media (max-width:760px){:root:root .ab-foto{margin-bottom:32px}}
