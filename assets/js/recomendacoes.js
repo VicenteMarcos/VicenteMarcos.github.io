@@ -54,20 +54,32 @@
   function start() { box.scrollLeft = mobile.matches ? center(row.children.length / 2) : period(); }
   requestAnimationFrame(start);
   mobile.addEventListener && mobile.addEventListener("change", start);
-  /* máscara de degradê nas bordas enquanto os cards se movem (no celular some quando o card para) */
-  var movingT = 0, lastX = box.scrollLeft;
-  box.addEventListener("scroll", function () {
-    /* degradê só no lado por onde o card sai: o lado é escolhido no início do movimento e não muda até ele parar */
-    var x = box.scrollLeft, d = x - lastX; lastX = x;
-    if (Math.abs(d) > box.clientWidth / 2) return; /* salto do laço infinito: não é movimento */
-    if (!box.classList.contains("is-moving")) {
-      if (Math.abs(d) < 1) return;
-      box.classList.toggle("fade-l", d > 0); box.classList.toggle("fade-r", d < 0);
-      box.classList.add("is-moving");
+  /* celular: o degradê cobre só a margem e só do lado em que algum card passa da área útil (os dois lados quando há card nos dois) */
+  var fadeL = false, fadeR = false;
+  function mask() {
+    if (!mobile.matches) { if (fadeL || fadeR) { fadeL = fadeR = false; box.classList.remove("fade-l", "fade-r"); } return; }
+    var W = box.clientWidth, c0 = row.children[0], mg = Math.max(0, (W - c0.offsetWidth) / 2), x = box.scrollLeft, l = false, r = false;
+    box.style.setProperty("--dep-fade", mg + "px");
+    for (var i = 0; i < row.children.length; i++) {
+      var c = row.children[i], a = c.offsetLeft - row.offsetLeft - x, b = a + c.offsetWidth;
+      if (b <= 0 || a >= W) continue;
+      if (a < mg - 0.5) l = true;
+      if (b > W - mg + 0.5) r = true;
     }
-    clearTimeout(movingT); movingT = setTimeout(function () { box.classList.remove("is-moving"); }, 220);
+    if (l !== fadeL) { fadeL = l; box.classList.toggle("fade-l", l); }
+    if (r !== fadeR) { fadeR = r; box.classList.toggle("fade-r", r); }
+  }
+  /* celular: o laço só se reposiciona quando o dedo saiu da tela e a rolagem parou (reposicionar no meio do gesto travava o card fora do centro) */
+  var touching = false, settleT = 0;
+  box.addEventListener("touchstart", function () { touching = true; }, { passive: true });
+  addEventListener("touchend", function () { touching = false; }, { passive: true });
+  addEventListener("touchcancel", function () { touching = false; }, { passive: true });
+  function settle() { if (!touching && !animating && !drag) wrap(); }
+  box.addEventListener("scroll", function () {
+    if (mobile.matches) { clearTimeout(settleT); settleT = setTimeout(settle, 180); return; }
+    if (!animating && (drag || performance.now() < hold)) wrap();
   }, { passive: true });
-  box.addEventListener("scroll", function () { if (!animating && (drag || performance.now() < hold)) wrap(); }, { passive: true });
+  box.addEventListener("scrollend", function () { if (mobile.matches) { clearTimeout(settleT); settle(); } });
   ["wheel", "touchstart", "keydown"].forEach(function (ev) { box.addEventListener(ev, function () { pause(ev === "touchstart" ? 5000 : 2500); }, { passive: true }); });
 
   /* arrastar com o mouse */
@@ -114,7 +126,7 @@
   var lastOn = -1;
   (function mark() {
     var on = nearest() % N; if (on !== lastOn) { lastOn = on; dots.querySelectorAll("button").forEach(function (d, j) { d.setAttribute("aria-current", j === on ? "true" : "false"); }); }
-    requestAnimationFrame(mark);
+    mask(); requestAnimationFrame(mark);
   })();
   if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(box); else visible = true;
   requestAnimationFrame(tick);

@@ -2185,3 +2185,11 @@ html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria
   :root:root .dep-mq{margin-left:-24px!important;margin-right:-24px!important;width:auto!important;max-width:none!important}
   :root:root .dep-mq.is-moving{--dep-fade:24px}
 }
+
+/* 382 — celular: degradê do tamanho da margem, em cada lado em que um card passa da área útil (classes definidas pelo script), sem animação */
+@media (max-width:760px){
+  :root:root .dep-mq,:root:root .dep-mq.is-moving{transition:none!important;-webkit-mask-image:none;mask-image:none}
+  :root:root .dep-mq.fade-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--dep-fade),#000);mask-image:linear-gradient(90deg,transparent,#000 var(--dep-fade),#000)}
+  :root:root .dep-mq.fade-r{-webkit-mask-image:linear-gradient(270deg,transparent,#000 var(--dep-fade),#000);mask-image:linear-gradient(270deg,transparent,#000 var(--dep-fade),#000)}
+  :root:root .dep-mq.fade-l.fade-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--dep-fade),#000 calc(100% - var(--dep-fade)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--dep-fade),#000 calc(100% - var(--dep-fade)),transparent)}
+}
