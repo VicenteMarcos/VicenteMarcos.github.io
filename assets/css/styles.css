@@ -2248,12 +2248,8 @@ html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria
 :root:root .ab-foto .pfoto--inf span{width:30px;height:17px}
 @media (max-width:760px){:root:root .ab-foto .pfoto{font-size:20px}:root:root .ab-foto .pfoto--inf span{width:26px;height:15px}}
 
-/* 389 — símbolos % e ∞: "halo que respira" — um brilho leve aparece só no pico da pulsação e some quando o símbolo encolhe */
+/* 389 — símbolos das fotos: contexto de empilhamento próprio */
 :root:root .ab-foto .pfoto{isolation:isolate}
-.ab-foto .pfoto::before{content:"";position:absolute;inset:-2px;z-index:-1;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.14) 0%,transparent 64%);animation:pf-breathe 3.2s ease-in-out infinite}
-@keyframes pf-breathe{0%,100%{opacity:0;transform:scale(.75)}50%{opacity:var(--pf-peak,.6);transform:scale(.95)}}
-@media (prefers-reduced-motion:reduce){.ab-foto .pfoto::before{animation:none;opacity:.35}}
-:root.a11y-motion .ab-foto .pfoto::before{animation:none;opacity:.35}
 
 /* 390 — hero: canvas dos pontos de dados em 3D, atrás do SVG */
 .hx__3d{display:none}
@@ -2262,20 +2258,9 @@ html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria
 /* 391 — abertura das fotos pessoais: a animação sai do símbolo clicado (constellation.js); a imagem não tem mais o fade genérico */
 :root:root .pf-dlg__img{will-change:transform,clip-path}
 
-/* 392 — tema claro: halo dos símbolos % e ∞ mais visível (o teal sobre o fundo claro quase sumia) */
-:root[data-theme=light] .ab-foto .pfoto::before{--pf-peak:.9;inset:-4px;background:radial-gradient(circle,rgba(255,255,255,.6) 0%,rgba(255,255,255,.28) 46%,transparent 68%)}
-@media (prefers-reduced-motion:reduce){:root[data-theme=light] .ab-foto .pfoto::before{opacity:.6}}
-:root[data-theme=light].a11y-motion .ab-foto .pfoto::before{opacity:.6}
-/* 393 — halo branco nos dois temas, sem competir com o degradê do símbolo */
-/* 395 — halo com borda difusa: o branco cai em curva suave (vários pontos) até sumir, sem anel aparente */
-:root:root .ab-foto .pfoto::before{inset:-10px;background:radial-gradient(circle closest-side,rgba(255,255,255,0.238) 0%,rgba(255,255,255,0.187) 22%,rgba(255,255,255,0.119) 44%,rgba(255,255,255,0.06) 64%,rgba(255,255,255,0.02) 82%,transparent 100%)}
-:root[data-theme=light] .ab-foto .pfoto::before{background:radial-gradient(circle closest-side,rgba(255,255,255,0.84) 0%,rgba(255,255,255,0.644) 20%,rgba(255,255,255,0.42) 40%,rgba(255,255,255,0.224) 60%,rgba(255,255,255,0.084) 80%,transparent 100%)}
 /* 396 — o símbolo da foto dos gatos passa a ser um ícone de gato (mesmo degradê e animação do ∞, desenhado por máscara) */
 :root:root .ab-foto .pfoto--gato span{width:28px;height:26px;padding:0;font-size:0;color:transparent;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 28'%3E%3Cpath d='M5.5 3.5 10.6 8.4c1.4-.5 2.9-.7 4.4-.7s3 .2 4.4.7l5.1-4.9c.9 3 1.2 6.3 1 9.4.5 1.3.8 2.6.8 4 0 5.6-5.1 9.2-11.3 9.2S3.7 22.5 3.7 16.9c0-1.4.3-2.7.8-4-.2-3.1.1-6.4 1-9.4z' fill='none' stroke='%23000' stroke-width='2.8' stroke-linejoin='round'/%3E%3Ccircle cx='10.8' cy='16' r='1.9'/%3E%3Ccircle cx='19.2' cy='16' r='1.9'/%3E%3Cpath d='M13.6 20.2h2.8L15 21.8z' stroke='%23000' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 28'%3E%3Cpath d='M5.5 3.5 10.6 8.4c1.4-.5 2.9-.7 4.4-.7s3 .2 4.4.7l5.1-4.9c.9 3 1.2 6.3 1 9.4.5 1.3.8 2.6.8 4 0 5.6-5.1 9.2-11.3 9.2S3.7 22.5 3.7 16.9c0-1.4.3-2.7.8-4-.2-3.1.1-6.4 1-9.4z' fill='none' stroke='%23000' stroke-width='2.8' stroke-linejoin='round'/%3E%3Ccircle cx='10.8' cy='16' r='1.9'/%3E%3Ccircle cx='19.2' cy='16' r='1.9'/%3E%3Cpath d='M13.6 20.2h2.8L15 21.8z' stroke='%23000' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;-webkit-background-clip:border-box;background-clip:border-box}
 @media (max-width:760px){:root:root .ab-foto .pfoto--gato span{width:24px;height:22px}}
-/* 397 — halo ainda mais sutil: menos branco no centro e queda mais longa e gradual até sumir */
-:root:root .ab-foto .pfoto::before{inset:-12px;background:radial-gradient(circle closest-side,rgba(255,255,255,.16) 0%,rgba(255,255,255,.13) 18%,rgba(255,255,255,.09) 36%,rgba(255,255,255,.055) 54%,rgba(255,255,255,.028) 70%,rgba(255,255,255,.01) 86%,transparent 100%)}
-:root[data-theme=light] .ab-foto .pfoto::before{background:radial-gradient(circle closest-side,rgba(255,255,255,.58) 0%,rgba(255,255,255,.47) 18%,rgba(255,255,255,.33) 36%,rgba(255,255,255,.2) 54%,rgba(255,255,255,.1) 70%,rgba(255,255,255,.035) 86%,transparent 100%)}
 /* 398 — fotos pessoais no mesmo tamanho (4:5, recorte central) e espaço para um texto descritivo abaixo */
 :root:root .pf-dlg{--pf-w:min(92vw,440px,calc((92vh - 176px) * .8));width:var(--pf-w);max-width:none;max-height:none}
 :root:root .pf-dlg__fig{width:var(--pf-w);align-items:stretch;gap:0}
@@ -2297,31 +2282,20 @@ html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria
 @keyframes pf-frame{0%{background-position:0% 0%}100%{background-position:100% 100%}}
 @media (prefers-reduced-motion:reduce){.pf-dlg__frame{animation:none}}
 :root.a11y-motion .pf-dlg__frame{animation:none}
-/* 402 — pulsação dos símbolos fora de sincronia: duração e fase próprias (definidas em constellation.js); o halo segue o seu símbolo */
+/* 402 — pulsação dos símbolos fora de sincronia: duração e fase próprias (definidas em constellation.js) */
 :root:root .ab-foto .pfoto span{animation-duration:6s,var(--pf-t,3.2s);animation-delay:var(--pf-fd,0s),var(--pf-d,0s)}
-:root:root .ab-foto .pfoto::before{animation-duration:var(--pf-t,3.2s);animation-delay:var(--pf-d,0s)}
 /* 403 — a janela da foto respeita as margens do site (24px de cada lado, como o .container) */
 :root:root .pf-dlg{--pf-w:min(100vw - 48px,440px,calc((100dvh - 48px - 176px) * .8));max-width:calc(100vw - 48px)}
-/* 404 — halo dos ícones mais visível (mesma queda suave, mais branco no centro) */
-:root:root .ab-foto .pfoto::before{background:radial-gradient(circle closest-side,rgba(255,255,255,.28) 0%,rgba(255,255,255,.23) 18%,rgba(255,255,255,.16) 36%,rgba(255,255,255,.1) 54%,rgba(255,255,255,.05) 70%,rgba(255,255,255,.018) 86%,transparent 100%)}
-:root[data-theme=light] .ab-foto .pfoto::before{background:radial-gradient(circle closest-side,rgba(255,255,255,.9) 0%,rgba(255,255,255,.76) 18%,rgba(255,255,255,.55) 36%,rgba(255,255,255,.34) 54%,rgba(255,255,255,.17) 70%,rgba(255,255,255,.06) 86%,transparent 100%)}
-/* 405 — o halo não some por completo entre uma respiração e outra: fica sempre presente e cresce no pico */
-@keyframes pf-breathe2{0%,100%{opacity:calc(var(--pf-peak,.6) * .45);transform:scale(.82)}50%{opacity:var(--pf-peak,.6);transform:scale(.98)}}
-:root:root .ab-foto .pfoto::before{animation-name:pf-breathe2}
-@media (prefers-reduced-motion:reduce){:root:root .ab-foto .pfoto::before{animation:none;opacity:.6}}
-:root:root.a11y-motion .ab-foto .pfoto::before{animation:none;opacity:.6}
-/* 406 — quarto símbolo: coração (hobbies), com o mesmo degradê, pulsação e halo dos outros */
+/* 406 — quarto símbolo: coração (hobbies), com o mesmo degradê e pulsação dos outros */
 :root:root .ab-foto .pfoto--hobby span{width:26px;height:26px;padding:0;font-size:0;color:transparent;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20.5s-7.5-4.6-9.2-9.3C1.7 8 3.6 4.5 7 4.5c2 0 3.5 1.2 5 3 1.5-1.8 3-3 5-3 3.4 0 5.3 3.5 4.2 6.7-1.7 4.7-9.2 9.3-9.2 9.3z' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20.5s-7.5-4.6-9.2-9.3C1.7 8 3.6 4.5 7 4.5c2 0 3.5 1.2 5 3 1.5-1.8 3-3 5-3 3.4 0 5.3 3.5 4.2 6.7-1.7 4.7-9.2 9.3-9.2 9.3z' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;-webkit-background-clip:border-box;background-clip:border-box}
 @media (max-width:760px){:root:root .ab-foto .pfoto--hobby span{width:22px;height:22px}}
 /* 407 — ícone de hobbies: sorriso no lugar do coração */
 :root:root .ab-foto .pfoto--hobby span{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3Cpath d='M8 14.2c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='9' cy='9.8' r='1.3'/%3E%3Ccircle cx='15' cy='9.8' r='1.3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3Cpath d='M8 14.2c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='9' cy='9.8' r='1.3'/%3E%3Ccircle cx='15' cy='9.8' r='1.3'/%3E%3C/svg%3E") center/contain no-repeat}
-/* 408 — halo atrás de tudo: sai do botão (::before) para um elemento próprio sob a camada dos pontos; mesmo desenho, respiração e ritmo */
-:root:root .ab-foto .pfoto::before{content:none}
-.ab-foto .pfoto-halo{position:absolute;left:0;top:0;z-index:0;width:72px;height:72px;pointer-events:none;will-change:transform}
-.ab-foto .pfoto-halo i{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle closest-side,rgba(255,255,255,.28) 0%,rgba(255,255,255,.23) 18%,rgba(255,255,255,.16) 36%,rgba(255,255,255,.1) 54%,rgba(255,255,255,.05) 70%,rgba(255,255,255,.018) 86%,transparent 100%);animation:pf-breathe2 var(--pf-t,3.2s) ease-in-out var(--pf-d,0s) infinite}
-:root[data-theme=light] .ab-foto .pfoto-halo i{--pf-peak:.9;background:radial-gradient(circle closest-side,rgba(255,255,255,.9) 0%,rgba(255,255,255,.76) 18%,rgba(255,255,255,.55) 36%,rgba(255,255,255,.34) 54%,rgba(255,255,255,.17) 70%,rgba(255,255,255,.06) 86%,transparent 100%)}
-@media (prefers-reduced-motion:reduce){.ab-foto .pfoto-halo i{animation:none;opacity:.6}}
-:root.a11y-motion .ab-foto .pfoto-halo i{animation:none;opacity:.6}
 /* 409 — mais espaço entre a foto da Sobre e o título abaixo */
 :root:root .ab-foto{margin-bottom:48px}
 @media (max-width:760px){:root:root .ab-foto{margin-bottom:32px}}
+
+/* 410 — ícones das fotos sem halo: brilho fino que segue o contorno do desenho. Fica no botão, porque no próprio ícone a máscara o cortaria */
+:root:root .ab-foto .pfoto{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--hi) 70%,transparent)) drop-shadow(0 0 8px color-mix(in srgb,var(--act) 40%,transparent))}
+/* 411 — no tema claro, o brilho do contorno é branco (o teal e o índigo viravam sombra escura sobre o fundo claro) */
+:root:root[data-theme=light] .ab-foto .pfoto{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 9px rgba(255,255,255,.8))}

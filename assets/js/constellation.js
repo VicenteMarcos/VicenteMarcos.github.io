@@ -46,12 +46,8 @@
   /* sinais de percentual (%): botões que abrem fotos pessoais. Seguem a mesma corrente dos pontos, mais devagar,
      ficam fora da foto e dentro da área nítida, e param enquanto o ponteiro ou o foco está neles. */
   var M = [].map.call(host.querySelectorAll(".pfoto"), function (el, k) { return { el: el, k: k, x: 0, y: 0, vx: null, vy: null, put: false }; });
-  /* cada símbolo pulsa no seu próprio ritmo e fase (o halo acompanha o seu símbolo) */
+  /* cada símbolo pulsa no seu próprio ritmo e fase */
   M.forEach(function (m) { var T = (2.7 + Math.random() * 1.2).toFixed(2), d = (-Math.random() * T).toFixed(2); m.el.style.setProperty("--pf-t", T + "s"); m.el.style.setProperty("--pf-d", d + "s"); m.el.style.setProperty("--pf-fd", (-Math.random() * 6).toFixed(2) + "s"); });
-  /* o halo de cada símbolo é um elemento à parte, atrás da camada dos pontos (não cobre nem os pontos nem o ícone) e segue o seu símbolo */
-  M.forEach(function (m) { var h = document.createElement("span"); h.className = "pfoto-halo"; h.setAttribute("aria-hidden", "true"); h.appendChild(document.createElement("i"));
-    h.style.setProperty("--pf-t", m.el.style.getPropertyValue("--pf-t")); h.style.setProperty("--pf-d", m.el.style.getPropertyValue("--pf-d"));
-    host.insertBefore(h, host.querySelector("canvas")); m.halo = h; });
   /* 3D: cada ponto gira no próprio eixo e tem a própria luz, cujo foco gira em volta da peça e vai do centro à borda */
   var PT = window.mvPt3D; P.forEach(function (p) { PT.init(p); }); /* desenho 3D compartilhado com o hero (pt3d.js) */
 
@@ -118,7 +114,7 @@
     }
   }
 
-  function place(m) { var X = cv.offsetLeft + m.x, Y = cv.offsetTop + m.y; m.el.style.transform = "translate(" + (X - 24).toFixed(1) + "px," + (Y - 24).toFixed(1) + "px)"; if (m.halo) m.halo.style.transform = "translate(" + (X - 36).toFixed(1) + "px," + (Y - 36).toFixed(1) + "px)"; }
+  function place(m) { var X = cv.offsetLeft + m.x, Y = cv.offsetTop + m.y; m.el.style.transform = "translate(" + (X - 24).toFixed(1) + "px," + (Y - 24).toFixed(1) + "px)"; }
   function stepMarks(now, dt) {
     /* a mesma conta dos pontos (corrente + redemoinhos + inércia + ritmo de aceleração), um pouco mais devagar;
        em vez de renascer, o símbolo é empurrado de volta quando se aproxima da foto ou das bordas */
