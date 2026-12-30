@@ -2297,3 +2297,6 @@ html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria
 @keyframes pf-frame{0%{background-position:0% 0%}100%{background-position:100% 100%}}
 @media (prefers-reduced-motion:reduce){.pf-dlg__frame{animation:none}}
 :root.a11y-motion .pf-dlg__frame{animation:none}
+/* 402 — pulsação dos símbolos fora de sincronia: duração e fase próprias (definidas em constellation.js); o halo segue o seu símbolo */
+:root:root .ab-foto .pfoto span{animation-duration:6s,var(--pf-t,3.2s);animation-delay:var(--pf-fd,0s),var(--pf-d,0s)}
+:root:root .ab-foto .pfoto::before{animation-duration:var(--pf-t,3.2s);animation-delay:var(--pf-d,0s)}

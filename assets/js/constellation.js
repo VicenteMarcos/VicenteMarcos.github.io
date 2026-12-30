@@ -46,6 +46,8 @@
   /* sinais de percentual (%): botões que abrem fotos pessoais. Seguem a mesma corrente dos pontos, mais devagar,
      ficam fora da foto e dentro da área nítida, e param enquanto o ponteiro ou o foco está neles. */
   var M = [].map.call(host.querySelectorAll(".pfoto"), function (el, k) { return { el: el, k: k, x: 0, y: 0, vx: null, vy: null, put: false }; });
+  /* cada símbolo pulsa no seu próprio ritmo e fase (o halo acompanha o seu símbolo) */
+  M.forEach(function (m) { var T = (2.7 + Math.random() * 1.2).toFixed(2), d = (-Math.random() * T).toFixed(2); m.el.style.setProperty("--pf-t", T + "s"); m.el.style.setProperty("--pf-d", d + "s"); m.el.style.setProperty("--pf-fd", (-Math.random() * 6).toFixed(2) + "s"); });
   /* 3D: cada ponto gira no próprio eixo e tem a própria luz, cujo foco gira em volta da peça e vai do centro à borda */
   var PT = window.mvPt3D; P.forEach(function (p) { PT.init(p); }); /* desenho 3D compartilhado com o hero (pt3d.js) */
 
@@ -134,11 +136,16 @@
       var x = m.x, y = m.y;
       /* órbita guiada por um ângulo que nunca para de avançar: o símbolo persegue um alvo que gira em volta da foto,
          numa elipse que cabe na área (raio que respira devagar, cada símbolo no seu) — assim ele nunca fica preso num equilíbrio */
-      m.a = OA + m.k * 6.2832 / M.length + Math.sin(now / (5200 + 1300 * m.k) + m.k * 2.1) * 0.35; /* a sua fatia + uma oscilação própria (±20°) */
-      var keep = hole + 26 * sc, R = hole + (40 + 18 * m.k) * sc + Math.sin(now / (4200 + 900 * m.k) + m.k * 3) * 12 * sc, fl = [1.2, 0.95, 1.1][m.k % 3], fy = [1, 1.12, 0.9][m.k % 3],
-        rx = Math.max(keep + 8, Math.min(R * fl, cx - x0, x1 - cx)), ry = Math.max(keep + 8, Math.min(R * fy, cy - y0, y1 - cy)),
+      /* cada um na sua fatia do círculo, mas com uma oscilação larga e própria (±50°) e um raio que vai e volta entre perto da foto
+         e a borda da área, em ritmos diferentes no eixo x e no y: as trajetórias não se repetem e os símbolos se espalham pela região */
+      m.a = OA + m.k * 6.2832 / M.length + Math.sin(now / (5200 + 1700 * m.k) + m.k * 2.1) * 0.6 + Math.sin(now / (2300 + 800 * m.k) + m.k) * 0.28;
+      var keep = hole + 26 * sc, mn = keep + 8,
+        ux = 0.5 + 0.5 * Math.sin(now / (3700 + 1100 * m.k) + m.k * 1.3), uy = 0.5 + 0.5 * Math.sin(now / (4900 + 700 * m.k) + m.k * 2.6 + 1),
+        rx = mn + Math.max(0, Math.min(cx - x0, x1 - cx) - mn) * (0.15 + 0.85 * ux), ry = mn + Math.max(0, Math.min(cy - y0, y1 - cy) - mn) * (0.15 + 0.85 * uy),
         tx = cx + Math.cos(m.a) * rx, ty = cy + Math.sin(m.a) * ry;
       var vx = (tx - x) * 2.4 + Math.sin(y / (110 * sc) + now / 1600) * 6 * sc, vy = (ty - y) * 2.4 + Math.cos(x / (130 * sc) + now / 1900) * 6 * sc; /* + um tremor leve, como o dos pontos */
+      for (var o2 = 0; o2 < M.length; o2++) { var q2 = M[o2]; if (q2 === m || !q2.put) continue; var ex = x - q2.x, ey = y - q2.y, ed = Math.hypot(ex, ey) || 1, D = 130 * sc;
+        if (ed < D) { var kr = (D - ed) * 3; vx += ex / ed * kr; vy += ey / ed * kr; } } /* se dois se aproximam, se afastam */
       var ia = 1 - Math.exp(-dt * 3), pvx = m.vx == null ? vx : m.vx, pvy = m.vy == null ? vy : m.vy;
       vx = pvx + (vx - pvx) * ia; vy = pvy + (vy - pvy) * ia;
       var spd = Math.hypot(vx, vy), cap = 160 * sc; if (spd > cap) { vx *= cap / spd; vy *= cap / spd; }
