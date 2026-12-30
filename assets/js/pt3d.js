@@ -18,7 +18,7 @@
     var h = H[0], s = H[1], l = H[2];
     if (dk) { s = Math.min(1, s * 1.25 + 0.08); l = Math.min(l, 0.72); } /* tema escuro: cores cheias, sem lavar para o branco */
     if (v >= 0) { l = l + ((dk ? 0.8 : 0.86) - l) * v * (dk ? 0.32 : 0.3); /* tema claro: luz mais suave */ s = Math.min(1, s + v * 0.06); }
-    else { l = l * (1 + v * (dk ? 0.42 : 0.24)); s = Math.min(1, s - v * (dk ? 0.22 : 0.14)); } /* tema claro: sombra mais sutil */
+    else { l = l * (1 + v * (dk ? 0.42 : 0.14)); s = Math.min(1, s - v * (dk ? 0.22 : 0.08)); } /* tema claro: sombra mais sutil */
     l = l + (0.96 - l) * sp * (dk ? 0.7 : 0.55);
     return hsl2rgb(h, clamp(s, 0, 1), clamp(l, 0, 1));
   }

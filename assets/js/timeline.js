@@ -18,7 +18,7 @@
   /* pontos de dados em 3D, iguais aos da página inicial e da área da foto: esferas com luz própria (foco perto da borda,
      girando em volta de cada ponto) e luz e sombra no próprio tom da cor, desenhadas pixel a pixel */
   function colA(c, w, dk) { var s0 = dk ? c.d : c.l, b = dk ? [22, 26, 44] : [239, 239, 243]; return [lerp(s0[0], b[0], w), lerp(s0[1], b[1], w), lerp(s0[2], b[2], w)]; }
-  var g = null, DPR = 1, PT = window.mvPt3D, tlLast = 0;
+  var g = null, DPR = 1, PT = window.mvPt3D, tlLast = 0, GP = [];
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6d2b79f5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, f) { return a + (b - a) * f; }
@@ -73,7 +73,8 @@
         var sEnd = last, GREY = dk ? [111, 130, 148] : [150, 156, 162];
         g.fillStyle = dk ? "rgba(228, 230, 241,.10)" : "rgba(31, 35, 63,.08)"; g.fillRect(lx - 1, bot, 2, sEnd - bot);
         for (var j = 0; j < 14; j++) { var yy = bot + 20 + ((j * 0.137 + t * .01) % 1) * (sEnd - bot - 10), xx = lx + Math.sin(j * 2.3 + t * .6) * 5;
-          g.fillStyle = "rgba(" + GREY.join(",") + "," + (dk ? .45 : .5) + ")"; g.beginPath(); g.arc(xx, yy, 1.6, 0, 6.2832); g.fill(); }
+          var gp = GP[j] || (GP[j] = PT.init({ sh: 0 })); if (!reduce) PT.step(gp, dT); /* mesmo ponto 3D do resto do site, em cinza */
+          g.globalAlpha = dk ? .7 : .75; PT.draw(g, DPR, gp, xx, yy, 1.6, 0, GREY, t * 1000, dk, reduce); g.globalAlpha = 1; }
       }
       // stage nodes
       // rings that fill as you read: unread = hollow ring, read = filled, current = filled + pulsing halo
