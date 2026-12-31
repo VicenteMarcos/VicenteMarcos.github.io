@@ -24,7 +24,7 @@
     var p = { x: ball ? a("cx") : a("x") + w / 2, y: ball ? a("cy") : a("y") + w / 2, sh: sh,
       /* z que dá, no desenho 3D, o mesmo tamanho da forma plana */
       z: (ball ? a("r") : sh === 2 ? w * 0.707 / 1.05 : w / 2 / 0.72) / 1.15, r: ball ? a("r") : w * 0.6,
-      f: FAM[/fx-o/.test(k) ? 1 : /fx-f/.test(k) ? 2 : 0], q: Math.floor(rnd() * 6) / 6,
+      f: FAM[/fx-o/.test(k) ? 1 : /fx-f/.test(k) ? 2 : 0], q: Math.floor(rnd() * 6) / 6, op: a("fill-opacity") || 1, /* transparência própria de cada ponto, a do desenho original */
       a: 12 + rnd() * 12, u: 0.45 + rnd() * 0.35, v: 0.35 + rnd() * 0.3, i: rnd() * 6.283, j: rnd() * 6.283 };
     return PT.init(p) || p;
   });
@@ -44,16 +44,16 @@
   function dentro(v, a, b) { var f = 18; if (v > b - f) return b - f + f * (1 - Math.exp(-(v - b + f) / f)); if (v < a + f) return a + f - f * (1 - Math.exp(-(a + f - v) / f)); return v; }
   function px(p, t) { var m = p.r * S * 1.5 + 2; return dentro(p.x * S + ox + p.a * Math.sin(t * p.u + p.i) + p.a * 0.35 * Math.sin(t * p.u * 2.3 + p.j), m, W - m); }
   function py(p, t) { var m = p.r * S * 1.5 + 2; return dentro(p.y * S + oy + p.a * Math.cos(t * p.v + p.j) + p.a * 0.35 * Math.cos(t * p.v * 2.1 + p.i), m, H - m); }
-  function clear(x, y, r) { /* 1 longe do texto, 0,25 sobre ele */
+  function clear(x, y, r) { /* 1 longe do texto, 0,4 sobre ele */
     var d = 1e9; for (var i = 0; i < T.length; i++) { var c = T[i]; d = Math.min(d, Math.hypot(Math.max(c[0] - x, 0, x - c[2]), Math.max(c[1] - y, 0, y - c[3]))); }
-    return lerp(0.25, 1, cl((d - r) / 24));
+    return lerp(0.4, 1, cl((d - r) / 24));
   }
   function draw(now, reduce) {
     var dk = dark(), bg = dk ? [22, 26, 44] : [239, 239, 243], w = dk ? 0.15 : 0.05;
     g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
     V.forEach(function (p) {
       var a = p.f[dk ? 2 : 0], b = p.f[dk ? 3 : 1]; p.c = [0, 1, 2].map(function (i) { return lerp(a[i], b[i], p.q); });
-      p.X = px(p, clock); p.Y = py(p, clock); p.o = clear(p.X, p.Y, p.r * S);
+      p.X = px(p, clock); p.Y = py(p, clock); p.o = p.op * clear(p.X, p.Y, p.r * S);
     });
     if (!reduce) V.forEach(function (p, n) { /* rastro igual ao da Sobre: tracejado, pouco saturado */
       var ik = dk ? [236, 238, 246] : [22, 26, 44], t = p.c.map(function (v, i) { return lerp(v, ik[i], 0.45); }), gy = 0.299 * t[0] + 0.587 * t[1] + 0.114 * t[2],
