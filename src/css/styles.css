@@ -2142,9 +2142,9 @@ html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria
 .pbar.is-on{opacity:1}
 .pbar i{position:absolute;inset:0;background:linear-gradient(90deg,var(--acc2-fill),var(--hi),var(--act),var(--hi),var(--acc2-fill));clip-path:inset(0 calc(50% - var(--p,0)*50%) round 2px)}
 
-/* 413 — menu: um só fundo em todas as páginas e em toda a rolagem (50% + desfoque de 16px) */
-:root{--menu-glass:color-mix(in srgb,var(--menu-bg) 50%,transparent)}
+/* 413 — menu: um só fundo em todas as páginas e em toda a rolagem (25% + desfoque de 16px) */
+:root{--menu-glass:color-mix(in srgb,var(--menu-bg) 25%,transparent)}
 /* no tema claro, sobre a faixa escura do contato, o menu usa as cores do tema escuro com a mesma opacidade: o texto continua legível sem deixar o fundo mais opaco */
-:root:not([data-theme=dark]).ct-menu .pill-nav{--ink:#e4e6f1;--ink-2:#c9cdd9;--ink-rgb:228, 230, 241;--paper:#161a2c;--paper-2:#252a42;--on-accent:#161a2c;--act:#aebcf1;--acc2-line:#b9d44d;--rule:#353e68;--line-1:#333d6c;--hov-bg:#272d4b;--hov-ring:inset 0 0 0 1px rgba(228, 230, 241,.08);--menu-bg:#1d2138;--menu-glass:color-mix(in srgb,var(--menu-bg) 50%,transparent);border-color:rgba(228, 230, 241,.14)!important}
+:root:not([data-theme=dark]).ct-menu .pill-nav{--ink:#e4e6f1;--ink-2:#c9cdd9;--ink-rgb:228, 230, 241;--paper:#161a2c;--paper-2:#252a42;--on-accent:#161a2c;--act:#aebcf1;--acc2-line:#b9d44d;--rule:#353e68;--line-1:#333d6c;--hov-bg:#272d4b;--hov-ring:inset 0 0 0 1px rgba(228, 230, 241,.08);--menu-bg:#1d2138;--menu-glass:color-mix(in srgb,var(--menu-bg) 25%,transparent);border-color:rgba(228, 230, 241,.14)!important}
 /* o painel de acessibilidade abre a partir do menu e continua claro */
 :root:not([data-theme=dark]).ct-menu .pill-nav .a11y-panel{--ink:#1f233f;--ink-2:#43475d;--ink-rgb:31, 35, 63;--paper:#efeff3;--paper-2:#e1e2e7;--on-accent:#f8f8fa;--act:#313a99;--acc2-line:#9db81b;--rule:#c6cadb;--line-1:var(--thumb-line);--hov-bg:color-mix(in srgb,var(--paper) 55%,#fff);--hov-ring:inset 0 0 0 1px rgba(31, 35, 63,.10);--menu-bg:#e3e3e6;color:var(--ink)}
