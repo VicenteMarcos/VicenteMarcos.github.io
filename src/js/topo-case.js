@@ -1,13 +1,13 @@
-/* Cases · pontos de dados no topo da página: os mesmos pontos 3D do hero e da Sobre (pt3d.js), com luz própria, giro,
+/* Cases e página 404 · pontos de dados no topo da página: os mesmos pontos 3D do hero e da Sobre (pt3d.js), com a mesma luz, giro,
    movimento lento e rastro tracejado. Posições, tamanhos e formatos vêm do desenho em SVG que já está na página
    (e que continua valendo se o script não carregar). Sobre o título e o texto, os pontos ficam mais fracos, para não atrapalhar a leitura.
    Só decorativo (aria-hidden). Com "Pausar animações" ou prefers-reduced-motion, fica parado. */
 (function () {
   "use strict";
-  var svg = document.querySelector("svg.field--head"), PT = window.mvPt3D;
+  var svg = document.querySelector("svg.field--head,svg.field--nf"), PT = window.mvPt3D;
   if (!svg || !PT) return;
-  var head = svg.parentNode, cv = document.createElement("canvas"), g = cv.getContext("2d"); if (!g) return;
-  function dark() { return !!(window.mvPrefs && window.mvPrefs.dark()); }
+  var head = svg.parentNode, VB = svg.viewBox.baseVal, VW = VB.width, VH = VB.height, NF = svg.classList.contains("field--nf"), cv = document.createElement("canvas"), g = cv.getContext("2d"); if (!g) return;
+  function dark() { return window.mvPrefs ? !!window.mvPrefs.dark() : document.documentElement.getAttribute("data-theme") === "dark"; }
   function still() { return window.mvPrefs ? window.mvPrefs.reduce() : matchMedia("(prefers-reduced-motion: reduce)").matches; }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -17,6 +17,8 @@
     [[3, 112, 105], [24, 154, 144], [6, 135, 128], [194, 243, 238]],
     [[84, 101, 0], [136, 158, 12], [143, 167, 37], [225, 240, 186]]
   ];
+  /* família de um ponto sem classe de cor (404): pelo tom do preenchimento */
+  function fam(k, h) { if (/fx-o/.test(k)) return 1; if (/fx-f/.test(k)) return 2; var m = /^#(..)(..)(..)$/.exec(h || ""); if (!m) return 0; var c = [1, 2, 3].map(function (i) { return parseInt(m[i], 16); }); return c[2] >= c[1] && c[2] > c[0] + 12 && c[1] - c[0] < 40 ? 0 : c[2] < c[0] ? 2 : 1; }
   var seed = 41; function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
   var P = [].map.call(svg.querySelectorAll("circle,rect"), function (e) {
     var a = function (n) { return +e.getAttribute(n) || 0; }, k = e.getAttribute("class") || "", ball = e.tagName === "circle", w = a("width"),
@@ -24,17 +26,17 @@
     var p = { x: ball ? a("cx") : a("x") + w / 2, y: ball ? a("cy") : a("y") + w / 2, sh: sh,
       /* z que dá, no desenho 3D, o mesmo tamanho da forma plana */
       z: (ball ? a("r") : sh === 2 ? w * 0.707 / 1.05 : w / 2 / 0.72) / 1.15, r: ball ? a("r") : w * 0.6,
-      f: FAM[/fx-o/.test(k) ? 1 : /fx-f/.test(k) ? 2 : 0], q: Math.floor(rnd() * 6) / 6, op: a("fill-opacity") || 1, /* transparência própria de cada ponto, a do desenho original */
+      f: FAM[fam(k, e.getAttribute("fill"))], q: Math.floor(rnd() * 6) / 6, op: a("fill-opacity") || 1, /* transparência própria de cada ponto, a do desenho original */
       a: 12 + rnd() * 12, u: 0.45 + rnd() * 0.35, v: 0.35 + rnd() * 0.3, i: rnd() * 6.283, j: rnd() * 6.283 };
     return PT.init(p) || p;
   });
-  cv.className = "field field--head field--3d"; cv.setAttribute("aria-hidden", "true"); svg.replaceWith(cv);
+  cv.className = "field " + (NF ? "field--nf" : "field--head") + " field--3d"; cv.setAttribute("aria-hidden", "true"); svg.replaceWith(cv);
 
   var W = 0, H = 0, S = 1, ox = 0, oy = 0, D = 1, T = [], V = P, raf = 0, vis = true, last = 0, clock = 0;
   function size() {
     W = cv.offsetWidth; H = cv.offsetHeight; if (!W || !H) return;
     D = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(W * D); cv.height = Math.round(H * D);
-    S = Math.max(W / 520, H / 360); ox = (W - 520 * S) / 2; oy = (H - 360 * S) / 2; /* mesmo encaixe do SVG (slice) */
+    S = Math.max(W / VW, H / VH); ox = (W - VW * S) / 2; oy = (H - VH * S) / 2; /* mesmo encaixe do SVG (slice) */
     V = P.filter(function (p) { var x = p.x * S + ox, y = p.y * S + oy; return x > 0 && x < W && y > 0 && y < H; }); /* os que o encaixe deixa de fora continuam de fora */
     /* onde há texto, linha por linha */
     var b = cv.getBoundingClientRect(); T = [];

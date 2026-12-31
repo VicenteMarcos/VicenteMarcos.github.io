@@ -667,7 +667,7 @@
     nodes.push(el("rect", { "class": "hx-el", "data-i": i, stroke: "transparent", "stroke-width": 16 }, elems));
   }
   /* Pontos de dados em 3D (mesmo desenho da área da foto na página Sobre): esferas, cubos e octaedros que giram,
-     cada um com a própria luz (foco perto da borda, girando em volta da peça) e luz e sombra no próprio tom da cor.
+     todos com a mesma luz: dois focos parados, um teal pela esquerda e um lima pela direita (ver pt3d.js).
      São desenhados num canvas atrás do SVG, pixel a pixel; os retângulos do SVG continuam lá, invisíveis, para o
      arrastar, o hover e as transições entre as etapas. Os pontos principais ficam em 3D só na etapa (a) Caos e voltam
      a ser formas planas quando viram dados nas etapas seguintes; os pontos de fundo ficam em 3D em todas as etapas. */
@@ -899,7 +899,7 @@
       c2.setAttribute("fill", tone(c2c));
       c2.setAttribute("fill-opacity", "1");
     }
-    /* 3D: gira as peças, move o foco de luz e desenha (fundo em todas as etapas; pontos principais só na etapa Caos) */
+    /* 3D: gira as peças e desenha (fundo em todas as etapas; pontos principais só na etapa Caos) */
     if (!reduce && dt) { var ds = Math.min(0.05, dt / 1000); for (var r3 = 0; r3 < N + AMB; r3++) PT.step(POP[r3], ds); }
     g3.clearRect(0, 0, cv3.width, cv3.height);
     ambG.style.opacity = (1 - w3d).toFixed(3);

@@ -48,7 +48,7 @@
   var M = [].map.call(host.querySelectorAll(".pfoto"), function (el, k) { return { el: el, k: k, x: 0, y: 0, vx: null, vy: null, put: false }; });
   /* cada símbolo pulsa no seu próprio ritmo e fase */
   M.forEach(function (m) { var T = (2.7 + Math.random() * 1.2).toFixed(2), d = (-Math.random() * T).toFixed(2); m.el.style.setProperty("--pf-t", T + "s"); m.el.style.setProperty("--pf-d", d + "s"); m.el.style.setProperty("--pf-fd", (-Math.random() * 6).toFixed(2) + "s"); });
-  /* 3D: cada ponto gira no próprio eixo e tem a própria luz, cujo foco gira em volta da peça e vai do centro à borda */
+  /* 3D: cada ponto gira em todas as direções; a luz (dois focos, teal e lima) é a mesma para todos */
   var PT = window.mvPt3D; P.forEach(function (p) { PT.init(p); }); /* desenho 3D compartilhado com o hero (pt3d.js) */
 
   function tone(c, w) { var dk = dark(), t = dk ? c.d : c.l, b = dk ? [22, 26, 44] : [239, 239, 243]; return [lerp(t[0], b[0], w), lerp(t[1], b[1], w), lerp(t[2], b[2], w)]; }
