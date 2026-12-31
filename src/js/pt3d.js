@@ -3,7 +3,7 @@
    · forma: todo ponto é uma esfera, calculada pixel a pixel, com a borda suavizada;
    · cor: as escadas de índigo, teal e lima (TONS), quatro tons de cada por tema;
    · luz: dois focos parados, um teal pela esquerda e um lima pela direita, com uma faixa de sombra no próprio tom entre eles;
-   · acetinado: um reflexo inclinado por cima, a 70% no tema claro e a 35% no escuro (acet);
+   · acetinado: um reflexo inclinado por cima, a 80% no tema claro e a 50% no escuro (acet);
    · rastro: tracejado e pouco saturado. */
 (function () {
   "use strict";
@@ -99,7 +99,7 @@
   /* só a esfera com os dois focos: x, y = centro; z = raio do círculo equivalente (em pixels do canvas); c = cor; dk = tema escuro */
   function draw(g, dpr, x, y, z, c, dk) { sphere(g, dpr, x, y, Math.max(0.6, z * 1.15), c, dk); }
   /* acetinado: opacidade em cada tema (menor no escuro, porque o reflexo branco deixa as cores opacas) e paradas do degradê de uma cor */
-  function acet(dk) { return dk ? 0.35 : 0.7; }
+  function acet(dk) { return dk ? 0.5 : 0.8; }
   function paradas(c, dk) {
     var B = [255, 255, 255], P = [0, 0, 0];
     return dk ? [[0, mix(c, B, 0.4)], [0.47, mix(c, B, 0.14)], [0.53, c], [1, mix(c, P, 0.14)]] /* no escuro o reflexo precisa de mais contraste para aparecer */
