@@ -153,14 +153,14 @@
     return out;
   }
 
-  /* fluxo: as mesmas cores vivas das outras etapas (índigo, teal e lima); cada uma leva a versão do tema escuro */
+  /* fluxo: tons suaves de índigo, teal e lima, só com o acetinado (sem os dois focos de luz); cada cor leva a versão do tema escuro */
   var NODES = [
-    sp(70, 190, 26, 26, 13, 0, tn([49, 58, 153], [180, 193, 243])), // início
-    sp(178, 190, 70, 92, 10, 0, tn([116, 134, 215], [135, 152, 222])), // tela A
-    sp(305, 190, 70, 92, 10, 0, OLV), // tela B
+    sp(70, 190, 26, 26, 13, 0, INK), // início
+    sp(178, 190, 70, 92, 10, 0, tn([130, 137, 195], [151, 161, 213])), // tela A
+    sp(305, 190, 70, 92, 10, 0, tn([127, 194, 188], [131, 207, 201])), // tela B
     sp(432, 190, 46, 46, 4, 45, FRB), // decisão: o ponto em que a pessoa age
-    sp(560, 190, 70, 92, 10, 0, tn([66, 78, 172], [116, 134, 215])), // tela C
-    sp(432, 382, 70, 92, 10, 0, tn([172, 194, 62], [160, 184, 72])), // tela de ajuda (o desvio)
+    sp(560, 190, 70, 92, 10, 0, tn([103, 110, 181], [127, 139, 202])), // tela C
+    sp(432, 382, 70, 92, 10, 0, tn([202, 216, 150], [211, 228, 161])), // tela de ajuda (o desvio)
     sp(560, 382, 26, 26, 13, 0, OLV) // fim: o resultado
   ];
   var PATHS = [
@@ -585,7 +585,7 @@
   /* Pontos de dados em 3D (mesmo desenho da área da foto na página Sobre): todos são esferas,
      todos com a mesma luz: dois focos parados, um teal pela esquerda e um lima pela direita (ver pt3d.js).
      A luz é desenhada num canvas atrás do SVG, pixel a pixel, e o SVG põe o acetinado por cima (acet) e continua valendo para o
-     arrastar, o hover e as transições. A mistura é a mesma no caos, nos dados, na síntese, no fluxo e nas decisões; nas interfaces, só o acetinado. */
+     arrastar, o hover e as transições. A mistura é a mesma no caos, nos dados, na síntese e nas decisões; no fluxo e nas interfaces, só o acetinado. */
   var cv3 = document.createElement("canvas"); cv3.className = "hx__3d"; cv3.setAttribute("aria-hidden", "true"); svg.parentNode.insertBefore(cv3, svg);
   var g3 = cv3.getContext("2d"), D3 = [], D3a = [], cvS = 1, cvD = 1;
   /* um ponto do fundo, inteiro no canvas: esfera com os dois focos e, por cima, o acetinado */
@@ -772,7 +772,7 @@
     }
 
     // population field
-    var fe = ambF, mix = 1 - (ops[4] || 0), flat = mix < 1, /* mix: peso da mistura acetinado + dois focos (tudo, menos interfaces); flat: o fundo plano em SVG está visível */
+    var fe = ambF, mix = 1 - clamp((ops[3] || 0) + (ops[4] || 0), 0, 1), flat = mix < 1, /* mix: peso da mistura acetinado + dois focos (tudo, menos fluxo e interfaces); flat: o fundo plano em SVG está visível */
       cedo = ((ops[0] || 0) + (ops[1] || 0)) / (ops.reduce(function (x, y) { return x + y; }, 0) || 1); /* no caos e nos dados, os pontos do fundo são 15% maiores */
     for (var q = 0; q < AMB; q++) {
       var P = POP[N + q], rp = ringPos(N + q, now);
@@ -791,7 +791,7 @@
       c2.setAttribute("fill", tone(c2c));
       c2.setAttribute("fill-opacity", "1");
     }
-    /* 3D: desenha (tudo, menos interfaces) */
+    /* 3D: desenha (tudo, menos fluxo e interfaces) */
     g3.clearRect(0, 0, cv3.width, cv3.height);
     ambG.style.opacity = (1 - mix).toFixed(3);
     if (mix > 0.01) { g3.globalAlpha = mix; for (var a3 = 0; a3 < Math.min(AMB, ambLim); a3++) { var A3 = D3a[a3]; if (A3) draw3a(A3[0], A3[1], A3[2], toneArr(A3[3])); } g3.globalAlpha = 1; }
