@@ -51,7 +51,7 @@
     var dk = dark(), bg = dk ? [22, 26, 44] : [239, 239, 243], w = dk ? 0.15 : 0.05;
     g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
     V.forEach(function (p) {
-      var a = p.f[dk ? 2 : 0], b = p.f[dk ? 3 : 1]; p.c = [0, 1, 2].map(function (i) { return lerp(a[i], b[i], p.q); });
+      var a = p.f[dk ? 2 : 0], b = p.f[dk ? 3 : 1]; p.c = [0, 1, 2].map(function (i) { return lerp(a[i], b[i], p.q); }); if (!dk) p.c = PT.meio(p.c, p.q * 1.2);
       p.X = px(p, clock); p.Y = py(p, clock); p.o = p.op * clear(p.X, p.Y, p.r * S);
     });
     if (!reduce) V.forEach(function (p, n) { /* rastro igual ao da Sobre: tracejado, pouco saturado */

@@ -7,7 +7,7 @@
   window.addEventListener("prefschange", function () { if (window.mvPrefs) reduce = window.mvPrefs.reduce(); });
   function isDark() { return !!(window.mvPrefs && window.mvPrefs.dark()); }
   // identity palette: tonal ladders of blue (base), olive and amarelo ouro, each tone with its dark-page version (same as the home hero)
-  function ladder(a, b, da, db) { var out = []; for (var q = 0; q < 7; q++) { var f = q / 6; out.push({ l: [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)], d: [lerp(da[0], db[0], f), lerp(da[1], db[1], f), lerp(da[2], db[2], f)] }); } return out; }
+  function ladder(a, b, da, db) { var out = []; for (var q = 0; q < 7; q++) { var f = q / 6; out.push({ l: window.mvPt3D.meio([lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)], q / 5), d: [lerp(da[0], db[0], f), lerp(da[1], db[1], f), lerp(da[2], db[2], f)] }); } return out; }
   var SHADES = [
     ladder([49, 58, 153], [122, 134, 214], [78, 94, 179], [224, 228, 247]),
     ladder([3, 112, 105], [24, 154, 144], [6, 135, 128], [194, 243, 238]),

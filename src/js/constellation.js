@@ -17,7 +17,7 @@
   // seven tones per base colour (dark → light), each with its dark-page version — same ladders as the hero
   function ladder(a, b, da, db) {
     var out = [];
-    for (var q = 0; q < 7; q++) { var f = q / 6; out.push({ l: [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)], d: [lerp(da[0], db[0], f), lerp(da[1], db[1], f), lerp(da[2], db[2], f)] }); }
+    for (var q = 0; q < 7; q++) { var f = q / 6; out.push({ l: window.mvPt3D.meio([lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)], q / 5), d: [lerp(da[0], db[0], f), lerp(da[1], db[1], f), lerp(da[2], db[2], f)] }); }
     return out;
   }
   var SHADES = [

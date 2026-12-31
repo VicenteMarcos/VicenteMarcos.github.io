@@ -97,5 +97,7 @@
   /* rastro: tracejado, num tom claro no escuro e escuro no claro, pouco saturado; cada ponto tem a sua intensidade (6% a 40%) */
   var TRAIL_DASH = [5, 4];
   function trailAlpha(i) { return 0.06 + 0.34 * Math.pow(((i + 1) * 0.6180339887) % 1, 1.4); }
-  window.mvPt3D = { forca: forca, draw: draw, barra: barra, trailAlpha: trailAlpha, TRAIL_DASH: TRAIL_DASH };
+  /* tema claro: clareia os tons médios de uma escada de cor. f = posição na escada, de 0 (o mais escuro, que não muda) a 1 (o mais claro) */
+  function meio(c, f) { var w = 0.2 * Math.sin(Math.PI * 0.8 * Math.min(1, f)); return [c[0] + (255 - c[0]) * w, c[1] + (255 - c[1]) * w, c[2] + (255 - c[2]) * w]; }
+  window.mvPt3D = { forca: forca, draw: draw, barra: barra, meio: meio, trailAlpha: trailAlpha, TRAIL_DASH: TRAIL_DASH };
 })();

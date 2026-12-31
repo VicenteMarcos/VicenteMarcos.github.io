@@ -63,7 +63,7 @@
   // tonal ladders of the three base colours (dark → light); olive and amarelo ouro variants carry their dark-page colour
   function tn(c, d) { c.dk = d; return c; }
   // seven tones per base colour, from very dark to very light; each carries its own dark-page version
-  function ladder(a, b, da, db) { var out = []; for (var q = 0; q < 7; q++) { var f = q / 6; out.push(tn([lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)], [lerp(da[0], db[0], f), lerp(da[1], db[1], f), lerp(da[2], db[2], f)])); } return out; }
+  function ladder(a, b, da, db) { var out = []; for (var q = 0; q < 7; q++) { var f = q / 6; out.push(tn(window.mvPt3D.meio([lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)], q / 3), [lerp(da[0], db[0], f), lerp(da[1], db[1], f), lerp(da[2], db[2], f)])); } return out; }
   /* pontos de dados: no claro, tons mais profundos (contraste de 3:1 ou mais com a página); no escuro, os mesmos de sempre */
   var TONS = [
     ladder([49, 58, 153], [150, 165, 235], [78, 94, 179], [224, 228, 247]),
