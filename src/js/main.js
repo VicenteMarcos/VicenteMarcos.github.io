@@ -588,6 +588,8 @@ window.mvPace = (function () {
     ring.innerHTML = '<svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true"><circle class="pring__0" cx="28" cy="28" r="26.5"/><circle class="pring__1" cx="28" cy="28" r="26.5" stroke-linecap="round"/></svg>' +
       '<span class="pring__ar" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></span>';
     document.body.appendChild(ring);
+    /* computador: depois da primeira tela, o anel dá lugar a uma linha na borda de baixo, para nada ficar por cima do hero */
+    var bar = document.createElement("div"); bar.className = "pbar"; bar.setAttribute("aria-hidden", "true"); bar.innerHTML = "<i></i>"; document.body.appendChild(bar);
     ring.addEventListener("click", function () {
       var pin = document.querySelector(".sfx-pin"), t = document.querySelector(".hx__tagline"), cs = document.getElementById("projetos"), top;
       if (scrollY <= 24) /* primeira tela: até a frase e o hero inteiros (com a história ativa, a 0,62 da altura da tela) */
@@ -606,7 +608,8 @@ window.mvPace = (function () {
         on = scrollY < end; p = Math.max(0, Math.min(1, scrollY / end));
       }
       var key = (on ? 1 : 0) + ":" + p.toFixed(3);
-      if (key !== last) { last = key; ring.classList.toggle("is-on", on); ring.tabIndex = on ? 0 : -1; ring.style.setProperty("--p", p.toFixed(4)); }
+      if (key !== last) { last = key; ring.classList.toggle("is-on", on); ring.tabIndex = on ? 0 : -1; ring.style.setProperty("--p", p.toFixed(4));
+        ring.classList.toggle("is-hero", p > 0.06); bar.classList.toggle("is-on", on && p > 0.06); bar.style.setProperty("--p", p.toFixed(4)); }
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
