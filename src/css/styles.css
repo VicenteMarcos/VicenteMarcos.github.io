@@ -2135,12 +2135,9 @@ html .pill-header .tool-btn[aria-expanded=true],html .pill-header .tool-btn[aria
 /* 411 — no tema claro, o brilho do contorno é branco (o teal e o índigo viravam sombra escura sobre o fundo claro) */
 :root:root[data-theme=light] .ab-foto .pfoto{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 9px rgba(255,255,255,.8))}
 
-/* 412 — progresso da rolagem no computador: o anel fica só na primeira tela; durante o hero, uma linha em degradê cresce do centro para os lados, colada à borda de baixo. No celular, continua o anel */
-.pbar{display:none}
-@media (min-width:761px){
+/* 412 — progresso da rolagem (computador e celular): o anel fica só na primeira tela; durante o hero, uma linha em degradê cresce do centro para os lados, colada à borda de baixo */
 .pring{transition:opacity .35s ease,scale .35s ease,visibility 0s}
 .pring.is-hero{opacity:0;scale:.7;visibility:hidden;pointer-events:none;transition-delay:0s,0s,.35s}
-.pbar{display:block;position:fixed;left:0;right:0;bottom:0;height:4px;z-index:40;pointer-events:none;background:rgba(var(--ink-rgb),.1);opacity:0;transition:opacity .4s ease}
+.pbar{position:fixed;left:0;right:0;bottom:0;height:4px;z-index:40;pointer-events:none;background:rgba(var(--ink-rgb),.1);opacity:0;transition:opacity .4s ease}
 .pbar.is-on{opacity:1}
 .pbar i{position:absolute;inset:0;background:linear-gradient(90deg,var(--acc2-fill),var(--hi),var(--act),var(--hi),var(--acc2-fill));clip-path:inset(0 calc(50% - var(--p,0)*50%) round 2px)}
-}
