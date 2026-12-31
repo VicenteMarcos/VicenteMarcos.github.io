@@ -25,19 +25,13 @@
     ladder([3, 112, 105], [24, 154, 144], [6, 135, 128], [194, 243, 238]),
     ladder([84, 101, 0], [136, 158, 12], [143, 167, 37], [225, 240, 186])
   ];
-  // marks fade by moving toward the page colour, never by transparency
-  function col(c, w) {
-    var dk = dark(), t = dk ? c.d : c.l, b = dk ? [22, 26, 44] : [239, 239, 243];
-    return "rgb(" + Math.round(lerp(t[0], b[0], w)) + "," + Math.round(lerp(t[1], b[1], w)) + "," + Math.round(lerp(t[2], b[2], w)) + ")";
-  }
-
   var seed = 23; function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
   var N = 120, P = [];
   for (var i = 0; i < N; i++) {
-    var hu = rnd(), h = hu < 0.5 ? 0 : hu < 0.75 ? 1 : 2, u = rnd();
+    var hu = rnd(), h = hu < 0.5 ? 0 : hu < 0.75 ? 1 : 2; rnd(); /* sorteio mantido, para os outros pontos não mudarem de lugar */
     P.push({
       h: h, c: SHADES[h][Math.floor(rnd() * 6)], size: (2 + Math.pow(rnd(), 2.2) * 8) * 0.7,
-      sh: window.mvPt3D.shapeOf(u), fx: 0.7 + rnd() * 0.9, fy: 0.7 + rnd() * 0.9,
+      fx: 0.7 + rnd() * 0.9, fy: 0.7 + rnd() * 0.9,
       sv: rnd(), fu: rnd(), fv: rnd(), ph: rnd() * 6.28, long: i < 24,
       x: 0, y: 0, vx: null, vy: null, lt: 0, lf: 0, tr: []
     });
@@ -48,8 +42,8 @@
   var M = [].map.call(host.querySelectorAll(".pfoto"), function (el, k) { return { el: el, k: k, x: 0, y: 0, vx: null, vy: null, put: false }; });
   /* cada símbolo pulsa no seu próprio ritmo e fase */
   M.forEach(function (m) { var T = (2.7 + Math.random() * 1.2).toFixed(2), d = (-Math.random() * T).toFixed(2); m.el.style.setProperty("--pf-t", T + "s"); m.el.style.setProperty("--pf-d", d + "s"); m.el.style.setProperty("--pf-fd", (-Math.random() * 6).toFixed(2) + "s"); });
-  /* 3D: cada ponto gira em todas as direções; a luz (dois focos, teal e lima) é a mesma para todos */
-  var PT = window.mvPt3D; P.forEach(function (p) { PT.init(p); }); /* desenho 3D compartilhado com o hero (pt3d.js) */
+  /* 3D: cada ponto é uma esfera; a luz (dois focos, teal e lima) é a mesma para todos */
+  var PT = window.mvPt3D; /* desenho 3D compartilhado com o hero (pt3d.js) */
 
   function tone(c, w) { var dk = dark(), t = dk ? c.d : c.l, b = dk ? [22, 26, 44] : [239, 239, 243]; return [lerp(t[0], b[0], w), lerp(t[1], b[1], w), lerp(t[2], b[2], w)]; }
   var mx = 0, my = 0, inside = false, tapUntil = 0, hov = 0;
@@ -107,7 +101,7 @@
       }
       p.lf -= dt;
       if (p.lf <= 0 || x < -20 || x > W + 20 || y < -20 || y > H + 20 || Math.hypot(x - cx, y - cy) < hole + 4) { spawn(p, false); continue; }
-      p.x = x; p.y = y; PT.step(p, dt);
+      p.x = x; p.y = y;
       if (tick % 3 === 0 || !p.tr.length) p.tr.push(x, y);
       var rastro = (p.long ? 40 : 20) * 2; while (p.tr.length > rastro) p.tr.splice(0, 2);
     }
@@ -117,11 +111,6 @@
   function stepMarks(now, dt) {
     /* a mesma conta dos pontos (corrente + redemoinhos + inércia + ritmo de aceleração), um pouco mais devagar;
        em vez de renascer, o símbolo é empurrado de volta quando se aproxima da foto ou das bordas */
-    var V = [
-      [cx - hole * 1.6 + Math.sin(now / 3000) * 40 * sc, cy - hole * 0.4, 1],
-      [cx + hole * 0.3, cy - hole * 1.5 + Math.cos(now / 2600) * 34 * sc, -1],
-      [cx + hole * 1.5 + Math.sin(now / 2200) * 28 * sc, cy + hole * 1.1, 1]
-    ];
     var x0 = W * 0.1, x1 = W * 0.9, y0 = 22, y1 = H - 22; /* área maior: os símbolos podem ir até perto das bordas */
     /* um só relógio de órbita para todos: cada símbolo ocupa a sua fatia do círculo (espaçados por igual) e só oscila um pouco
        em volta dela, então quase nunca se encontram; as trajetórias são diferentes (raio, achatamento e oscilação de cada um) */
@@ -177,7 +166,7 @@
     for (var i = 0; i < N; i++) {
       var q = P[i], z = q.size * sizeF(q) * sc * 0.7 /* pontos menores, como no Caos da página inicial */, esc = dark(), c = tone(q.c, esc ? 1 - (q.long ? 0.85 : 0.8) * q.K : 0.05); /* no claro, quase a cor cheia; a entrada é por transparência, sem pontos brancos no caminho */
       g.globalAlpha = esc ? 1 : q.K;
-      PT.draw(g, Math.min(2, window.devicePixelRatio || 1), q, q.x, q.y, z, q.sh, c, NOW, esc, reduce);
+      PT.draw(g, Math.min(2, window.devicePixelRatio || 1), q.x, q.y, z, c, esc);
     }
     g.globalAlpha = 1;
   }

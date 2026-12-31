@@ -37,24 +37,7 @@
         "E o fluxo vira design. O gráfico dentro da tela é feito dos mesmos números.",
         ""
       ],
-      between: "Entre {a} e {b}",
-      stepOf: "Etapa {n} de 6: {s}",
-      groups: ["alto", "médio", "baixo"],
-      themes: ["clareza", "confiança", "tempo"],
-      legend: "tema da entrevista:",
-      mean: "média",
-      quotes: [["Não ficou claro o que fazer depois.", "Entendi tudo de primeira."], ["Fiquei com medo de errar.", "Me senti seguro para continuar."], ["Demorou demais, quase desisti.", "Foi rápido, nem percebi."]],
-      axisX: "esforço percebido →",
-      axisY: "↑ satisfação",
-      yes: "sim", no: "não",
-      kpi: "média",
-      cta: "Continuar",
-      notes: "{n} notas",
-      flowRead: "7 etapas · 1 decisão",
-      pause: "Pausar", play: "Reproduzir", fig: "Fig.",
-      intro: "Introdução",
       introDesc: "240 pontos ilustrativos, espalhados como os dados reais costumam chegar: sem ordem. Daqui sai uma amostra de 24 que vira design.",
-      introRead: "população 240 · amostra 24",
       label: "Transformação ilustrativa: {s}. {d}"
     },
     en: {
@@ -66,53 +49,21 @@
         "And the flow becomes a screen. The chart inside it is made of the same numbers.",
         ""
       ],
-      between: "Between {a} and {b}",
-      stepOf: "Step {n} of 6: {s}",
-      groups: ["high", "mid", "low"],
-      themes: ["clarity", "trust", "time"],
-      legend: "interview theme:",
-      mean: "mean",
-      quotes: [["I wasn't sure what to do next.", "I got it straight away."], ["I was afraid of getting it wrong.", "I felt safe to carry on."], ["It took too long, I nearly gave up.", "It was quick, I barely noticed."]],
-      axisX: "perceived effort →",
-      axisY: "↑ satisfaction",
-      yes: "yes", no: "no",
-      kpi: "mean",
-      cta: "Continue",
-      notes: "{n} notes",
-      flowRead: "7 steps · 1 decision",
-      pause: "Pause", play: "Play", fig: "Fig.",
-      intro: "Introduction",
       introDesc: "240 illustrative points, scattered the way real data tends to arrive: without order. A sample of 24 is drawn from here and becomes design.",
-      introRead: "population 240 · sample 24",
       label: "Illustrative transformation: {s}. {d}"
     }
   }[lang === "pt" ? "pt" : "en"];
 
-  /* (f) Resultados: after launch, the business result is measured. Default: D, a revenue waterfall that counts up to the total (?measure / ?wf pick the other studied takes). */
-  /* última etapa: a receita nova, decomposta pelas melhorias que a geraram */
-  var MTXT = lang === "pt"
-    ? ["Depois do lançamento, a receita nova é decomposta pelas melhorias que a geraram.", "impacto na receita"]
-    : ["After launch, the new revenue is broken down by the improvements that drove it.", "revenue impact"];
-  S.desc[4] = MTXT[0];
-
-  var nf = new Intl.NumberFormat(lang === "pt" ? "pt-BR" : "en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  var nf1 = new Intl.NumberFormat(lang === "pt" ? "pt-BR" : "en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  function f2(v) { return nf.format(v).replace("-", "−"); }
-  function f1(v) { return nf1.format(v); }
+  S.desc[4] = lang === "pt" ? "Depois do lançamento, a receita nova é decomposta pelas melhorias que a geraram." : "After launch, the new revenue is broken down by the improvements that drove it.";
   function fill(t, o) { return t.replace(/\{(\w+)\}/g, function (_, k) { return o[k]; }); }
 
   /* ---------------- palette & geometry ---------------- */
-  var INK = [31, 35, 63], VIOLET = [49, 58, 153], LAV = [116, 134, 215], LAV2 = [185, 194, 225], SIENNA = [172, 184, 227], PEACH = [184, 194, 229], SUN = [184, 194, 229], PAPER = [248, 248, 250];
+  var INK = [31, 35, 63], VIOLET = [49, 58, 153], LAV = [116, 134, 215];
   var OLV = [18, 155, 146], FRB = [139, 164, 5]; OLV.k = "hi"; FRB.k = "act"; // verde-oliva = dado em destaque · amarelo ouro = ação
   // tonal ladders of the three base colours (dark → light); olive and amarelo ouro variants carry their dark-page colour
   function tn(c, d) { c.dk = d; return c; }
   // seven tones per base colour, from very dark to very light; each carries its own dark-page version
   function ladder(a, b, da, db) { var out = []; for (var q = 0; q < 7; q++) { var f = q / 6; out.push(tn([lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)], [lerp(da[0], db[0], f), lerp(da[1], db[1], f), lerp(da[2], db[2], f)])); } return out; }
-  var SHADES = [
-    ladder([49, 58, 153], [210, 215, 236], [78, 94, 179], [224, 228, 247]),
-    ladder([3, 112, 105], [189, 235, 230], [6, 135, 128], [194, 243, 238]),
-    ladder([104, 123, 0], [221, 235, 180], [143, 167, 37], [225, 240, 186])
-  ];
   /* pontos de dados: no claro, tons mais profundos (contraste de 3:1 ou mais com a página); no escuro, os mesmos de sempre */
   var TONS = [
     ladder([49, 58, 153], [150, 165, 235], [78, 94, 179], [224, 228, 247]),
@@ -121,11 +72,10 @@
   ];
 
   var GROUP_C = [OLV, LAV, FRB]; // high · mid · low satisfaction (low = where to act)
-  var TEAL = [185, 194, 225], CORAL = [172, 177, 199], OCHRE = [129, 133, 152];
 
   var AMB = 216, ambLim = 216;
   var vb = { x: -10, y: -5, w: 660, h: 515 };
-  var N = 24, W = 640, H = 520;
+  var N = 24;
   var PX0 = 78, PX1 = 600, PY0 = 60, PY1 = 440;
   function X(v) { return PX0 + (v / 10) * (PX1 - PX0); }
   function Y(v) { return PY1 - (v / 10) * (PY1 - PY0); }
@@ -154,15 +104,13 @@
     return out;
   }
   var data = makeData(7);
-  var dataFrom = null, dataTo = null, dataT0 = 0;
 
   function fit() {
-    var n = data.length, sx = 0, sy = 0, sxx = 0, sxy = 0, syy = 0;
-    data.forEach(function (d) { sx += d.x; sy += d.y; sxx += d.x * d.x; sxy += d.x * d.y; syy += d.y * d.y; });
-    var vx = sxx - sx * sx / n, vy = syy - sy * sy / n, cxy = sxy - sx * sy / n;
+    var n = data.length, sx = 0, sy = 0, sxx = 0, sxy = 0;
+    data.forEach(function (d) { sx += d.x; sy += d.y; sxx += d.x * d.x; sxy += d.x * d.y; });
+    var vx = sxx - sx * sx / n, cxy = sxy - sx * sy / n;
     var b = vx ? cxy / vx : 0, a = (sy - b * sx) / n;
-    var r2 = vx && vy ? (cxy * cxy) / (vx * vy) : 0;
-    return { a: a, b: b, r2: r2, mean: sy / n };
+    return { a: a, b: b };
   }
   function group(y) { return y >= 6.5 ? 0 : y >= 3.5 ? 1 : 2; }
   function order() { // indices sorted by x
@@ -181,59 +129,50 @@
     return data.map(function (d, i) {
       var gi = group(d.y), c = TONS[gi === 0 ? 1 : gi === 1 ? 0 : 2][(i * 5) % 4 + (dark ? 3 : 0)], px = X(d.x), py = Y(d.y); // the group hue, in any of six tones (the palest is left out so every point stays visible)
       var g = reduce ? 1 : 1 + 0.55 * Math.exp(-Math.pow((px - sx) / 22, 2)) + 0.06 * Math.sin(NOW / 900 + i * 1.3);
-      var th = d.th === 0 || i % 5 !== 0 ? 0 : d.th; /* como no caos: quase todos são círculos; os formatos de tema aparecem na etapa seguinte */
-      if (th === 0) return sp(px, py, 9 * g, 9 * g, 4.5 * g, 0, c, 1);
-      if (th === 1) return sp(px, py, 8.5 * g, 8.5 * g, 1.5, 0, c, 1);
-      return sp(px, py, 8 * g, 8 * g, 1.5, 45, c, 1);
+      return sp(px, py, 10.4 * g, 10.4 * g, 5.2 * g, 0, c, 1);
     });
   }
 
-  var NOTE = (function () { var r = rng(81), out = []; for (var i = 0; i < N; i++) out.push({ x: r(), y: r(), rot: (r() - 0.5) * 70, p: r() * 6.28, f: 0.4 + r() * 0.5 }); return out; })();
   var NOTE_C = [OLV, LAV, FRB];
-  var synthT0 = Infinity, synthG = 0;
   var HUBS = [[320, 132], [168, 364], [472, 364]]; // one hub per theme: an affinity network
+  function lumi(q) { return 0.2126 * q[0] + 0.7152 * q[1] + 0.0722 * q[2]; }
+  /* pontos em órbita: quatro tons do tema. Os mais escuros são puxados em direção ao mais claro (40% no tema claro, 20% no escuro),
+     para nenhum pesar demais; no tema claro, todos menos o mais escuro ainda são clareados, para a variação aparecer */
+  function orbC(g, k) {
+    var T = [0, 1, 2, 3].map(function (q) { return toBg(TONS[g === 0 ? 1 : g === 1 ? 0 : 2][q + (dark ? 3 : 0)], dark ? 0.12 : 0.08); }), c = T[(k * 5) % 4], f = dark ? 0.2 : 0.4,
+      up = function (a, b) { return lumi(a) - lumi(b); }, L = T.slice().sort(up), m = L[3], o = fxMix(c, m, f);
+    if (!dark) o = fxMix(o, [255, 255, 255], [0, 0.2, 0.3, 0.3][L.indexOf(c)]);
+    o.raw = true; return o;
+  }
   function layoutSynth() {
     // each note orbits the hub of its theme and is tied to it by a thread (drawn under the notes)
     var out = new Array(N), buckets = [[], [], []];
     data.map(function (_, i) { return i; }).sort(function (p, q) { return data[q].y - data[p].y; }).forEach(function (i) { buckets[data[i].th].push(i); });
-    synthG = 1;
     buckets.forEach(function (b, g) {
       var n = b.length, rr = n <= 5 ? 66 : n <= 12 ? 96 : 112, dir = g === 1 ? 1 : -1, H = HUBS[g];
       b.forEach(function (i, k) {
         var a = k / Math.max(1, n) * 6.2832 + (reduce ? 0 : NOW / 6000 * dir) + g * 0.6;
         var wob = reduce ? 0 : Math.sin(NOW / 900 + i * 1.7) * 3;
-        out[i] = sp(H[0] + Math.cos(a) * (rr + wob), H[1] + Math.sin(a) * (rr + wob), 18, 18, 9, 0, toBg(TONS[g === 0 ? 1 : g === 1 ? 0 : 2][(k * 5) % 4 + (dark ? 3 : 0)], dark ? 0.3 : 0.08), 1); // evidence: small, lighter, in the theme's range of tones
+        out[i] = sp(H[0] + Math.cos(a) * (rr + wob), H[1] + Math.sin(a) * (rr + wob), 18, 18, 9, 0, orbC(g, k), 1); // evidence: small, lighter, in the theme's range of tones
       });
     });
     return out;
   }
 
+  /* fluxo: as mesmas cores vivas das outras etapas (índigo, teal e lima); cada uma leva a versão do tema escuro */
   var NODES = [
-    sp(70, 190, 26, 26, 13, 0, INK),          // start
-    sp(178, 190, 70, 92, 10, 0, SHADES[0][3]),  // screen A · light blue
-    sp(305, 190, 70, 92, 10, 0, SHADES[1][4]),  // screen B · pale olive
-    sp(432, 190, 46, 46, 4, 45, FRB),   // decision · amarelo ouro: the point where the person acts
-    sp(560, 190, 70, 92, 10, 0, SHADES[0][2]),  // screen C · mid blue
-    sp(432, 382, 70, 92, 10, 0, SHADES[2][5]),  // help screen · pale amarelo ouro (the detour)
-    sp(560, 382, 26, 26, 13, 0, OLV)          // end · the result, in verde-oliva
+    sp(70, 190, 26, 26, 13, 0, tn([49, 58, 153], [180, 193, 243])), // início
+    sp(178, 190, 70, 92, 10, 0, tn([116, 134, 215], [135, 152, 222])), // tela A
+    sp(305, 190, 70, 92, 10, 0, OLV), // tela B
+    sp(432, 190, 46, 46, 4, 45, FRB), // decisão: o ponto em que a pessoa age
+    sp(560, 190, 70, 92, 10, 0, tn([66, 78, 172], [116, 134, 215])), // tela C
+    sp(432, 382, 70, 92, 10, 0, tn([172, 194, 62], [160, 184, 72])), // tela de ajuda (o desvio)
+    sp(560, 382, 26, 26, 13, 0, OLV) // fim: o resultado
   ];
   var PATHS = [
     [[83, 190], [143, 190]], [[213, 190], [270, 190]], [[340, 190], [399, 190]], [[465, 190], [525, 190]],
     [[560, 236], [560, 369]], [[432, 223], [432, 336]], [[397, 382], [305, 382], [305, 236]]
   ];
-  var DOTS = (function () {
-    var segs = [], total = 0;
-    PATHS.forEach(function (p) { for (var k = 1; k < p.length; k++) { var L = Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]); segs.push([p[k - 1], p[k], L]); total += L; } });
-    var out = [], n = N - NODES.length;
-    for (var j = 0; j < n; j++) {
-      var d = (j + 0.5) / n * total;
-      for (var s = 0; s < segs.length; s++) {
-        if (d <= segs[s][2]) { var f = d / segs[s][2]; out.push([lerp(segs[s][0][0], segs[s][1][0], f), lerp(segs[s][0][1], segs[s][1][1], f)]); break; }
-        d -= segs[s][2];
-      }
-    }
-    return out;
-  })();
   var NODE_K = [0, 4, 8, 12, 16, 19, 23];
   var MAIN = [[70, 190], [178, 190], [305, 190], [432, 190], [560, 190], [560, 382]];
   var BACK = [[432, 190], [432, 382], [305, 382], [305, 190]];
@@ -258,12 +197,15 @@
     return out;
   }
 
+  var TXT = [47, 53, 118]; TXT.dk = [186, 196, 240]; /* textos da tela: o índigo da paleta no lugar do cinza */
+  /* barras do gráfico da tela: a mesma sequência de índigos das outras etapas, da mais viva à mais clara */
+  function indigo(n) { var f = (n * 5 % 12) / 11, a = dark ? [116, 134, 215] : VIOLET, b = dark ? [180, 193, 243] : LAV, o = [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)]; o.raw = true; return o; }
   var UI = [
-    sp(282, 100, 112, 14, 3, 0, INK), sp(300, 122, 150, 6, 3, 0, INK, 0.3), sp(400, 106, 28, 28, 14, 0, SUN),
-    sp(251, 147, 52, 18, 9, 0, VIOLET), sp(309, 147, 52, 18, 9, 0, INK, 0.1), sp(367, 147, 52, 18, 9, 0, INK, 0.1),
-    sp(320, 334, 190, 36, 10, 0, INK, 0.06), sp(320, 376, 190, 36, 10, 0, INK, 0.06),
+    sp(282, 100, 112, 14, 3, 0, TXT, 0.82), sp(300, 122, 150, 6, 3, 0, TXT, 0.55), sp(400, 106, 28, 28, 14, 0, LAV),
+    sp(251, 147, 52, 18, 9, 0, VIOLET), sp(309, 147, 52, 18, 9, 0, TXT, 0.1), sp(367, 147, 52, 18, 9, 0, TXT, 0.1),
+    sp(320, 334, 190, 36, 10, 0, TXT, 0.06), sp(320, 376, 190, 36, 10, 0, TXT, 0.06),
     sp(320, 426, 190, 38, 19, 0, FRB),
-    sp(306, 462, 6, 6, 3, 0, VIOLET), sp(320, 462, 6, 6, 3, 0, INK, 0.25), sp(334, 462, 6, 6, 3, 0, INK, 0.25)
+    sp(306, 462, 6, 6, 3, 0, VIOLET), sp(320, 462, 6, 6, 3, 0, TXT, 0.25), sp(334, 462, 6, 6, 3, 0, TXT, 0.25)
   ];
   function layoutScreen() {
     var out = new Array(N), o = order(), bar = 0, ui = 0, maxY = -1, maxI = -1;
@@ -273,11 +215,11 @@
     o.forEach(function (i, k) {
       if (k % 2 === 0) {
         var h = (8 + data[i].y * 7.4) * (reduce ? 1 : 1 + 0.16 * Math.sin(NOW / 650 - bar * 0.7)), cx = 246 + bar * 13.6;
-        out[i] = sp(cx, 288 - h / 2, 8, h, 2, 0, (reduce ? i === maxI : bar === hi) ? OLV : VIOLET, 1); bar++;
+        out[i] = sp(cx, 288 - h / 2, 8, h, 2, 0, (reduce ? i === maxI : bar === hi) ? OLV : indigo(bar), 1); bar++;
       } else {
         var u = UI[ui], c = u.c, op = u.o, w = u.w, h2 = u.h;
-        if (ui >= 3 && ui <= 5) { var on = ui - 3 === tab; c = on ? FRB : INK; op = on ? 1 : 0.1; }
-        if (ui >= 9 && ui <= 11) { var on2 = ui - 9 === dotA; c = on2 ? FRB : INK; op = on2 ? 1 : 0.25; w = on2 ? 14 : 6; }
+        if (ui >= 3 && ui <= 5) { var on = ui - 3 === tab; c = on ? FRB : TXT; op = on ? 1 : 0.16; }
+        if (ui >= 9 && ui <= 11) { var on2 = ui - 9 === dotA; c = on2 ? FRB : TXT; op = on2 ? 1 : 0.25; w = on2 ? 14 : 6; }
         if (ui === 8 && !reduce) { var pz = 1 + 0.03 * Math.max(0, Math.sin(NOW / 420)); w *= pz; h2 *= pz; }
         if (ui === 2 && !reduce) { var bz = 1 + 0.12 * Math.sin(NOW / 500); w *= bz; h2 *= bz; }
         out[i] = sp(u.cx, u.cy, w, h2, u.r, u.rot, c, op); ui++;
@@ -290,7 +232,7 @@
     var r = rng(41), out = [];
     for (var j = 0; j < N + AMB; j++) {
       out.push({
-        a: r() * Math.PI * 2, rr: 0.74 + r() * 0.44, size: (2 + Math.pow(r(), 2.2) * 8) * 0.7, fx: 0.7 + r() * 0.9, fy: 0.7 + r() * 0.9, sh: (function (u) { return u < 0.85 ? 0 : u < 0.93 ? 1 : 2; })(r()), // mostly circles
+        a: r() * Math.PI * 2, rr: 0.74 + r() * 0.44, size: (2 + Math.pow(r(), 2.2) * 8) * 0.7, fx: 0.7 + r() * 0.9, fy: 0.7 + r() * 0.9, _: r(), // sorteio mantido só para as posições dos outros pontos não mudarem
         cu: r(), get c() { var u = this.cu; return TONS[u < 0.5 ? 0 : u < 0.75 ? 1 : 2][Math.floor(u * 28) % 4 + (dark ? 3 : 0)]; }, /* recalculada: acompanha a troca de tema */ // base hue × tone: no near-page tones (the three palest in light, the three deepest in dark)
         su: r(), sv: r(), fu: r(), fv: r(), ph: r() * 6.28
       });
@@ -321,7 +263,7 @@
   function chaosBase(j) {
     var p = POP[j], m = 14;
     if (vb.pl == null) { K[j] = 1; return [vb.x + m + p.su * (vb.w - 2 * m), vb.y + m + p.sv * (vb.h - 2 * m)]; }
-    var c = CH[j], L = vb.pl - 24, R = vb.pr + 24, Wd = R - L, T = vb.y, Hh = vb.h, cx = (L + R) / 2, cy = T + Hh / 2, x, y, k = 1;
+    var c = CH[j], L = vb.pl - 24, R = vb.pr + 24, Wd = R - L, T = vb.y, Hh = vb.h, x, y, k = 1;
     // full bleed, ragged top and bottom; outside the content column the points fade out gradually
       x = L + c.u * Wd; y = T + c.v * Hh;
       if (c.t < 0.22) y = T - Math.min(-Math.log(1 - c.e), 1.2) * 24; else if (c.t > 0.86) y = T + Hh + Math.min(-Math.log(1 - c.e), 1.6) * 36; // capped tails: never reach the buttons above or the step bar below
@@ -360,13 +302,11 @@
       if (reduce || !dt) continue;
       var x = FX[j], y = FY[j], vx = Math.sin(y / 110 + now / 1600) * 12, vy = Math.cos(x / 130 + now / 1900) * 12;
       for (var v = 0; v < 3; v++) { var sw = swirlV(x, y, V[v][0], V[v][1], 9000 * V[v][2], 90); vx += sw[0]; vy += sw[1]; }
-      var flee = 0; // the cursor no longer stirs the chaos
       var pcx = vb.x + vb.w / 2, pcy = vb.y + vb.h / 2;
       // inertia: each point eases toward the field's velocity, so its path bends in arcs instead of turning on the spot
-      // more inertia while fleeing: very soft curves
-      var ia = 1 - Math.exp(-dt * (1.1 - 0.5 * flee)), pvx = FVX[j] == null ? vx : FVX[j], pvy = FVY[j] == null ? vy : FVY[j];
+      var ia = 1 - Math.exp(-dt * 1.1), pvx = FVX[j] == null ? vx : FVX[j], pvy = FVY[j] == null ? vy : FVY[j];
       vx = pvx + (vx - pvx) * ia; vy = pvy + (vy - pvy) * ia;
-      var spd = Math.hypot(vx, vy), cap = 140 + 300 * flee; if (spd > cap) { vx *= cap / spd; vy *= cap / spd; }
+      var spd = Math.hypot(vx, vy), cap = 140; if (spd > cap) { vx *= cap / spd; vy *= cap / spd; }
       FVX[j] = vx; FVY[j] = vy;
       var P1 = POP[j], spf = 0.35 + 1.3 * (0.5 + 0.5 * Math.sin(now / (2600 * P1.fy) + P1.ph * 1.7)); // each point speeds up and slows down on its own rhythm
       if (FAST[j]) spf = 6.5; // two points race at a constant, very high speed along their whole path: the chaos
@@ -391,54 +331,45 @@
     return [FX[j], FY[j]];
   }
   var NOW = 0, measT0 = 0; // measT0: when the (f) count starts, so it always begins from zero on arrival
-  // circle · square · diamond, sized so the three read as the same "weight"
-  function shape(cx, cy, z, sh, c, o, spin) {
-    if (sh === 0) return sp(cx, cy, z * 2, z * 2, z, 0, c, o);
-    if (sh === 1) return sp(cx, cy, z * 1.8, z * 1.8, Math.max(1, z * 0.22), spin || 0, c, o);
-    return sp(cx, cy, z * 1.7, z * 1.7, Math.max(1, z * 0.2), 45 + (spin || 0), c, o);
-  }
-  function spinOf(j) { // (a) only: squares and diamonds turn slowly on their own axis, each at its own pace and direction
-    if (reduce) return 0; var P = POP[j], dir = P.fu < 0.5 ? -1 : 1; var r = (NOW / (40 + 60 * P.fv) * dir + P.ph * 57) % 90; return r < 0 ? r + 90 : r; // squares look the same every 90°, so wrapping is invisible and the hand-off to (b) never spins far
-  }
+  function bola(cx, cy, z, c) { return sp(cx, cy, z * 2, z * 2, z, 0, c, 1); } /* todo ponto de dados é uma esfera */
   function layoutRing() {
     var out = [];
     for (var j = 0; j < N; j++) {
-      var q = ringPos(j, NOW), z = CZ(POP[j]) * (0.2 + 0.8 * ease(introP)) * sizeF(j), sh = data[j].th === 0 || j % 5 !== 0 ? 0 : data[j].th; // no caos e em (b) Dados, quase todos são círculos (só 1 em cada 5 mostra o formato do seu tema, que todos assumem na etapa seguinte)
-      out.push(shape(q[0], q[1], z, sh, toBg(POP[j].c, Math.min(dark ? PT_FADE : 0.45, 1 - (dark ? 0.85 : 0.97) * (K[j] == null ? 1 : K[j]))), 1, spinOf(j)));
+      var q = ringPos(j, NOW), z = CZ(POP[j]) * (0.2 + 0.8 * ease(introP)) * sizeF(j);
+      out.push(bola(q[0], q[1], z * 1.15, toBg(POP[j].c, Math.min(dark ? PT_FADE : 0.45, 1 - (dark ? 0.85 : 0.97) * (K[j] == null ? 1 : K[j])))));
     }
     return out;
   }
   /* ---------------- (f) measurement layouts ---------------- */
 
-            // B: revenue ↑, conversion ↑, support tickets ↓, cancellations ↓
-   // C: actual, target (0–1)
   var WF = [0.46, 0.12, 0.08, 0.06, 0.05];
   // dark mode: a ladder of distinct blues (light enough that tone() barely shifts them): base · four improvements, each a step lighter · total
   var WF_BASE_DK = [67, 80, 148]; WF_BASE_DK.raw = true; // first bar: deepest blue of the ladder (kept as is, not lifted by tone())
   var WF_TOT = OLV, WF_TOT_DK = OLV; // total = dado em destaque (verde-oliva)
   var WF_DK = [WF_BASE_DK, [116, 134, 215], [135, 152, 222], [157, 172, 231], [180, 193, 243], WF_TOT_DK];                         // D: baseline + four improvements
 
-  var COH_B = [1, 0.6, 0.42, 0.32, 0.26, 0.22], COH_A = [1, 0.78, 0.66, 0.58, 0.53, 0.5];
 
+  /* esferas da legenda: um pouco mais escuras que as barras; no tema escuro, a que já é escura fica como está, para não sumir no fundo */
+  function fundo(c) { var t = toneArr(c), k = !dark ? 0.8 : lumi(t) > 110 ? 0.68 : 0.95, o = [t[0] * k, t[1] * k, t[2] * k]; o.raw = true; return o; }
   function layoutMeasure() {
-    var out = new Array(N), o = order(), pul = reduce ? 0 : Math.sin(NOW / 520);
+    var out = new Array(N), o = order();
     o.forEach(function (i, k) {
       var s2;
       // revenue waterfall: baseline + improvements = total, counted up part by part
       var col = Math.floor(k / 4), pd = k % 4, cxD = 130 + col * 76, base = 0, hD;
       if (col === 0) hD = WF[0]; else if (col < 5) { for (var w2 = 0; w2 < col; w2++) base += WF[w2]; hD = WF[col]; } else hD = WF.reduce(function (p, q) { return p + q; }, 0);
       var el5 = NOW - measT0, cyc = reduce ? 0.8 : el5 < 0 ? 0 : (el5 % 6400) / 6400, colC = dark ? WF_DK[col] : col === 0 ? LAV : col === 5 ? WF_TOT : VIOLET;
-      var bx = cxD, by = 400 - base * 360 - hD * 180, bw = 44, bh = hD * 360, bo = 1, py = 400 - (base + hD) * 360 - 16, pw = 34, po = col === 5 ? 1 : 0.6, ext = null;
+      var bx = cxD, by = 400 - base * 360 - hD * 180, bw = 44, bh = hD * 360, bo = 1, py = 400 - (base + hD) * 360 - 16, pw = 34, po = col === 5 ? 1 : 0.6;
       // each part counts up and the total grows with it
         var st = col * 0.11, pr = reduce ? 1 : ease(clamp((cyc - st) / 0.1, 0, 1)) * (cyc > 0.93 ? 1 - ease(clamp((cyc - 0.93) / 0.06, 0, 1)) : 1);
         if (col === 5 && !reduce) { var acc = 0; for (var c5 = 0; c5 < 5; c5++) acc += WF[c5] * ease(clamp((cyc - c5 * 0.11) / 0.1, 0, 1)); pr = acc / hD * (cyc > 0.93 ? 1 - ease(clamp((cyc - 0.93) / 0.06, 0, 1)) : 1); }
         bh = hD * 360 * pr; by = 400 - base * 360 - bh / 2;
         po *= pr; py = (400 - base * 360 - bh) - 16; pw = 34 * (Math.max(0.3, pr));
         if (pr < 0.02) { bo = 0; po = 0; }
-      s2 = ext ? ext : pd === 0 ? sp(bx, by, bw, Math.max(0.5, bh), 4, 0, colC, bo)
+      s2 = pd === 0 ? sp(bx, by, bw, Math.max(0.5, bh), 4, 0, colC, bo)
         : pd === 1 ? sp(bx, py, pw, 10, 5, 0, col >= 1 && col <= 4 ? FRB : colC, po)
-        : pd === 2 ? sp(cxD, 426, 40, 8, 4, 0, INK, 0.3)
-        : sp(cxD, 444, 10, 10, col === 3 ? 2 : 5, col === 3 ? 45 : 0, col >= 1 && col <= 4 ? FRB : dark ? WF_DK[col] : col === 0 ? LAV : WF_TOT, 0.8);
+        : pd === 2 ? sp(cxD, 426, 40, 8, 4, 0, INK, 0.48)
+        : sp(cxD, 444, 10, 10, 5, 0, fundo(col >= 1 && col <= 4 ? FRB : dark ? WF_DK[col] : col === 0 ? LAV : WF_TOT), 1);
       out[i] = s2;
     });
     return out;
@@ -447,14 +378,9 @@
 
   /* ---------------- DOM ---------------- */
   var svg = host.querySelector(".hx__svg");
-  var range = host.querySelector(".hx__range");
   var chips = Array.prototype.slice.call(host.querySelectorAll("[data-step]"));
   var curEl = host.querySelector(".hx__ph-cur");
-  var playBtn = host.querySelector("[data-act='play']");
-  var shuffleBtn = host.querySelector("[data-act='shuffle']");
-  var stepNo = host.querySelector(".hx__stepno");
   var desc = host.querySelector(".hx__desc");
-  var readout = host.querySelector(".hx__readout");
   if (!svg) return;
 
   /* Reflexo inclinado: em vez de cor chapada, cada forma recebe um degradê acetinado da própria cor
@@ -463,6 +389,10 @@
   var setA = Element.prototype.setAttribute;
   function fxMix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
   function fxRgb(c) { return "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")"; }
+  function fxStops(c) { /* as paradas do acetinado de uma cor */
+    return dark ? [[0, fxMix(c, [255, 255, 255], 0.4)], [0.47, fxMix(c, [255, 255, 255], 0.14)], [0.53, c], [1, fxMix(c, [0, 0, 0], 0.14)]] /* no dark o reflexo precisa de mais contraste para aparecer */
+      : [[0, fxMix(c, [255, 255, 255], 0.28)], [0.47, fxMix(c, [255, 255, 255], 0.09)], [0.53, c], [1, fxMix(c, [0, 0, 0], 0.07)]];
+  }
   function fxFill(v) {
     if (typeof v !== "string" || document.documentElement.classList.contains("a11y-contrast")) return v;
     var m = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(v), c;
@@ -475,8 +405,7 @@
     if (!fxDefs) { fxDefs = document.createElementNS(NS, "defs"); svg.insertBefore(fxDefs, svg.firstChild); }
     var g = document.createElementNS(NS, "linearGradient"), id = fxUid + (fxN++);
     setA.call(g, "id", id); setA.call(g, "x1", "0"); setA.call(g, "y1", "0"); setA.call(g, "x2", "0.6"); setA.call(g, "y2", "1");
-    (dark ? [[0, fxMix(c, [255, 255, 255], 0.4)], [0.47, fxMix(c, [255, 255, 255], 0.14)], [0.53, c], [1, fxMix(c, [0, 0, 0], 0.14)]] /* no dark o reflexo precisa de mais contraste para aparecer */
-      : [[0, fxMix(c, [255, 255, 255], 0.28)], [0.47, fxMix(c, [255, 255, 255], 0.09)], [0.53, c], [1, fxMix(c, [0, 0, 0], 0.07)]]).forEach(function (s) {
+    fxStops(c).forEach(function (s) {
       var st = document.createElementNS(NS, "stop"); setA.call(st, "offset", s[0]); setA.call(st, "stop-color", fxRgb(s[1])); g.appendChild(st);
     });
     fxDefs.appendChild(g);
@@ -588,13 +517,11 @@
   var resid = el("path", { "class": "hx-resid" }, conn[1]);
   var line = el("path", { "class": "hx-fit" }, u0);
   // the model is shown as a generic annotation (skeleton lines), not as an equation with parameters
-  var eq = txt(0, 0, "", "hx-eq", null), r2t = txt(0, 0, "", "hx-eq", null);
   el("rect", { x: PX1 - 150, y: PY0 - 40, width: 150, height: 8, rx: 4, "class": "hx-q-l" }, over[1]);
   el("rect", { x: PX1 - 96, y: PY0 - 22, width: 96, height: 6, rx: 3, "class": "hx-q-l hx-q-l--s" }, over[1]);
 
-  // qualitative layer: legend (shape = theme) and three quote cards tied to points
-
-  var qcards = [0, 1, 2].map(function (g) {
+  // qualitative layer: three quote cards tied to points
+  var qcards = [0, 1, 2].map(function () {
     var gr = el("g", { "class": "hx-q" }, over[1]);
     var qg = lgrad(0, 0, 1, 1, "hx-gs-strong", "hx-gs-faint"), ln = el("path", { "class": "hx-q-line", style: "stroke:" + qg.url }, conn[1]);
     var ring = el("circle", { r: 9, "class": "hx-q-ring" }, gr);
@@ -607,41 +534,41 @@
   var SLOTS = [[PX1, PY0 + 6, 1], [PX1, PY0 + 60, 1], [PX0 + 16, PY1 - 100, 0]]; // x anchor, top y, right-aligned?
 
   // state 1 · synthesis
-  var u1 = under[2];
 
-  var synthSep = el("path", { d: "M" + HUBS[0].join(" ") + " L" + HUBS[1].join(" ") + " L" + HUBS[2].join(" ") + " Z", "class": "hx-sep hx-sep--net", opacity: 0 }, conn[2]);
+  var synthSep = el("path", { d: "M" + HUBS[0].join(" ") + " L" + HUBS[1].join(" ") + " L" + HUBS[2].join(" ") + " Z", "class": "hx-sep hx-sep--net" }, conn[2]);
   var synthLinks = [], synthHubs = [];
   var synthGr = [];
   for (var sl = 0; sl < N; sl++) { var sg = lgrad(0, 0, 1, 1); synthGr.push(sg); synthLinks.push(el("line", { "class": "hx-link", "stroke-width": 1.5, style: "stroke:" + sg.url }, conn[2])); }
   HUBS.forEach(function (h) { synthHubs.push(el("circle", { cx: h[0], cy: h[1], r: 0 }, conn[2])); });
-  var HUBP = HUBS.map(function () { return window.mvPt3D.init({}); });
-  var noteLines = [];
-  for (var nl = 0; nl < N; nl++) {
-    var ng = el("g", { "class": "hx-note-l" }, over[2]);
-    el("rect", { x: -10, y: -6, width: 20, height: 2.6, rx: 1.3 }, ng); el("rect", { x: -10, y: 0, width: 14, height: 2.6, rx: 1.3 }, ng);
-    noteLines.push(ng);
+  function acet() { return dark ? 0.35 : 0.7; } /* no tema escuro, menos: o reflexo branco do acetinado deixa as cores opacas. Opacidade do acetinado sobre as mesmas formas com os dois focos de luz (canvas): igual em todo o hero, menos nas interfaces */
+  /* cor de cada centro: a do tema, escurecida ou clareada até ficar tão escura quanto o mais escuro dos pontos que o orbitam */
+  function hubC(g) {
+    var c = g === 1 && !dark ? VIOLET : toneArr(NOTE_C[g]), m = Math.min(lumi(orbC(g, 0)), lumi(orbC(g, 1)), lumi(orbC(g, 2)), lumi(orbC(g, 3))), l = lumi(c),
+      o = l > m ? [c[0] * m / l, c[1] * m / l, c[2] * m / l] : [lerp(c[0], 255, (m - l) / (255 - l)), lerp(c[1], 255, (m - l) / (255 - l)), lerp(c[2], 255, (m - l) / (255 - l))];
+    o.raw = true; return o;
   }
-  var heads = [].map(function (cx, g) {
-    var gr = el("g", {}, over[2]);
-    var big = txt(cx, 132, "", "hx-num", gr, "middle");
-    if (g === 0) el("circle", { cx: cx, cy: 88, r: 10, "class": "hx-glyph" }, gr);
-    else if (g === 1) el("rect", { x: cx - 9, y: 79, width: 18, height: 18, rx: 2, "class": "hx-glyph" }, gr);
-    else el("rect", { x: cx - 8, y: 80, width: 16, height: 16, rx: 2, transform: "rotate(45 " + cx + " 88)", "class": "hx-glyph" }, gr);
-    el("path", { d: "M" + (cx - 52) + " 150 H" + (cx + 52), "class": "hx-leader" }, gr);
-    return big;
-  });
-
+  function hubR(g) { return 30 * (1 + 0.3 * (reduce ? 0 : Math.sin(NOW / (430 + 90 * g) + g * 2.1))); } /* cada centro cresce e diminui no seu ritmo (raio de 21 a 39) */
+  /* trecho entre dois pontos sem entrar neles (o 3D fica atrás das linhas): [x1, y1, x2, y2] */
+  function entre(x1, y1, r1, x2, y2, r2) { var dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy) || 1, a = Math.min(r1 / d, 0.5), b = Math.min(r2 / d, 1 - a); return [(x1 + dx * a).toFixed(1), (y1 + dy * a).toFixed(1), (x2 - dx * b).toFixed(1), (y2 - dy * b).toFixed(1)]; }
   // state 2 · flow
   var u2 = under[3];
   PATHS.forEach(function (p) {
     var fg = lgrad(p[0][0], p[0][1], p[p.length - 1][0], p[p.length - 1][1], "hx-gs-mid", "hx-gs-faint");
     el("path", { d: "M" + p.map(function (q) { return q.join(" "); }).join(" L"), "class": "hx-conn", style: "stroke:" + fg.url }, conn[3]);
   });
-  [[126, 180, 225], [270, 190, 0], [399, 190, 0], [525, 190, 0], [560, 369, 90], [432, 336, 90], [305, 236, -90]].forEach(function (a) {
+  [[143, 190, 0], [270, 190, 0], [399, 190, 0], [525, 190, 0], [560, 369, 90], [432, 336, 90], [305, 236, -90]].forEach(function (a) {
     el("path", { d: "M-7 -5 L0 0 L-7 5", transform: "translate(" + a[0] + " " + a[1] + ") rotate(" + a[2] + ")", "class": "hx-arrow" }, u2);
   });
+  /* linhas de texto dos cartões: o tom do próprio cartão, puxado para o claro ou para o escuro (o que tiver mais espaço) só até 3:1 de contraste */
+  function brilho(c) { var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); }
+  function textoSobre(c) {
+    var l = brilho(c) + 0.05, alvo = 1.05 / l > 4.2 ? [255, 255, 255] : [18, 21, 42], o = c;
+    for (var f = 0.1; f <= 1; f += 0.05) { o = fxMix(c, alvo, f); var m = brilho(o) + 0.05; if (Math.max(l, m) / Math.min(l, m) >= 3) break; }
+    return o;
+  }
+  var fluxoTxt = [];
   [[178, 190], [305, 190], [560, 190], [432, 382]].forEach(function (c, ci) {
-    el("path", { d: "M" + (c[0] - 22) + " " + (c[1] - 26) + " h30 M" + (c[0] - 22) + " " + (c[1] - 14) + " h44 M" + (c[0] - 22) + " " + (c[1] - 4) + " h36 M" + (c[0] - 22) + " " + (c[1] + 26) + " h44", "class": "hx-ink hx-ink--" + ci }, over[3]);
+    fluxoTxt.push({ no: [1, 2, 4, 5][ci], e: el("path", { d: "M" + (c[0] - 22) + " " + (c[1] - 26) + " h30 M" + (c[0] - 22) + " " + (c[1] - 14) + " h44 M" + (c[0] - 22) + " " + (c[1] - 4) + " h36 M" + (c[0] - 22) + " " + (c[1] + 26) + " h44", "class": "hx-ink" }, over[3]) });
   });
 
   // state 3 · screen
@@ -652,13 +579,13 @@
   el("rect", { x: 239, y: 178, width: 46, height: 12, rx: 3, "class": "hx-ui-strong" }, over[4]);
   el("rect", { x: 291, y: 181, width: 40, height: 6, rx: 3, "class": "hx-ui-soft" }, over[4]);
   el("rect", { x: 292, y: 423, width: 56, height: 6, rx: 3, "class": "hx-ui-onbtn" }, over[4]);
-  [[237, 334], [237, 376]].forEach(function (c) {
-    el("circle", { cx: c[0] + 6, cy: c[1], r: 7, "class": "hx-ink-c" }, over[4]);
+  [[237, 334], [237, 376]].forEach(function (c, ci) {
+    el("circle", { cx: c[0] + 6, cy: c[1], r: 7, "class": "hx-ink-c hx-ink-c--" + ci }, over[4]);
     el("path", { d: "M" + (c[0] + 22) + " " + (c[1] - 3) + " h86 M" + (c[0] + 22) + " " + (c[1] + 5) + " h54", "class": "hx-ink-l" }, over[4]);
   });
 
   // state 5 · measurement (decor for the chosen take)
-  var u5 = under[5], o5 = over[5];
+  var u5 = under[5];
   el("path", { d: "M96 400 H560", "class": "hx-axis" }, u5);
 
   // elements
@@ -666,21 +593,20 @@
   for (var i = 0; i < N; i++) {
     nodes.push(el("rect", { "class": "hx-el", "data-i": i, stroke: "transparent", "stroke-width": 16 }, elems));
   }
-  /* Pontos de dados em 3D (mesmo desenho da área da foto na página Sobre): esferas, cubos e octaedros que giram,
+  /* Pontos de dados em 3D (mesmo desenho da área da foto na página Sobre): todos são esferas,
      todos com a mesma luz: dois focos parados, um teal pela esquerda e um lima pela direita (ver pt3d.js).
-     São desenhados num canvas atrás do SVG, pixel a pixel; os retângulos do SVG continuam lá, invisíveis, para o
-     arrastar, o hover e as transições entre as etapas. Os pontos principais ficam em 3D só na etapa (a) Caos e voltam
-     a ser formas planas quando viram dados nas etapas seguintes; os pontos de fundo ficam em 3D em todas as etapas. */
+     A luz é desenhada num canvas atrás do SVG, pixel a pixel, e o SVG põe o acetinado por cima (acet) e continua valendo para o
+     arrastar, o hover e as transições. A mistura é a mesma no caos, nos dados, na síntese, no fluxo e nas decisões; nas interfaces, só o acetinado. */
   var cv3 = document.createElement("canvas"); cv3.className = "hx__3d"; cv3.setAttribute("aria-hidden", "true"); svg.parentNode.insertBefore(cv3, svg);
   var g3 = cv3.getContext("2d"), D3 = [], D3a = [], cvS = 1, cvD = 1;
-  var PT = window.mvPt3D; POP.forEach(function (p) { PT.init(p); }); /* desenho 3D compartilhado com a página Sobre (pt3d.js) */
-  function draw3(p, x, y, z, sh, c) { PT.draw(g3, cvD, p, (x - vb.x) * cvS, (y - vb.y) * cvS, z * cvS, sh, c, NOW, dark, reduce); } /* x, y, z em unidades do SVG */
-  var tip = el("g", { "class": "hx-tip", opacity: 0 }, svg);
-  var tipBg = el("rect", { rx: 6, height: 26, "class": "hx-tip-bg" }, tip);
-  var tipT = txt(0, 0, "", "hx-tip-t", tip, "middle");
-
-  var startBtn = host.querySelector(".hx__start");
-  var startWrap = host.querySelector(".hx__start-wrap");
+  var PT = window.mvPt3D; /* desenho 3D compartilhado com a página Sobre (pt3d.js) */
+  /* um ponto do fundo, inteiro no canvas: esfera com os dois focos e, por cima, o acetinado */
+  function draw3a(x, y, z, c, a) {
+    draw3(x, y, z / 1.15, c); var X3 = (x - vb.x) * cvS, Y3 = (y - vb.y) * cvS, R3 = z * cvS, gr;
+    if (R3 < 1) gr = fxRgb(c); else { gr = g3.createLinearGradient(X3 - R3, Y3 - R3, X3 + 0.2 * R3, Y3 + R3); fxStops(c).forEach(function (st) { gr.addColorStop(st[0], fxRgb(st[1])); }); }
+    g3.globalAlpha = a * acet(); g3.fillStyle = gr; g3.beginPath(); g3.arc(X3, Y3, Math.max(0.5, R3), 0, 6.2832); g3.fill(); g3.globalAlpha = a;
+  }
+  function draw3(x, y, z, c) { PT.draw(g3, cvD, (x - vb.x) * cvS, (y - vb.y) * cvS, z * cvS, c, dark); } /* x, y, z em unidades do SVG */
   function resize() {
     var bx = svg.getBoundingClientRect();
     if (!bx.width || !bx.height) return;
@@ -697,14 +623,9 @@
     amb.forEach(function (c, q) { c.style.display = q < lim ? "" : "none"; });
   }
   host.classList.add("is-live");
-  var fb = host.querySelector(".hx__fallback");
-  if (fb) fb.parentNode.removeChild(fb);
-  var ctl = host.querySelector(".hx__controls");
-  if (ctl) ctl.hidden = false;
-
   /* ---------------- state ---------------- */
   var t = 0, tw = null, playing = !reduce, holdUntil = 0, holdStart = 0, focusPause = false, lastNow = 0, visible = true, settled = -1, started = !reduce;
-  var drag = -1, hover = -1, ptr = null, off = [], scrubbing = false;
+  var drag = -1, hover = -1, ptr = null, off = [];
   function sine(f) { return -(Math.cos(Math.PI * f) - 1) / 2; }
   for (i = 0; i < N + AMB; i++) off.push([0, 0]);
 
@@ -715,28 +636,20 @@
   function nextStep() { var k = Math.round(t), q = window.mvSteps, i = q ? q.indexOf(k) : -1; return i < 0 ? (k >= LAST ? 0 : k + 1) : q[(i + 1) % q.length]; }
   function goTo(target, user) {
     if (desc) desc.setAttribute("aria-live", user ? "polite" : "off"); // the automatic cycle is not read out by screen readers
-    if (user && !reduce && !playing) { playing = true; syncPlay(); }
+    if (user && !reduce && !playing) playing = true;
     target = clamp(target, 0, LAST);
-    if (target >= 1 && !started) { started = true; syncPlay(); }
+    if (target >= 1 && !started) started = true;
     var dist = Math.abs(target - t);
     if (reduce || dist < 0.001) { t = target; tw = null; settle(); return; }
-    synthT0 = Infinity; // the affinity board regroups from scratch on every visit
     if (target === LAST) measT0 = performance.now() + 900;
     // go straight from what is on screen now to the target state, never through the states in between
     tw = { from: t, to: target, t0: performance.now(), dur: 1500 + (t < 0.5 ? 400 : 0), delay: null,
       snap: lastSpecs ? lastSpecs.slice() : null, op0: lastOps.slice(), amb0: lastAmb };
   }
 
-  function syncPlay() {
-    if (!playBtn) return;
-    var on = playing && started;
-    playBtn.querySelector(".hx__play-t").textContent = on ? S.pause : S.play;
-    playBtn.classList.toggle("is-paused", !on);
-  }
   function settle() {
     var k = Math.round(t);
     holdStart = performance.now(); holdUntil = holdStart + (k === 0 ? 3200 : k === 1 ? 4200 : k === 2 ? 3600 : k === 5 ? 5600 : 3000);
-    if (k === 2 && Math.abs(t - 2) < 0.01 && synthT0 === Infinity) synthT0 = holdStart;
     if (Math.abs(t - k) < 0.01 && k !== settled) {
       settled = k;
       var dk = k ? S.desc[k - 1] : S.introDesc, nk = S.steps[k];
@@ -781,12 +694,6 @@
   function render(now) {
     NOW = now;
     if (introP < 1) { if (!introT0) introT0 = now; introP = clamp((now - introT0) / 900, 0, 1); }
-    // data tween (shuffle)
-    if (dataTo) {
-      var df = clamp((now - dataT0) / 700, 0, 1), de = ease(df);
-      data = dataTo.map(function (d, j) { return { x: lerp(dataFrom[j].x, d.x, de), y: lerp(dataFrom[j].y, d.y, de), th: d.th }; });
-      if (df >= 1) { data = dataTo; dataTo = null; }
-    }
     var dt = lastNow ? now - lastNow : 0; lastNow = now;
     flowStep(now);
     if (!tw && (focusPause || drag >= 0 || !visible || document.hidden || waiting())) { holdUntil += dt; holdStart += dt; }
@@ -850,7 +757,7 @@
       cc.raw = true; // already toned per end, so contrast colours blend cleanly in both themes
       cur.push(sp(cx, cy, w, h, r, rot, cc, oo));
       cx += off[j][0]; cy += off[j][1];
-      D3[j] = [cx, cy, w / 2, cc, w, h, r];
+      D3[j] = [cx, cy, w / 2, cc, w, h, r, rot, oo];
       var n = nodes[j];
       if (j === hover && isData()) { w += 6; h += 6; r += 3; }
       n.setAttribute("x", (cx - w / 2).toFixed(1));
@@ -865,11 +772,12 @@
       else {
         var pg0 = dark ? [22, 26, 44] : [239, 239, 243], sc0 = dark ? [42, 47, 77] : [255, 255, 255], f4 = ops[4] || 0;
         var bgm = [lerp(pg0[0], sc0[0], f4), lerp(pg0[1], sc0[1], f4), lerp(pg0[2], sc0[2], f4)], tc = toneArr(cc);
-        n.setAttribute("fill", "rgb(" + Math.round(lerp(bgm[0], tc[0], oo)) + "," + Math.round(lerp(bgm[1], tc[1], oo)) + "," + Math.round(lerp(bgm[2], tc[2], oo)) + ")");
+        D3[j][9] = fxMix(bgm, tc, oo); /* a cor sólida que aparece */ n.setAttribute("fill", fxRgb(D3[j][9]));
         n.setAttribute("fill-opacity", "1");
       }
     }
     lastSpecs = cur; lastOps = ops; lastAmb = ambF;
+    if (ops[3] > 0.01) fluxoTxt.forEach(function (l) { l.e.style.setProperty("stroke", fxRgb(textoSobre(toneArr(NODES[l.no].c))), "important"); });
 
     // layer opacities
     for (var s = 0; s <= LAST; s++) {
@@ -880,7 +788,8 @@
     }
 
     // population field
-    var fe = ambF, w3d = clamp((ops[0] || 0) + (ops[1] || 0), 0, 1), flat = w3d < 1; /* w3d: peso do 3D (só no caos e nos dados); flat: o desenho plano em SVG está visível */
+    var fe = ambF, mix = 1 - (ops[4] || 0), flat = mix < 1, /* mix: peso da mistura acetinado + dois focos (tudo, menos interfaces); flat: o fundo plano em SVG está visível */
+      cedo = ((ops[0] || 0) + (ops[1] || 0)) / (ops.reduce(function (x, y) { return x + y; }, 0) || 1); /* no caos e nos dados, os pontos do fundo são 15% maiores */
     for (var q = 0; q < AMB; q++) {
       var P = POP[N + q], rp = ringPos(N + q, now);
       var ax = rp[0], ay = rp[1], o2 = off[N + q];
@@ -889,30 +798,30 @@
         o2[0] += (ddx / dds * mm - o2[0]) * 0.12; o2[1] += (ddy / dds * mm - o2[1]) * 0.12;
       } else { o2[0] *= 0.9; o2[1] *= 0.9; }
       var c2 = amb[q];
-      var zz = lerp(CZ(P) * sizeF(N + q), P.size * 0.55, fe) * (0.2 + 0.8 * ease(introP)), sq = shape(ax + o2[0], ay + o2[1], zz, P.sh, P.c, 1, spinOf(N + q) * (1 - fe));
+      var zz = lerp(CZ(P) * sizeF(N + q), P.size * 0.55, fe) * (0.2 + 0.8 * ease(introP)), sq = bola(ax + o2[0], ay + o2[1], zz, P.c);
       var c2c = toBg(P.c, Math.min(dark ? PT_FADE : 0.5, 1 - lerp(dark ? 0.8 : 0.94, 0.16, fe) * (K[N + q] == null ? 1 : K[N + q])));
-      D3a[q] = [sq.cx, sq.cy, zz, c2c];
+      D3a[q] = [sq.cx, sq.cy, zz * lerp(1, 1.15, cedo), c2c];
       if (!flat) continue; /* não atualiza o SVG enquanto ele está escondido atrás do canvas */
       c2.setAttribute("x", (sq.cx - sq.w / 2).toFixed(1)); c2.setAttribute("y", (sq.cy - sq.h / 2).toFixed(1));
       c2.setAttribute("width", sq.w.toFixed(1)); c2.setAttribute("height", sq.h.toFixed(1)); c2.setAttribute("rx", sq.r.toFixed(1));
-      c2.setAttribute("transform", sq.rot ? "rotate(" + sq.rot.toFixed(1) + " " + sq.cx.toFixed(1) + " " + sq.cy.toFixed(1) + ")" : "");
       c2.setAttribute("fill", tone(c2c));
       c2.setAttribute("fill-opacity", "1");
     }
-    /* 3D: gira as peças e desenha (fundo em todas as etapas; pontos principais só na etapa Caos) */
-    if (!reduce && dt) { var ds = Math.min(0.05, dt / 1000); for (var r3 = 0; r3 < N + AMB; r3++) PT.step(POP[r3], ds); }
+    /* 3D: desenha (tudo, menos interfaces) */
     g3.clearRect(0, 0, cv3.width, cv3.height);
-    ambG.style.opacity = (1 - w3d).toFixed(3);
-    if (w3d > 0.01) { g3.globalAlpha = w3d; for (var a3 = 0; a3 < Math.min(AMB, ambLim); a3++) { var A3 = D3a[a3]; if (A3) draw3(POP[N + a3], A3[0], A3[1], A3[2], POP[N + a3].sh, A3[3]); } g3.globalAlpha = 1; }
-    for (var m3 = 0; m3 < N; m3++) { /* todo ponto de dados (forma pequena e quadrada: círculo, quadrado ou losango) é desenhado em 3D; quando vira barra, cartão ou tela, volta a ser forma plana */
-      var M3 = D3[m3]; if (!M3) continue;
-      var pw3 = M3[4], ph3 = M3[5], w3 = w3d * clamp(1 - Math.abs(pw3 - ph3) / 3, 0, 1) * clamp((34 - Math.max(pw3, ph3)) / 8, 0, 1);
-      nodes[m3].style.opacity = w3 > 0.01 ? (1 - w3).toFixed(3) : "";
-      if (w3 <= 0.01) continue;
-      var circ = M3[6] >= Math.min(pw3, ph3) / 2 - 0.6, sh3 = circ ? 0 : (data[m3].th === 2 ? 2 : 1);
-      g3.globalAlpha = w3; draw3(POP[m3], M3[0], M3[1], circ ? pw3 / 2 : (sh3 === 1 ? pw3 / 1.8 : pw3 / 1.7), sh3, toneArr(M3[3])); g3.globalAlpha = 1;
+    ambG.style.opacity = (1 - mix).toFixed(3);
+    PT.forca(1, dark ? 0.85 : 0.25); /* no tema claro, sem o reforço de saturação, para combinar com o acetinado; no escuro, quase inteiro, para as cores continuarem vivas */
+    if (mix > 0.01) { g3.globalAlpha = mix; for (var a3 = 0; a3 < Math.min(AMB, ambLim); a3++) { var A3 = D3a[a3]; if (A3) draw3a(A3[0], A3[1], A3[2], toneArr(A3[3]), mix); } g3.globalAlpha = 1; }
+    if (ops[2] > 0.01) { g3.globalAlpha = ops[2]; HUBS.forEach(function (h, g) { draw3(h[0], h[1], hubR(g) / 1.15, hubC(g)); }); g3.globalAlpha = 1; } /* centros dos temas */
+    for (var m3 = 0; m3 < N; m3++) { /* cada marca tem, por baixo do acetinado (SVG), a mesma forma com os dois focos: esfera nos pontos, barra ou bloco no gráfico. As legendas cinza ficam só acetinadas */
+      var M3 = D3[m3], pw3 = M3[4], ph3 = M3[5], tem = mix > 0.01 && M3[8] >= 0.5 && pw3 > 1 && ph3 > 1;
+      nodes[m3].style.opacity = tem ? (1 - (1 - acet()) * mix).toFixed(3) : "";
+      if (!tem) continue;
+      var c5 = M3[9] || toneArr(M3[3]); g3.globalAlpha = mix;
+      if (M3[6] >= Math.min(pw3, ph3) / 2 - 0.6 && Math.abs(pw3 - ph3) < 1) draw3(M3[0], M3[1], pw3 / 2.3, c5);
+      else PT.barra(g3, (M3[0] - pw3 / 2 - vb.x) * cvS, (M3[1] - ph3 / 2 - vb.y) * cvS, pw3 * cvS, ph3 * cvS, M3[6] * cvS, c5, dark, M3[7]);
     }
-    synthSep.setAttribute("opacity", synthG.toFixed(2));
+    g3.globalAlpha = 1;
     if (ops[0] > 0.01) for (var tq = 0; tq < N + AMB; tq++) {
       var tp = TRL[tq], dd = "";
       if (tp && tp.length > 6) { // the smaller the point right now, the shorter (and thinner) its trail
@@ -942,9 +851,9 @@
       var hubN = [0, 0, 0], hubRank = [];
       for (var hk = 0; hk < N; hk++) { var th0 = data[hk].th, rk = 0; hubN[th0]++; for (var hm = 0; hm < N; hm++) if (data[hm].th === th0 && POP[hm].su < POP[hk].su) rk++; hubRank[hk] = rk; } /* notes join their hub in a shuffled order, not round the circle */
       for (var lk = 0; lk < N; lk++) { var hb = HUBS[data[lk].th], cn = cur[lk], ln2 = synthLinks[lk];
-        ln2.setAttribute("x1", cn.cx.toFixed(1)); ln2.setAttribute("y1", cn.cy.toFixed(1)); ln2.setAttribute("x2", hb[0]); ln2.setAttribute("y2", hb[1]);
+        var fio = entre(cn.cx + off[lk][0], cn.cy + off[lk][1], cn.w * 0.56, hb[0], hb[1], hubR(data[lk].th) - 0.5), sgk = synthGr[lk];
+        ["x1", "y1", "x2", "y2"].forEach(function (k, i) { ln2.setAttribute(k, fio[i]); sgk.g.setAttribute(k, fio[i]); });
         var gl = reduce ? 0.5 : 0.5 + 0.5 * Math.sin(NOW / 650 - lk * 0.9); // each thread brightens and dims in turn
-        var sgk = synthGr[lk]; sgk.g.setAttribute("x1", cn.cx.toFixed(1)); sgk.g.setAttribute("y1", cn.cy.toFixed(1)); sgk.g.setAttribute("x2", hb[0]); sgk.g.setAttribute("y2", hb[1]);
         // faint at the small note, bright at the hub; the hub end still brightens and dims in turn
         /* connections follow the sizes, frame by frame: a bigger hub reaches more notes, a bigger note holds on more easily;
            each note has its own threshold, so threads attach and let go one by one; a thread's weight grows with both sizes */
@@ -954,39 +863,16 @@
         var cv = clamp((score - thr) / 0.12 + 0.5, 0, 1); cv = cv * cv * (3 - 2 * cv);
         ln2.setAttribute("stroke-width", (0.75 + 1.25 * cv * (0.4 + 0.6 * (0.6 * hubF + 0.4 * noteF))).toFixed(2));
         sgk.a.setAttribute("stop-color", tone(toBg(NOTE_C[thg], 0.6))); sgk.b.setAttribute("stop-color", tone(toBg(NOTE_C[thg], 0.6 - 0.35 * gl))); ln2.setAttribute("stroke-opacity", cv.toFixed(2)); } /* threads keep contrasting tones; they attach and let go by opacity */
-      synthHubs.forEach(function (hc, g) { hc.setAttribute("r", (30 * (1 + 0.3 * hubS[g])).toFixed(1)); /* each hub grows and shrinks slowly on its own rhythm (24–36) */ hc.setAttribute("fill", tone(NOTE_C[g])); hc.setAttribute("fill-opacity", "1"); });
+      synthHubs.forEach(function (hc, g) { hc.style.opacity = acet(); hc.setAttribute("r", hubR(g).toFixed(1)); hc.setAttribute("fill", tone(hubC(g))); hc.setAttribute("fill-opacity", "1"); });
+      synthSep.setAttribute("d", [[0, 1], [1, 2], [2, 0]].map(function (l) { var a = HUBS[l[0]], b = HUBS[l[1]], q = entre(a[0], a[1], hubR(l[0]), b[0], b[1], hubR(l[1])); return "M" + q[0] + " " + q[1] + " L" + q[2] + " " + q[3]; }).join(""));
     }
     if (ops[1] > 0.01 && !reduce) { var scx = scanX().toFixed(1); scan.setAttribute("d", "M" + scx + " " + (PY0 - 6) + " V" + PY1); } else scan.setAttribute("d", "");
-    // two "text" lines ride on each note in the synthesis
-    if (ops[2] > 0.01) for (var nn = 0; nn < N; nn++) {
-      var sx = cur[nn]; noteLines[nn].setAttribute("transform", "translate(" + sx.cx.toFixed(1) + " " + sx.cy.toFixed(1) + ") rotate(" + sx.rot.toFixed(1) + ") scale(" + (sx.w / 34).toFixed(2) + ")");
-    }
-
-    if (startWrap) {
-      var so = clamp(1 - t * 2.5, 0, 1);
-      startWrap.style.opacity = so.toFixed(2);
-      var hid = so < 0.05;
-      if (startWrap.hidden !== hid) startWrap.hidden = hid;
-    }
-
     // live numbers
     line.setAttribute("d", "M" + X(0.2) + " " + Y(clamp(fit_.a + fit_.b * 0.2, -1, 11)).toFixed(1) + " L" + X(9.8) + " " + Y(clamp(fit_.a + fit_.b * 9.8, -1, 11)).toFixed(1));
     resid.setAttribute("d", data.map(function (d) { return "M" + X(d.x).toFixed(1) + " " + Y(d.y).toFixed(1) + " V" + Y(fit_.a + fit_.b * d.x).toFixed(1); }).join(""));
-    var sign = fit_.b < 0 ? " − " : " + ";
-    eq.textContent = "ŷ = " + f2(fit_.a) + sign + f2(Math.abs(fit_.b)) + "x";
-    r2t.textContent = "R² = " + f2(fit_.r2);
-    var counts = [0, 0, 0], sums = [0, 0, 0];
-    data.forEach(function (d) { counts[d.th]++; sums[d.th] += d.y; });
-    heads.forEach(function (h, g) { h.textContent = String(counts[g]); });
     if (under[1].style.visibility !== "hidden") drawQuotes(fit_);
 
-    var kN = Math.round(t), exact = Math.abs(t - kN) < 0.01;
-    var read = [S.introRead, S.steps[1], S.themes.map(function (g, i2) { return g + " " + counts[i2]; }).join(" · "), S.flowRead, S.kpi + " " + f1(fit_.mean), MTXT[1]][kN];
-    if (readout && readout.textContent !== read) readout.textContent = read;
-    if (stepNo) {
-      var sn = S.fig + " 0" + "abcdef"[kN] + " · " + S.steps[kN];
-      if (stepNo.textContent !== sn) stepNo.textContent = sn;
-    }
+    var kN = Math.round(t);
     // phase rail: past phases full, the current one fills while it is on screen, the next ones empty
     var curK = tw ? tw.to : kN, hp = tw || reduce || !playing ? 0 : clamp((now - holdStart) / Math.max(1, holdUntil - holdStart), 0, 1);
     chips.forEach(function (c, ci) {
@@ -1002,19 +888,6 @@
     }
     svg.classList.toggle("is-data", isData());
     host.classList.toggle("is-started", t > 0.02);
-
-    // tooltip
-    // the coordinate tooltip on hover was removed (points: circles = quantitative data, quadrilaterals = qualitative)
-    var ti = -1;
-    if (ti >= 0 && isData()) {
-      var p = data[ti], tx2 = clamp(X(p.x), vb.x + 70, vb.x + vb.w - 70), ty2 = Y(p.y) - 22;
-      if (ty2 < 24) ty2 = Y(p.y) + 34;
-      tipT.textContent = "x " + f1(p.x) + " · y " + f1(p.y);
-      tipT.setAttribute("x", tx2); tipT.setAttribute("y", ty2 + 4);
-      var tw2 = tipT.getComputedTextLength ? tipT.getComputedTextLength() + 18 : 110;
-      tipBg.setAttribute("x", tx2 - tw2 / 2); tipBg.setAttribute("y", ty2 - 13); tipBg.setAttribute("width", tw2);
-      tip.setAttribute("opacity", 1);
-    } else tip.setAttribute("opacity", 0);
 
     fxMotion();
     if (visible) requestAnimationFrame(render); else running = false;
@@ -1047,7 +920,7 @@
     var i2 = e.target.getAttribute && e.target.getAttribute("data-i");
     down = { x: e.clientX, y: e.clientY, onPoint: false };
     if (i2 == null) return;
-    if (!isData() || tw || dataTo) return; // outside (b) Dados a tap just steps through the phases (see click below)
+    if (!isData() || tw) return; // outside (b) Dados a tap just steps through the phases (see click below)
     e.preventDefault();
     down.onPoint = true;
     drag = +i2; hover = drag;
@@ -1097,13 +970,12 @@
       if (visible) start();
     }).observe(host);
   }
-  syncPlay();
   // reader preferences changed (menu): theme colours and "reduce motion" apply right away
   window.addEventListener("prefschange", function () {
     dark = !!(window.mvPrefs && window.mvPrefs.dark());
     qcards.forEach(function (c) { c.key = ""; });
     var r = window.mvPrefs ? window.mvPrefs.reduce() : reduce;
-    if (r !== reduce) { reduce = r; if (reduce) { introP = 1; playing = false; } else { playing = true; started = true; holdUntil = performance.now() + 1500; } syncPlay(); }
+    if (r !== reduce) { reduce = r; if (reduce) { introP = 1; playing = false; } else { playing = true; started = true; holdUntil = performance.now() + 1500; } }
     start();
   });
   settle();

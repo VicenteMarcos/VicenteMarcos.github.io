@@ -16,7 +16,7 @@
   // marks fade by moving toward the page colour, never by transparency
   /* pontos de dados em 3D, iguais aos da página inicial e da área da foto, com a mesma luz (pt3d.js) */
   function colA(c, w, dk) { var s0 = dk ? c.d : c.l, b = dk ? [22, 26, 44] : [239, 239, 243]; return [lerp(s0[0], b[0], w), lerp(s0[1], b[1], w), lerp(s0[2], b[2], w)]; }
-  var g = null, DPR = 1, PT = window.mvPt3D, tlLast = 0, GP = [];
+  var g = null, DPR = 1, PT = window.mvPt3D;
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6d2b79f5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, f) { return a + (b - a) * f; }
@@ -27,8 +27,7 @@
     if (!cv || !cv.getContext || !items.length) return;
     g = cv.getContext("2d"); var W = 0, H = 0, lx = 0, ys = [], p = 0, tp = 0, visible = true, running = false, lastK = -1;
     var r = rng(2), Q = [];
-    for (var i = 0; i < 240; i++) Q.push({ sh: PT.shapeOf(Math.random()), o: r(), s: r() * 6.28, w: (r() + r()) - 1, z: 1.5 + r() * 3.6, c: (function (u) { return SHADES[u < 0.5 ? 0 : u < 0.75 ? 1 : 2][Math.floor(r() * 6)]; })(r()) });
-    Q.forEach(function (q) { PT.init(q); });
+    for (var i = 0; i < 240; i++) Q.push({ o: r(), s: r() * 6.28, w: (r() + r()) - 1, z: 1.5 + r() * 3.6, c: (function (u) { return SHADES[u < 0.5 ? 0 : u < 0.75 ? 1 : 2][Math.floor(r() * 6)]; })(r()) });
     host.classList.add("is-live");
 
     function size() {
@@ -47,11 +46,10 @@
     function head() { if (p < 0) return lerp(ys[0] - 60, ys[0], p + 1); var k = Math.min(Math.floor(p), ys.length - 1), f = p - k; return k >= ys.length - 1 ? ys[k] : lerp(ys[k], ys[k + 1], ease(f)); }
 
     function render(now) {
-      var dT = tlLast ? Math.min(.05, (now - tlLast) / 1000) : 0; tlLast = now; if (!reduce) Q.forEach(function (q) { PT.step(q, dT); });
-      var t = reduce ? 0 : now / 1000, dk = isDark(), NAVY = dk ? "#b5c2f3" : "#3f4caf", LIGHT = dk ? "#353e68" : "#ccccd5";
+      var t = reduce ? 0 : now / 1000, dk = isDark(), NAVY = dk ? "#b5c2f3" : "#3f4caf";
       p = reduce ? tp : p + (tp - p) * .12;
       g.clearRect(0, 0, W, H);
-      var top = ys[0] - 70, bot = ys[mainN - 1], last = ys[ys.length - 1], span = bot - top, hy = head(), maxA = W * .46;
+      var bot = ys[mainN - 1], last = ys[ys.length - 1], hy = head(), maxA = W * .46;
       // rail
       g.fillStyle = dk ? "rgba(228, 230, 241,.14)" : "rgba(31, 35, 63,.1)"; g.fillRect(lx - 1, ys[0], 2, bot - ys[0]);
       // the river runs the whole length: widest scatter at the top (most recent), a single file at the bottom (oldest).
@@ -64,15 +62,14 @@
         var read = y <= hy + 4, fade = clamp((hy + 30 - y) / 30, 0, 1);
         // read stretch in the identity colours; the stretch still to read sits close to the background (tone, not opacity)
         // each point keeps its own tone (as in the hero's Caos stage: 1 - 0.8 toward the page); unread points sit closer to the page
-        PT.draw(g, DPR, d, x, y, lerp(d.z, 2.2, calm) / 1.15 * 0.7, d.sh, colA(d.c, read ? lerp(.5, dk ? .2 : .04, fade) : (dk ? .6 : .55), dk), t * 1000, dk, reduce);
+        PT.draw(g, DPR, x, y, lerp(d.z, 2.2, calm) / 1.15 * 0.7, colA(d.c, read ? lerp(.5, dk ? .2 : .04, fade) : (dk ? .6 : .55), dk), dk);
       });
       // earlier experience: same continuous rail, but grey and quieter (small grey nodes, a few slow grey points, no palette)
       if (last > bot) {
         var sEnd = last, GREY = dk ? [111, 130, 148] : [150, 156, 162];
         g.fillStyle = dk ? "rgba(228, 230, 241,.10)" : "rgba(31, 35, 63,.08)"; g.fillRect(lx - 1, bot, 2, sEnd - bot);
         for (var j = 0; j < 14; j++) { var yy = bot + 20 + ((j * 0.137 + t * .01) % 1) * (sEnd - bot - 10), xx = lx + Math.sin(j * 2.3 + t * .6) * 5;
-          var gp = GP[j] || (GP[j] = PT.init({ sh: 0 })); if (!reduce) PT.step(gp, dT); /* mesmo ponto 3D do resto do site, em cinza */
-          g.globalAlpha = dk ? .7 : .75; PT.draw(g, DPR, gp, xx, yy, 1.6, 0, GREY, t * 1000, dk, reduce); g.globalAlpha = 1; }
+          g.globalAlpha = dk ? .7 : .75; PT.draw(g, DPR, xx, yy, 1.6, GREY, dk); /* mesmo ponto 3D do resto do site, em cinza */ g.globalAlpha = 1; }
       }
       // stage nodes
       // rings that fill as you read: unread = hollow ring, read = filled, current = filled + pulsing halo

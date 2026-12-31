@@ -124,7 +124,7 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
 (function () {
   var box = document.querySelector(".hx__word");
   if (!box) return;
-  var inner = box.querySelector(".hx__word-in"), words = (box.getAttribute("data-words") || "").split(","), i = words.indexOf(inner.textContent.trim());
+  var inner = box.querySelector(".hx__word-in"), words = (box.getAttribute("data-words") || "").split(",");
   if (words.length < 2) return;
   function reduced() { return window.mvPrefs ? window.mvPrefs.reduce() : window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
   function widthOf(w) {
@@ -559,6 +559,15 @@ function mvL(pt, en) { return MV_EN ? en : pt; }
 
 /* Home · ritmo do palco: até a metade do anel de progresso, uma "tela" de rolagem vale uma etapa; dali em diante a rolagem
    acelera aos poucos (até ~2,7× no fim). u(x): posição na história (0 a UNITS) para x de 0 a 1 do palco · len: rolagem total, em etapas. */
+/* chama fn a cada quadro enquanto a página rola, muda de tamanho ou de preferência, e mais alguns quadros para assentar; parada, não gasta nada */
+window.mvRolagem = function (fn) {
+  var n = 0;
+  function passo() { fn(); if (--n > 0) requestAnimationFrame(passo); }
+  function acorda() { if (n <= 0) requestAnimationFrame(passo); n = 20; }
+  ["scroll", "resize", "load", "prefschange", "pageshow"].forEach(function (e) { addEventListener(e, acorda, { passive: true }); });
+  if ("ResizeObserver" in window) new ResizeObserver(acorda).observe(document.documentElement);
+  acorda();
+};
 window.mvSteps = [0, 1, 2, 4, 5]; /* fases do hero que a rolagem percorre: caos → dados → síntese → interfaces → resultados */
 window.mvPace = (function () {
   "use strict";
@@ -610,9 +619,8 @@ window.mvPace = (function () {
       var key = (on ? 1 : 0) + ":" + p.toFixed(3);
       if (key !== last) { last = key; ring.classList.toggle("is-on", on); ring.tabIndex = on ? 0 : -1; ring.style.setProperty("--p", p.toFixed(4));
         ring.classList.toggle("is-hero", p > 0.06); bar.classList.toggle("is-on", on && p > 0.06); bar.style.setProperty("--p", p.toFixed(4)); }
-      requestAnimationFrame(frame);
     }
-    requestAnimationFrame(frame);
+    window.mvRolagem(frame);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
@@ -637,9 +645,8 @@ window.mvPace = (function () {
           hx.style.filter = q > 0.001 ? "blur(" + (4 * q).toFixed(2) + "px)" : "";
           hx.style.scale = e > 0.001 ? (1 - 0.05 * e).toFixed(4) : ""; }
       }
-      requestAnimationFrame(frame);
     }
-    requestAnimationFrame(frame);
+    window.mvRolagem(frame);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

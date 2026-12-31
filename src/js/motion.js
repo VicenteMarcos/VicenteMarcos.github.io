@@ -75,7 +75,6 @@
   document.body.appendChild(tip);
   var clean = function (s) { return (s || "").replace(/\s+/g, " ").trim(); };
   var txtOf = function (el, sel) { var n = el.querySelector(sel); return n ? clean(n.textContent) : ""; };
-  var numOf = function (s) { var m = (s || "").match(/[−-]?\d+(?:[.,]\d+)?/); return m ? parseFloat(m[0].replace("−", "-").replace(",", ".")) : NaN; };
 
   // each mark type: selector and how to describe it (title, detail)
   var MARKS = [

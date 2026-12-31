@@ -1,4 +1,4 @@
-/* Cases e página 404 · pontos de dados no topo da página: os mesmos pontos 3D do hero e da Sobre (pt3d.js), com a mesma luz, giro,
+/* Cases e página 404 · pontos de dados no topo da página: os mesmos pontos 3D do hero e da Sobre (pt3d.js), com a mesma luz,
    movimento lento e rastro tracejado. Posições, tamanhos e formatos vêm do desenho em SVG que já está na página
    (e que continua valendo se o script não carregar). Sobre o título e o texto, os pontos ficam mais fracos, para não atrapalhar a leitura.
    Só decorativo (aria-hidden). Com "Pausar animações" ou prefers-reduced-motion, fica parado. */
@@ -20,15 +20,12 @@
   /* família de um ponto sem classe de cor (404): pelo tom do preenchimento */
   function fam(k, h) { if (/fx-o/.test(k)) return 1; if (/fx-f/.test(k)) return 2; var m = /^#(..)(..)(..)$/.exec(h || ""); if (!m) return 0; var c = [1, 2, 3].map(function (i) { return parseInt(m[i], 16); }); return c[2] >= c[1] && c[2] > c[0] + 12 && c[1] - c[0] < 40 ? 0 : c[2] < c[0] ? 2 : 1; }
   var seed = 41; function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
-  var P = [].map.call(svg.querySelectorAll("circle,rect"), function (e) {
-    var a = function (n) { return +e.getAttribute(n) || 0; }, k = e.getAttribute("class") || "", ball = e.tagName === "circle", w = a("width"),
-      sh = ball ? 0 : /rotate\(45/.test(e.getAttribute("transform") || "") ? 2 : 1;
-    var p = { x: ball ? a("cx") : a("x") + w / 2, y: ball ? a("cy") : a("y") + w / 2, sh: sh,
-      /* z que dá, no desenho 3D, o mesmo tamanho da forma plana */
-      z: (ball ? a("r") : sh === 2 ? w * 0.707 / 1.05 : w / 2 / 0.72) / 1.15, r: ball ? a("r") : w * 0.6,
+  var P = [].map.call(svg.querySelectorAll("circle"), function (e) {
+    var a = function (n) { return +e.getAttribute(n) || 0; }, k = e.getAttribute("class") || "";
+    var p = { x: a("cx"), y: a("cy"), r: a("r"), z: a("r") / 1.15, /* z que dá, no desenho 3D, o mesmo tamanho do círculo plano */
       f: FAM[fam(k, e.getAttribute("fill"))], q: Math.floor(rnd() * 6) / 6, op: a("fill-opacity") || 1, /* transparência própria de cada ponto, a do desenho original */
       a: 12 + rnd() * 12, u: 0.45 + rnd() * 0.35, v: 0.35 + rnd() * 0.3, i: rnd() * 6.283, j: rnd() * 6.283 };
-    return PT.init(p) || p;
+    return p;
   });
   cv.className = "field " + (NF ? "field--nf" : "field--head") + " field--3d"; cv.setAttribute("aria-hidden", "true"); svg.replaceWith(cv);
 
@@ -67,14 +64,14 @@
     });
     V.forEach(function (p) {
       g.globalAlpha = p.o;
-      PT.draw(g, D, p, p.X, p.Y, p.z * S, p.sh, p.c.map(function (v, i) { return lerp(v, bg[i], w); }), now, dk, reduce);
+      PT.draw(g, D, p.X, p.Y, p.z * S, p.c.map(function (v, i) { return lerp(v, bg[i], w); }), dk);
     });
     g.globalAlpha = 1;
   }
   function frame(now) {
     raf = 0; if (!W) size(); if (!W) return;
     var reduce = still(), dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
-    if (!reduce) { clock += dt; V.forEach(function (p) { PT.step(p, dt); }); }
+    if (!reduce) clock += dt;
     draw(now, reduce);
     if (vis && !reduce) raf = requestAnimationFrame(frame); else last = 0;
   }
