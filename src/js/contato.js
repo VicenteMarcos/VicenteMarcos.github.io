@@ -20,7 +20,7 @@
     ".ct-on " + Q + ".section{padding-bottom:0!important}.ct-on .ct-track{position:relative;z-index:5;pointer-events:none}.ct-on #contato{position:sticky;top:0;pointer-events:auto;will-change:clip-path}" +
     ".ct-space{display:none}.ct-on .ct-space{display:block}.ct-on " + Q + " .section-head h2{width:max-content;transform-origin:0 50%}" +
     /* sobre a faixa escura o menu fica mais opaco, para manter o contraste */
-    "html.ct-full .pill-header.is-scrolled .pill-nav{background:color-mix(in srgb,var(--menu-bg) 90%,transparent)!important}html.ct-full .pill-header .lang-switch{background:transparent!important}" +
+    "html.ct-full .pill-header .lang-switch{background:transparent!important}" +
     /* cases: o progresso de leitura sai quando a faixa cobre a tela */
     ".case3__track{transition:opacity .25s,visibility 0s}html.ct-full .case3__track{opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}" +
     ".ct-track #contato :is(h2,.kicker,.cb-list,.cb-row){opacity:1!important;transform:none!important}";
@@ -112,7 +112,7 @@
     queued = false; if (!on) return;
     var p = cl(-track.getBoundingClientRect().top / L);
     if (track.getBoundingClientRect().top > vh * 2) {
-      set(C, { clipPath: "inset(100% 0 0 0)" }); semLinhas(); fade(""); R.classList.remove("ct-full"); line(1);
+      set(C, { clipPath: "inset(100% 0 0 0)" }); semLinhas(); fade(""); R.classList.remove("ct-full"); menu(false); line(1);
       if (mine) { mine = false; set(title, { opacity: "", filter: "", scale: "" }); dispatchEvent(new Event("cases:title")); } /* salto do fim para longe: devolve o título */
       return;
     }
@@ -125,13 +125,16 @@
     /* a faixa abre; cada parte do conteúdo clareia junto com a ilha que nasce sobre ela (sem path(): círculo a partir do centro) */
     var h = Math.max(vh, C.offsetHeight), show = TEM ? ease((p - 0.16) / 0.3) : ease((p - 0.5) / 0.4);
     set(C, { clipPath: p >= 1 ? (semLinhas(), "") : TEM ? abre(p, vw, h) : "circle(" + (ease((p - 0.12) / 0.83) * Math.hypot(vw / 2, h * 0.55) * 1.02).toFixed(1) + "px at 50% " + (vh * 0.52).toFixed(1) + "px)" });
-    R.classList.toggle("ct-full", p > 0.6);
+    R.classList.toggle("ct-full", p > 0.6); menu(p > 0.9); /* 0,9: a faixa passa por baixo do menu */
     inner.forEach(function (e) { set(e, { opacity: show < 1 ? show.toFixed(3) : "" }); });
   }
   var ls = document.createElement("style"); ls.textContent = ".ct-on " + Q + " .section-head::before{opacity:var(--ct-line,1)!important}"; document.head.appendChild(ls);
   function ask() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
   function end() { if (on) scrollTo({ top: R.scrollHeight, behavior: "instant" }); else C.scrollIntoView(); }
   addEventListener("scroll", ask, { passive: true });
+  /* no tema claro, o menu usa as cores do escuro enquanto está sobre a faixa; sem a animação, vale quando a faixa chega nele rolando */
+  function menu(v) { R.classList.toggle("ct-menu", v); }
+  addEventListener("scroll", function () { if (!on) menu(C.getBoundingClientRect().top < 40); }, { passive: true });
   ["prefschange", "load"].forEach(function (e) { addEventListener(e, function (v) { if (v.detail && v.detail.modo) ask(); else setup(); }); }); /* trocar só o modo não refaz as medidas: a posição da rolagem se mantém */ window.mvView.on(setup);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(setup);
   new MutationObserver(setup).observe(R, { attributes: true, attributeFilter: ["data-text"] });
