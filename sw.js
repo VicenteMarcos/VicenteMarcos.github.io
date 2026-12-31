@@ -33,7 +33,8 @@ self.addEventListener("fetch", function (e) {
   if (r.method !== "GET" || u.origin !== location.origin || r.headers.has("range")) return;
   if (r.mode === "navigate") {
     if (/\.(pdf|xml|txt)$/.test(u.pathname)) return;
-    var rede = fetch(r).then(function (res) { e.waitUntil(guarda(pagina(r.url), res)); return res; });
+    /* confere sempre com o servidor: sem isso, o navegador reaproveita a página por até 10 min depois de uma publicação */
+    var rede = fetch(new Request(r, { cache: "no-cache" })).then(function (res) { e.waitUntil(guarda(pagina(r.url), res)); return res; });
     e.respondWith(caches.match(pagina(r.url)).then(function (copia) {
       if (!copia) return rede;
       return Promise.race([rede.catch(function () { return copia; }), new Promise(function (ok) { setTimeout(ok, ESPERA, copia); })]).then(function (x) { return x.clone(); });
