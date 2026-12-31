@@ -6,16 +6,7 @@
   var reduce = window.mvPrefs ? window.mvPrefs.reduce() : !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   window.addEventListener("prefschange", function () { if (window.mvPrefs) reduce = window.mvPrefs.reduce(); });
   function isDark() { return !!(window.mvPrefs && window.mvPrefs.dark()); }
-  // identity palette: tonal ladders of blue (base), olive and amarelo ouro, each tone with its dark-page version (same as the home hero)
-  function ladder(a, b, da, db) { var out = []; for (var q = 0; q < 7; q++) { var f = q / 6; out.push({ l: window.mvPt3D.meio([lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)], q / 5), d: [lerp(da[0], db[0], f), lerp(da[1], db[1], f), lerp(da[2], db[2], f)] }); } return out; }
-  var SHADES = [
-    ladder([49, 58, 153], [122, 134, 214], [78, 94, 179], [224, 228, 247]),
-    ladder([3, 112, 105], [24, 154, 144], [6, 135, 128], [194, 243, 238]),
-    ladder([84, 101, 0], [136, 158, 12], [143, 167, 37], [225, 240, 186])
-  ];
-  // marks fade by moving toward the page colour, never by transparency
-  /* pontos de dados em 3D, iguais aos da página inicial e da área da foto, com a mesma luz (pt3d.js) */
-  function colA(c, w, dk) { var s0 = dk ? c.d : c.l, b = dk ? [22, 26, 44] : [239, 239, 243]; return [lerp(s0[0], b[0], w), lerp(s0[1], b[1], w), lerp(s0[2], b[2], w)]; }
+  /* pontos de dados: a mesma configuração do site inteiro — cor, luz e acetinado (pt3d.js) */
   var g = null, DPR = 1, PT = window.mvPt3D;
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6d2b79f5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -27,7 +18,7 @@
     if (!cv || !cv.getContext || !items.length) return;
     g = cv.getContext("2d"); var W = 0, H = 0, lx = 0, ys = [], p = 0, tp = 0, visible = true, running = false, lastK = -1;
     var r = rng(2), Q = [];
-    for (var i = 0; i < 240; i++) Q.push({ o: r(), s: r() * 6.28, w: (r() + r()) - 1, z: 1.5 + r() * 3.6, c: (function (u) { return SHADES[u < 0.5 ? 0 : u < 0.75 ? 1 : 2][Math.floor(r() * 6)]; })(r()) });
+    for (var i = 0; i < 240; i++) Q.push({ o: r(), s: r() * 6.28, w: (r() + r()) - 1, z: 1.5 + r() * 3.6, c: (function (u) { return PT.TONS[u < 0.5 ? 0 : u < 0.75 ? 1 : 2][Math.floor(r() * 4)]; })(r()) });
     host.classList.add("is-live");
 
     function size() {
@@ -62,14 +53,14 @@
         var read = y <= hy + 4, fade = clamp((hy + 30 - y) / 30, 0, 1);
         // read stretch in the identity colours; the stretch still to read sits close to the background (tone, not opacity)
         // each point keeps its own tone (as in the hero's Caos stage: 1 - 0.8 toward the page); unread points sit closer to the page
-        PT.draw(g, DPR, x, y, lerp(d.z, 2.2, calm) / 1.15 * 0.7, colA(d.c, read ? lerp(.5, dk ? .2 : .04, fade) : (dk ? .6 : .55), dk), dk);
+        PT.ponto(g, DPR, x, y, lerp(d.z, 2.2, calm) / 1.15 * 0.7, PT.cor(d.c, read ? lerp(.5, dk ? .15 : .03, fade) : (dk ? .6 : .55), dk), dk);
       });
       // earlier experience: same continuous rail, but grey and quieter (small grey nodes, a few slow grey points, no palette)
       if (last > bot) {
         var sEnd = last, GREY = dk ? [111, 130, 148] : [150, 156, 162];
         g.fillStyle = dk ? "rgba(228, 230, 241,.10)" : "rgba(31, 35, 63,.08)"; g.fillRect(lx - 1, bot, 2, sEnd - bot);
         for (var j = 0; j < 14; j++) { var yy = bot + 20 + ((j * 0.137 + t * .01) % 1) * (sEnd - bot - 10), xx = lx + Math.sin(j * 2.3 + t * .6) * 5;
-          g.globalAlpha = dk ? .7 : .75; PT.draw(g, DPR, xx, yy, 1.6, GREY, dk); /* mesmo ponto 3D do resto do site, em cinza */ g.globalAlpha = 1; }
+          g.globalAlpha = dk ? .7 : .75; PT.ponto(g, DPR, xx, yy, 1.6, GREY, dk); /* mesmo ponto 3D do resto do site, em cinza */ g.globalAlpha = 1; }
       }
       // stage nodes
       // rings that fill as you read: unread = hollow ring, read = filled, current = filled + pulsing halo

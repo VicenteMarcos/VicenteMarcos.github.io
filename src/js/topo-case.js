@@ -11,19 +11,13 @@
   function still() { return window.mvPrefs ? window.mvPrefs.reduce() : matchMedia("(prefers-reduced-motion: reduce)").matches; }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-  /* as mesmas três famílias de cor da Sobre (índigo, teal, lima): [claro de, claro até, escuro de, escuro até] */
-  var FAM = [
-    [[49, 58, 153], [122, 134, 214], [78, 94, 179], [224, 228, 247]],
-    [[3, 112, 105], [24, 154, 144], [6, 135, 128], [194, 243, 238]],
-    [[84, 101, 0], [136, 158, 12], [143, 167, 37], [225, 240, 186]]
-  ];
   /* família de um ponto sem classe de cor (404): pelo tom do preenchimento */
   function fam(k, h) { if (/fx-o/.test(k)) return 1; if (/fx-f/.test(k)) return 2; var m = /^#(..)(..)(..)$/.exec(h || ""); if (!m) return 0; var c = [1, 2, 3].map(function (i) { return parseInt(m[i], 16); }); return c[2] >= c[1] && c[2] > c[0] + 12 && c[1] - c[0] < 40 ? 0 : c[2] < c[0] ? 2 : 1; }
   var seed = 41; function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
   var P = [].map.call(svg.querySelectorAll("circle"), function (e) {
     var a = function (n) { return +e.getAttribute(n) || 0; }, k = e.getAttribute("class") || "";
     var p = { x: a("cx"), y: a("cy"), r: a("r"), z: a("r") / 1.15, /* z que dá, no desenho 3D, o mesmo tamanho do círculo plano */
-      f: FAM[fam(k, e.getAttribute("fill"))], q: Math.floor(rnd() * 6) / 6, op: a("fill-opacity") || 1, /* transparência própria de cada ponto, a do desenho original */
+      t: PT.TONS[fam(k, e.getAttribute("fill"))][Math.floor(rnd() * 4)], op: a("fill-opacity") || 1, /* transparência própria de cada ponto, a do desenho original */
       a: 12 + rnd() * 12, u: 0.45 + rnd() * 0.35, v: 0.35 + rnd() * 0.3, i: rnd() * 6.283, j: rnd() * 6.283 };
     return p;
   });
@@ -48,10 +42,10 @@
     return lerp(0.4, 1, cl((d - r) / 24));
   }
   function draw(now, reduce) {
-    var dk = dark(), bg = dk ? [22, 26, 44] : [239, 239, 243], w = dk ? 0.15 : 0.05;
+    var dk = dark();
     g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
     V.forEach(function (p) {
-      var a = p.f[dk ? 2 : 0], b = p.f[dk ? 3 : 1]; p.c = [0, 1, 2].map(function (i) { return lerp(a[i], b[i], p.q); }); if (!dk) p.c = PT.meio(p.c, p.q * 1.2);
+      p.c = PT.cor(p.t, 0, dk);
       p.X = px(p, clock); p.Y = py(p, clock); p.o = p.op * clear(p.X, p.Y, p.r * S);
     });
     if (!reduce) V.forEach(function (p, n) { /* rastro igual ao da Sobre: tracejado, pouco saturado */
@@ -64,7 +58,7 @@
     });
     V.forEach(function (p) {
       g.globalAlpha = p.o;
-      PT.draw(g, D, p.X, p.Y, p.z * S, p.c.map(function (v, i) { return lerp(v, bg[i], w); }), dk);
+      PT.ponto(g, D, p.X, p.Y, p.z * S, PT.cor(p.t, dk ? 0.15 : 0.03, dk), dk);
     });
     g.globalAlpha = 1;
   }

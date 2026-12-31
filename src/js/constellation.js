@@ -14,23 +14,13 @@
   function lerp(a, b, t) { return a + (b - a) * t; }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
-  // seven tones per base colour (dark → light), each with its dark-page version — same ladders as the hero
-  function ladder(a, b, da, db) {
-    var out = [];
-    for (var q = 0; q < 7; q++) { var f = q / 6; out.push({ l: window.mvPt3D.meio([lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)], q / 5), d: [lerp(da[0], db[0], f), lerp(da[1], db[1], f), lerp(da[2], db[2], f)] }); }
-    return out;
-  }
-  var SHADES = [
-    ladder([49, 58, 153], [122, 134, 214], [78, 94, 179], [224, 228, 247]),
-    ladder([3, 112, 105], [24, 154, 144], [6, 135, 128], [194, 243, 238]),
-    ladder([84, 101, 0], [136, 158, 12], [143, 167, 37], [225, 240, 186])
-  ];
+  var PT = window.mvPt3D; /* pontos de dados: a mesma configuração do site inteiro — cor, luz, acetinado e rastro (pt3d.js) */
   var seed = 23; function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
   var N = 120, P = [];
   for (var i = 0; i < N; i++) {
     var hu = rnd(), h = hu < 0.5 ? 0 : hu < 0.75 ? 1 : 2; rnd(); /* sorteio mantido, para os outros pontos não mudarem de lugar */
     P.push({
-      h: h, c: SHADES[h][Math.floor(rnd() * 6)], size: (2 + Math.pow(rnd(), 2.2) * 8) * 0.7,
+      h: h, c: PT.TONS[h][Math.floor(rnd() * 4)], size: (2 + Math.pow(rnd(), 2.2) * 8) * 0.7,
       fx: 0.7 + rnd() * 0.9, fy: 0.7 + rnd() * 0.9,
       sv: rnd(), fu: rnd(), fv: rnd(), ph: rnd() * 6.28, long: i < 24,
       x: 0, y: 0, vx: null, vy: null, lt: 0, lf: 0, tr: []
@@ -42,10 +32,6 @@
   var M = [].map.call(host.querySelectorAll(".pfoto"), function (el, k) { return { el: el, k: k, x: 0, y: 0, vx: null, vy: null, put: false }; });
   /* cada símbolo pulsa no seu próprio ritmo e fase */
   M.forEach(function (m) { var T = (2.7 + Math.random() * 1.2).toFixed(2), d = (-Math.random() * T).toFixed(2); m.el.style.setProperty("--pf-t", T + "s"); m.el.style.setProperty("--pf-d", d + "s"); m.el.style.setProperty("--pf-fd", (-Math.random() * 6).toFixed(2) + "s"); });
-  /* 3D: cada ponto é uma esfera; a luz (dois focos, teal e lima) é a mesma para todos */
-  var PT = window.mvPt3D; /* desenho 3D compartilhado com o hero (pt3d.js) */
-
-  function tone(c, w) { var dk = dark(), t = dk ? c.d : c.l, b = dk ? [22, 26, 44] : [239, 239, 243]; return [lerp(t[0], b[0], w), lerp(t[1], b[1], w), lerp(t[2], b[2], w)]; }
   var mx = 0, my = 0, inside = false, tapUntil = 0, hov = 0;
   var OA = null, W = 0, H = 0, cx = 0, cy = 0, hole = 0, sc = 1, visible = true, raf = 0, last = 0, tick = 0, NOW = 0, ready = false;
 
@@ -164,9 +150,9 @@
       g.lineTo(tp[tp.length - 2], tp[tp.length - 1]); g.stroke(); g.setLineDash([]);
     }
     for (var i = 0; i < N; i++) {
-      var q = P[i], z = q.size * sizeF(q) * sc * 0.7 /* pontos menores, como no Caos da página inicial */, esc = dark(), c = tone(q.c, esc ? 1 - (q.long ? 0.85 : 0.8) * q.K : 0.05); /* no claro, quase a cor cheia; a entrada é por transparência, sem pontos brancos no caminho */
+      var q = P[i], z = q.size * sizeF(q) * sc * 0.7 /* pontos menores, como no Caos da página inicial */, esc = dark(), c = PT.cor(q.c, esc ? 1 - 0.85 * q.K : 0.03, esc); /* no claro, quase a cor cheia; a entrada é por transparência, sem pontos brancos no caminho */
       g.globalAlpha = esc ? 1 : q.K;
-      PT.draw(g, Math.min(2, window.devicePixelRatio || 1), q.x, q.y, z, c, esc);
+      PT.ponto(g, Math.min(2, window.devicePixelRatio || 1), q.x, q.y, z, c, esc);
     }
     g.globalAlpha = 1;
   }

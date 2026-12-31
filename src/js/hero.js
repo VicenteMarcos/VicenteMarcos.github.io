@@ -62,14 +62,8 @@
   var OLV = [18, 155, 146], FRB = [139, 164, 5]; OLV.k = "hi"; FRB.k = "act"; // verde-oliva = dado em destaque · amarelo ouro = ação
   // tonal ladders of the three base colours (dark → light); olive and amarelo ouro variants carry their dark-page colour
   function tn(c, d) { c.dk = d; return c; }
-  // seven tones per base colour, from very dark to very light; each carries its own dark-page version
-  function ladder(a, b, da, db) { var out = []; for (var q = 0; q < 7; q++) { var f = q / 6; out.push(tn(window.mvPt3D.meio([lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)], q / 3), [lerp(da[0], db[0], f), lerp(da[1], db[1], f), lerp(da[2], db[2], f)])); } return out; }
-  /* pontos de dados: no claro, tons mais profundos (contraste de 3:1 ou mais com a página); no escuro, os mesmos de sempre */
-  var TONS = [
-    ladder([49, 58, 153], [150, 165, 235], [78, 94, 179], [224, 228, 247]),
-    ladder([3, 112, 105], [40, 180, 168], [6, 135, 128], [194, 243, 238]),
-    ladder([84, 101, 0], [160, 184, 20], [143, 167, 37], [225, 240, 186])
-  ];
+  /* as escadas de cor dos pontos são as do site inteiro (pt3d.js); cada degrau leva a versão do tema escuro */
+  var PT = window.mvPt3D, TONS = PT.ESCADAS.map(function (e) { return e.map(function (t) { return tn(t.l.slice(), t.d); }); });
 
   var GROUP_C = [OLV, LAV, FRB]; // high · mid · low satisfaction (low = where to act)
 
@@ -389,10 +383,6 @@
   var setA = Element.prototype.setAttribute;
   function fxMix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
   function fxRgb(c) { return "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")"; }
-  function fxStops(c) { /* as paradas do acetinado de uma cor */
-    return dark ? [[0, fxMix(c, [255, 255, 255], 0.4)], [0.47, fxMix(c, [255, 255, 255], 0.14)], [0.53, c], [1, fxMix(c, [0, 0, 0], 0.14)]] /* no dark o reflexo precisa de mais contraste para aparecer */
-      : [[0, fxMix(c, [255, 255, 255], 0.28)], [0.47, fxMix(c, [255, 255, 255], 0.09)], [0.53, c], [1, fxMix(c, [0, 0, 0], 0.07)]];
-  }
   function fxFill(v) {
     if (typeof v !== "string" || document.documentElement.classList.contains("a11y-contrast")) return v;
     var m = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(v), c;
@@ -405,7 +395,7 @@
     if (!fxDefs) { fxDefs = document.createElementNS(NS, "defs"); svg.insertBefore(fxDefs, svg.firstChild); }
     var g = document.createElementNS(NS, "linearGradient"), id = fxUid + (fxN++);
     setA.call(g, "id", id); setA.call(g, "x1", "0"); setA.call(g, "y1", "0"); setA.call(g, "x2", "0.6"); setA.call(g, "y2", "1");
-    fxStops(c).forEach(function (s) {
+    PT.paradas(c, dark).forEach(function (s) {
       var st = document.createElementNS(NS, "stop"); setA.call(st, "offset", s[0]); setA.call(st, "stop-color", fxRgb(s[1])); g.appendChild(st);
     });
     fxDefs.appendChild(g);
@@ -540,7 +530,6 @@
   var synthGr = [];
   for (var sl = 0; sl < N; sl++) { var sg = lgrad(0, 0, 1, 1); synthGr.push(sg); synthLinks.push(el("line", { "class": "hx-link", "stroke-width": 1.5, style: "stroke:" + sg.url }, conn[2])); }
   HUBS.forEach(function (h) { synthHubs.push(el("circle", { cx: h[0], cy: h[1], r: 0 }, conn[2])); });
-  function acet() { return dark ? 0.35 : 0.7; } /* no tema escuro, menos: o reflexo branco do acetinado deixa as cores opacas. Opacidade do acetinado sobre as mesmas formas com os dois focos de luz (canvas): igual em todo o hero, menos nas interfaces */
   /* cor de cada centro: a do tema, escurecida ou clareada até ficar tão escura quanto o mais escuro dos pontos que o orbitam */
   function hubC(g) {
     var c = g === 1 && !dark ? VIOLET : toneArr(NOTE_C[g]), m = Math.min(lumi(orbC(g, 0)), lumi(orbC(g, 1)), lumi(orbC(g, 2)), lumi(orbC(g, 3))), l = lumi(c),
@@ -599,14 +588,9 @@
      arrastar, o hover e as transições. A mistura é a mesma no caos, nos dados, na síntese, no fluxo e nas decisões; nas interfaces, só o acetinado. */
   var cv3 = document.createElement("canvas"); cv3.className = "hx__3d"; cv3.setAttribute("aria-hidden", "true"); svg.parentNode.insertBefore(cv3, svg);
   var g3 = cv3.getContext("2d"), D3 = [], D3a = [], cvS = 1, cvD = 1;
-  var PT = window.mvPt3D; /* desenho 3D compartilhado com a página Sobre (pt3d.js) */
   /* um ponto do fundo, inteiro no canvas: esfera com os dois focos e, por cima, o acetinado */
-  function draw3a(x, y, z, c, a) {
-    draw3(x, y, z / 1.15, c); var X3 = (x - vb.x) * cvS, Y3 = (y - vb.y) * cvS, R3 = z * cvS, gr;
-    if (R3 < 1) gr = fxRgb(c); else { gr = g3.createLinearGradient(X3 - R3, Y3 - R3, X3 + 0.2 * R3, Y3 + R3); fxStops(c).forEach(function (st) { gr.addColorStop(st[0], fxRgb(st[1])); }); }
-    g3.globalAlpha = a * acet(); g3.fillStyle = gr; g3.beginPath(); g3.arc(X3, Y3, Math.max(0.5, R3), 0, 6.2832); g3.fill(); g3.globalAlpha = a;
-  }
-  function draw3(x, y, z, c) { PT.draw(g3, cvD, (x - vb.x) * cvS, (y - vb.y) * cvS, z * cvS, c, dark); } /* x, y, z em unidades do SVG */
+  function draw3a(x, y, z, c) { PT.ponto(g3, cvD, (x - vb.x) * cvS, (y - vb.y) * cvS, z / 1.15 * cvS, c, dark); }
+  function draw3(x, y, z, c) { PT.luz(g3, cvD, (x - vb.x) * cvS, (y - vb.y) * cvS, z * cvS, c, dark); } /* x, y, z em unidades do SVG */
   function resize() {
     var bx = svg.getBoundingClientRect();
     if (!bx.width || !bx.height) return;
@@ -810,12 +794,11 @@
     /* 3D: desenha (tudo, menos interfaces) */
     g3.clearRect(0, 0, cv3.width, cv3.height);
     ambG.style.opacity = (1 - mix).toFixed(3);
-    PT.forca(1, dark ? 0.85 : 0.25); /* no tema claro, sem o reforço de saturação, para combinar com o acetinado; no escuro, quase inteiro, para as cores continuarem vivas */
-    if (mix > 0.01) { g3.globalAlpha = mix; for (var a3 = 0; a3 < Math.min(AMB, ambLim); a3++) { var A3 = D3a[a3]; if (A3) draw3a(A3[0], A3[1], A3[2], toneArr(A3[3]), mix); } g3.globalAlpha = 1; }
+    if (mix > 0.01) { g3.globalAlpha = mix; for (var a3 = 0; a3 < Math.min(AMB, ambLim); a3++) { var A3 = D3a[a3]; if (A3) draw3a(A3[0], A3[1], A3[2], toneArr(A3[3])); } g3.globalAlpha = 1; }
     if (ops[2] > 0.01) { g3.globalAlpha = ops[2]; HUBS.forEach(function (h, g) { draw3(h[0], h[1], hubR(g) / 1.15, hubC(g)); }); g3.globalAlpha = 1; } /* centros dos temas */
     for (var m3 = 0; m3 < N; m3++) { /* cada marca tem, por baixo do acetinado (SVG), a mesma forma com os dois focos: esfera nos pontos, barra ou bloco no gráfico. As legendas cinza ficam só acetinadas */
       var M3 = D3[m3], pw3 = M3[4], ph3 = M3[5], tem = mix > 0.01 && M3[8] >= 0.5 && pw3 > 1 && ph3 > 1;
-      nodes[m3].style.opacity = tem ? (1 - (1 - acet()) * mix).toFixed(3) : "";
+      nodes[m3].style.opacity = tem ? (1 - (1 - PT.acet(dark)) * mix).toFixed(3) : "";
       if (!tem) continue;
       var c5 = M3[9] || toneArr(M3[3]); g3.globalAlpha = mix;
       if (M3[6] >= Math.min(pw3, ph3) / 2 - 0.6 && Math.abs(pw3 - ph3) < 1) draw3(M3[0], M3[1], pw3 / 2.3, c5);
@@ -863,7 +846,7 @@
         var cv = clamp((score - thr) / 0.12 + 0.5, 0, 1); cv = cv * cv * (3 - 2 * cv);
         ln2.setAttribute("stroke-width", (0.75 + 1.25 * cv * (0.4 + 0.6 * (0.6 * hubF + 0.4 * noteF))).toFixed(2));
         sgk.a.setAttribute("stop-color", tone(toBg(NOTE_C[thg], 0.6))); sgk.b.setAttribute("stop-color", tone(toBg(NOTE_C[thg], 0.6 - 0.35 * gl))); ln2.setAttribute("stroke-opacity", cv.toFixed(2)); } /* threads keep contrasting tones; they attach and let go by opacity */
-      synthHubs.forEach(function (hc, g) { hc.style.opacity = acet(); hc.setAttribute("r", hubR(g).toFixed(1)); hc.setAttribute("fill", tone(hubC(g))); hc.setAttribute("fill-opacity", "1"); });
+      synthHubs.forEach(function (hc, g) { hc.style.opacity = PT.acet(dark); hc.setAttribute("r", hubR(g).toFixed(1)); hc.setAttribute("fill", tone(hubC(g))); hc.setAttribute("fill-opacity", "1"); });
       synthSep.setAttribute("d", [[0, 1], [1, 2], [2, 0]].map(function (l) { var a = HUBS[l[0]], b = HUBS[l[1]], q = entre(a[0], a[1], hubR(l[0]), b[0], b[1], hubR(l[1])); return "M" + q[0] + " " + q[1] + " L" + q[2] + " " + q[3]; }).join(""));
     }
     if (ops[1] > 0.01 && !reduce) { var scx = scanX().toFixed(1); scan.setAttribute("d", "M" + scx + " " + (PY0 - 6) + " V" + PY1); } else scan.setAttribute("d", "");
